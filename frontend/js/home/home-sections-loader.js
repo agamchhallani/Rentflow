@@ -1,0 +1,23 @@
+/**
+ * Home Module: Progressive Section Partial Loader (for modular /pages/home/*.html)
+ */
+(function (root) {
+    'use strict';
+
+    async function loadHomeSections() {
+        const targets = document.querySelectorAll('[data-home-section]');
+        if (!targets.length) return;
+        await Promise.all(
+            Array.from(targets).map(async (el) => {
+                const src = el.getAttribute('data-home-section');
+                if (!src) return;
+                try {
+                    const res = await fetch(src);
+                    if (res.ok) el.innerHTML = await res.text();
+                } catch (_) { }
+            })
+        );
+    }
+
+    root.RentiqueHomeSections = { loadHomeSections };
+}(typeof self !== 'undefined' ? self : this));

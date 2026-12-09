@@ -22,6 +22,7 @@ Disallow: /wishlist
 Disallow: /notifications
 Disallow: /reminders
 Disallow: /demand-radar
+Disallow: /pages/
 Disallow: /api/
 
 Sitemap: /sitemap.xml
