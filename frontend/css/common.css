@@ -1,0 +1,1479 @@
+/* ==========================================================================
+   Rentique • THE CURATED SHARING NETWORK
+   Official Luxury Marketplace Design System
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap');
+
+:root {
+    /* -------------------------------------------------------------
+       Official Rentique Color Palette
+       - Warm ivory: #F6F3EA
+       - Champagne gold: #C5A15A
+       - Deep charcoal: #1D1C1A
+       - Pure white: #FFFFFF
+       - Muted taupe: #A69B88
+       - Soft beige borders: #E6E0D4
+       ------------------------------------------------------------- */
+    --bg-color: #F6F3EA; /* Warm ivory */
+    --bg-surface: #FFFFFF; /* Pure white */
+    --bg-surface-elevated: #FFFFFF;
+    --bg-muted: #EDE8DE; /* Soft warm muted */
+    --bg-glass: rgba(246, 243, 234, 0.92);
+    
+    /* Typography Colors */
+    --text-main: #1D1C1A; /* Deep charcoal */
+    --text-muted: #5F594E; /* Readable muted charcoal */
+    --text-dim: #A69B88; /* Muted taupe */
+    
+    /* Champagne Gold Palette */
+    --gold-50: #FAF7F0;
+    --gold-100: #F4EDE0;
+    --gold-200: #E6D8BE;
+    --gold-300: #D8C39B;
+    --gold-400: #CFAF74;
+    --gold-500: #C5A15A; /* Champagne gold primary */
+    --gold-600: #A88640;
+    --gold-700: #87682C;
+    --gold-800: #684F1F;
+    --gold-glow: rgba(197, 161, 90, 0.35);
+    --gold-glow-soft: rgba(197, 161, 90, 0.12);
+    
+    /* Gradients */
+    --gold-gradient: linear-gradient(135deg, #C5A15A 0%, #DFCA92 50%, #B89246 100%);
+    --gold-gradient-hover: linear-gradient(135deg, #D4B26C 0%, #E8D6A4 50%, #C5A15A 100%);
+    --gold-gradient-soft: linear-gradient(135deg, rgba(197, 161, 90, 0.15) 0%, rgba(223, 202, 146, 0.05) 100%);
+    --gold-text-gradient: linear-gradient(135deg, #87682C 0%, #C5A15A 50%, #A88640 100%);
+    --gold-border-gradient: linear-gradient(135deg, rgba(197, 161, 90, 0.6), rgba(223, 202, 146, 0.2), rgba(184, 146, 70, 0.5));
+    
+    /* Borders & Outlines */
+    --border-color: #E6E0D4; /* Soft beige borders */
+    --border-subtle: rgba(29, 28, 26, 0.08);
+    --border-gold-glow: rgba(197, 161, 90, 0.5);
+    
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(29, 28, 26, 0.04);
+    --shadow-md: 0 10px 25px -4px rgba(197, 161, 90, 0.12), 0 4px 10px -2px rgba(29, 28, 26, 0.04);
+    --shadow-lg: 0 24px 48px -12px rgba(29, 28, 26, 0.08), 0 0 1px 1px rgba(197, 161, 90, 0.25);
+    --shadow-gold: 0 8px 25px rgba(197, 161, 90, 0.32);
+    
+    /* Navbar */
+    --navbar-bg: rgba(246, 243, 234, 0.90);
+    --navbar-bg-scrolled: rgba(255, 255, 255, 0.96);
+    
+    /* Radii */
+    --radius-sm: 8px;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --radius-full: 9999px;
+    
+    /* Fonts */
+    --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+}
+
+/* -------------------------------------------------------------
+   Dark Mode: Refined Charcoal & Champagne Gold
+   ------------------------------------------------------------- */
+body.dark-theme {
+    --bg-color: #121110;
+    --bg-surface: #1D1C1A; /* Deep charcoal */
+    --bg-surface-elevated: #262422;
+    --bg-muted: #2E2B27;
+    --bg-glass: rgba(29, 28, 26, 0.88);
+    
+    --text-main: #F6F3EA; /* Warm ivory */
+    --text-muted: #A69B88; /* Muted taupe */
+    --text-dim: #736C61;
+    
+    --border-color: #38342E;
+    --border-subtle: rgba(230, 224, 212, 0.12);
+    --border-gold-glow: rgba(197, 161, 90, 0.4);
+    
+    --gold-text-gradient: linear-gradient(135deg, #DFCA92 0%, #C5A15A 50%, #E8D6A4 100%);
+    --gold-gradient-soft: linear-gradient(135deg, rgba(197, 161, 90, 0.22) 0%, rgba(223, 202, 146, 0.06) 100%);
+    
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.65);
+    --shadow-lg: 0 24px 50px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(197, 161, 90, 0.3);
+    
+    --navbar-bg: rgba(18, 17, 16, 0.90);
+    --navbar-bg-scrolled: rgba(29, 28, 26, 0.96);
+}
+
+/* Base Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    overflow-x: hidden;
+    min-height: 100vh;
+    line-height: 1.5;
+    background-image: 
+        radial-gradient(ellipse at 50% -10%, rgba(212, 175, 55, 0.15) 0%, transparent 60%),
+        radial-gradient(rgba(212, 175, 55, 0.1) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px;
+    background-attachment: scroll, fixed;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ==========================================================================
+   Navbar • 21st.dev Glass Pill Style
+   ========================================================================== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 1.4rem;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--navbar-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: all 0.25s ease;
+    gap: 0.5rem;
+    overflow: visible;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.logo:hover {
+    transform: translateY(-1px);
+}
+
+.brand-logo-img {
+    height: 38px;
+    width: auto;
+    max-width: 130px;
+    object-fit: contain;
+    border-radius: 9px;
+    border: 1.5px solid var(--gold-500, #d4af37);
+    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.2);
+    background: #ffffff;
+    padding: 2.5px;
+    transition: all 0.25s ease;
+}
+
+.logo:hover .brand-logo-img {
+    border-color: var(--gold-600, #b89628);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.4);
+    transform: translateY(-1px);
+}
+
+body.dark-theme .brand-logo-img {
+    border-color: var(--gold-500, #d4af37);
+    background: #1a1612;
+    box-shadow: 0 2px 12px rgba(212, 175, 55, 0.3);
+}
+
+.logo-text-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.15;
+}
+
+.brand-title {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+}
+
+.brand-tagline {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--gold-600);
+    text-transform: uppercase;
+    font-family: var(--font-main);
+}
+body.dark-theme .brand-tagline {
+    color: var(--gold-400);
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2px;
+    background: var(--bg-surface);
+    padding: 3px 6px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+    overflow: visible !important;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.nav-links li a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 5px 8px;
+    border-radius: var(--radius-full);
+    transition: all 0.2s ease;
+    display: block;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+}
+
+.nav-links li a:hover {
+    color: var(--text-main);
+    background: var(--gold-gradient-soft);
+}
+
+.nav-links li a.active {
+    color: #1a1612;
+    background: var(--gold-gradient);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    font-weight: 700;
+}
+
+/* Owner Portal Navigation • Exclusively visible when authenticated as Owner/Seller */
+.nav-owner-only {
+    display: none !important;
+}
+html.is-owner .nav-owner-only,
+body.is-owner .nav-owner-only {
+    display: block !important;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.nav-actions .btn {
+    padding: 0.38rem 0.62rem !important;
+    font-size: 0.8rem !important;
+}
+
+.nav-badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold-500, #d4af37);
+    color: #1a1612;
+    font-size: 0.68rem;
+    font-weight: 800;
+    border-radius: 10px;
+    padding: 0 5px;
+    height: 16px;
+    min-width: 16px;
+    margin-left: 3px;
+    line-height: 1;
+}
+
+#navbar-login-btn {
+    background: rgba(212, 175, 55, 0.08) !important;
+    border: 1.5px solid rgba(197, 160, 89, 0.45) !important;
+    color: var(--text-main, #1a1612) !important;
+    font-weight: 700 !important;
+    padding: 0.42rem 0.88rem !important;
+    font-size: 0.83rem !important;
+    border-radius: var(--radius-full) !important;
+    box-shadow: 0 2px 10px rgba(197, 160, 89, 0.12) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#navbar-login-btn.hidden,
+#navbar-signup-btn.hidden,
+body.user-logged-in #navbar-login-btn,
+body.user-logged-in #navbar-signup-btn,
+.user-logged-in #navbar-login-btn,
+.user-logged-in #navbar-signup-btn,
+.is-authenticated #navbar-login-btn,
+.is-authenticated #navbar-signup-btn {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+#navbar-login-btn:hover {
+    background: rgba(212, 175, 55, 0.18) !important;
+    border-color: var(--gold-500, #d4af37) !important;
+    color: var(--gold-700, #8c6a08) !important;
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28) !important;
+    transform: translateY(-1px);
+}
+
+body.dark-theme #navbar-login-btn {
+    background: rgba(212, 175, 55, 0.12) !important;
+    border-color: rgba(212, 175, 55, 0.35) !important;
+    color: #ede8e1 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark-theme #navbar-login-btn:hover {
+    background: rgba(212, 175, 55, 0.24) !important;
+    border-color: var(--gold-400, #e6c86e) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 18px rgba(212, 175, 55, 0.35) !important;
+}
+
+#navbar-signup-btn {
+    white-space: nowrap;
+    padding: 0.42rem 0.88rem !important;
+    font-size: 0.83rem !important;
+}
+
+/* ==========================================================================
+   Buttons • 21st.dev Golden Glow & Shimmer
+   ========================================================================== */
+.btn {
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-full);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+    font-family: var(--font-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--gold-gradient);
+    color: #1a1612;
+    box-shadow: var(--shadow-gold);
+    position: relative;
+    overflow: hidden;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transition: all 0.6s ease;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.55);
+    background: var(--gold-gradient-hover);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:hover {
+    background: var(--gold-50);
+    border-color: var(--gold-400);
+    color: var(--gold-700);
+    transform: translateY(-1px);
+}
+body.dark-theme .btn-secondary:hover {
+    background: var(--bg-muted);
+    color: var(--gold-300);
+}
+
+.theme-btn {
+    padding: 0.6rem 0.85rem;
+    font-size: 1rem;
+    border-radius: var(--radius-full);
+}
+
+
+/* ==========================================================================
+   21st.dev Featured Collections & Product Cards
+   ========================================================================== */
+.products-preview-section {
+    padding: 5rem 6%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.category-pills {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+}
+
+.cat-pill {
+    padding: 8px 18px;
+    border-radius: var(--radius-full);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text-muted);
+}
+
+.cat-pill:hover, .cat-pill.active {
+    background: var(--gold-gradient);
+    color: #1a1612;
+    border-color: transparent;
+    box-shadow: var(--shadow-gold);
+    font-weight: 700;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 2rem;
+    width: 100%;
+}
+
+.product-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--gold-400);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.product-tag {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--gold-gradient-soft);
+    border: 1px solid var(--border-color);
+    color: var(--gold-700);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+body.dark-theme .product-tag {
+    color: var(--gold-400);
+}
+
+.stock-status {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #10b981;
+    font-weight: 600;
+}
+
+.stock-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #10b981;
+}
+
+.card-icon {
+    font-size: 3.2rem;
+    text-align: center;
+    padding: 1.5rem 0;
+    background: var(--gold-50);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease;
+}
+body.dark-theme .card-icon {
+    background: var(--bg-muted);
+}
+
+.product-card:hover .card-icon {
+    transform: scale(1.04);
+}
+
+.product-info h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.product-info p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.price-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.price-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--gold-700);
+}
+body.dark-theme .price-val {
+    color: var(--gold-400);
+}
+
+.price-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Date Picker & Catalog Helpers
+   ========================================================================== */
+.date-picker-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    background: var(--bg-surface);
+    padding: 20px 28px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.date-picker-bar label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+}
+
+.date-picker-bar input {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.date-picker-bar input:focus {
+    border-color: var(--gold-500);
+}
+
+/* ==========================================================================
+   Chat Assistant • White & Gold Floating Window
+   ========================================================================== */
+.chat-fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--gold-gradient);
+    color: #1a1612;
+    padding: 14px 24px;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-gold);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.chat-fab:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.6);
+}
+
+.chat-window {
+    position: fixed;
+    bottom: 95px;
+    right: 30px;
+    width: 380px;
+    height: 480px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 16px 20px;
+    background: var(--gold-50);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+}
+body.dark-theme .chat-header {
+    background: var(--bg-muted);
+}
+
+.chat-body {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.msg {
+    padding: 10px 16px;
+    border-radius: 14px;
+    max-width: 82%;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.ai-msg {
+    background: var(--gold-50);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    align-self: flex-start;
+}
+body.dark-theme .ai-msg {
+    background: var(--bg-muted);
+}
+
+.user-msg {
+    background: var(--gold-gradient);
+    color: #1a1612;
+    font-weight: 600;
+    align-self: flex-end;
+    box-shadow: var(--shadow-sm);
+}
+
+.chat-input-area {
+    padding: 14px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 8px;
+    background: var(--bg-surface);
+}
+
+.chat-input-area input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    outline: none;
+    font-family: var(--font-main);
+}
+
+.chat-input-area input:focus {
+    border-color: var(--gold-500);
+}
+
+/* ==========================================================================
+   21st.dev Auth Modal • White & Gold Luxury
+   ========================================================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(12, 11, 9, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    padding: 20px;
+}
+
+.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.auth-modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 2.8rem 2.4rem;
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(212, 175, 55, 0.15) inset;
+    transform: translateY(20px) scale(0.96);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.modal-overlay.active .auth-modal {
+    transform: translateY(0) scale(1);
+}
+
+.auth-modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--gold-gradient);
+}
+
+/* 21st.dev Role Toggle Slider (User / Seller) */
+.role-toggle-container {
+    position: relative;
+    display: flex;
+    background: var(--bg-muted);
+    border-radius: var(--radius-full);
+    padding: 4px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border-color);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+}
+
+.role-toggle-slider {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: calc(50% - 4px);
+    bottom: 4px;
+    background: var(--gold-gradient);
+    border-radius: var(--radius-full);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+    box-shadow: var(--shadow-gold);
+}
+
+.role-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 9px 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.3s ease;
+    font-family: var(--font-main);
+}
+
+.role-btn.active {
+    color: #1a1612;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 0.98rem;
+    font-family: var(--font-main);
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+.auth-input:focus {
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+/* Test OTP Helper Banner */
+.otp-helper-card {
+    background: var(--gold-50);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+}
+body.dark-theme .otp-helper-card {
+    background: var(--bg-muted);
+}
+
+.otp-helper-code {
+    font-family: monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--gold-700);
+    letter-spacing: 2px;
+}
+body.dark-theme .otp-helper-code {
+    color: var(--gold-400);
+}
+
+.otp-autofill-btn {
+    background: var(--gold-gradient);
+    color: #1a1612;
+    border: none;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* User Profile Navbar Badge */
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    background: var(--bg-surface);
+    padding: 4px 14px 4px 4px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+}
+
+.user-profile:hover {
+    border-color: var(--gold-400);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.user-avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--gold-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #1a1612;
+    box-shadow: var(--shadow-gold);
+}
+
+.user-badge-role {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    background: var(--gold-gradient-soft);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    color: var(--gold-700);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+body.dark-theme .user-badge-role {
+    color: var(--gold-400);
+}
+
+/* ==========================================================================
+   Footer • 21st.dev Clean Luxury Footer
+   ========================================================================== */
+.footer {
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    padding: 4rem 6% 2.5rem;
+    margin-top: 5rem;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 3rem;
+}
+
+.footer-brand p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 12px;
+    max-width: 320px;
+    line-height: 1.6;
+}
+
+.footer-col h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gold-700);
+}
+body.dark-theme .footer-col h4 {
+    color: var(--gold-400);
+}
+
+.footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-col a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+}
+
+.footer-col a:hover {
+    color: var(--text-main);
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 3rem auto 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+
+/* ==========================================================================
+   Responsive Adaptations • Two-Tier Luxury Header & Common Layout
+   ========================================================================== */
+@media (max-width: 1550px) {
+    .navbar {
+        flex-wrap: wrap;
+        padding: 0.55rem 1.4rem 0.65rem 1.4rem;
+        row-gap: 0.5rem;
+        justify-content: space-between;
+    }
+    .navbar .logo { order: 1; flex-shrink: 0; }
+    .navbar .nav-actions { order: 2; margin-left: auto; flex-shrink: 0; }
+    .navbar .nav-links {
+        order: 3;
+        width: 100%;
+        max-width: 100%;
+        justify-content: center;
+        margin: 0.2rem auto 0 auto;
+        padding: 4px 10px;
+        gap: 4px;
+        overflow: visible !important;
+    }
+    .navbar .nav-links li a { font-size: 0.82rem; padding: 5px 10px; }
+    .nav-actions { gap: 0.35rem; }
+    .nav-actions .btn { padding: 0.38rem 0.65rem !important; font-size: 0.8rem !important; }
+}
+
+@media (max-width: 992px) {
+    .navbar { padding: 0.5rem 0.85rem; }
+    .navbar .brand-tagline { display: none; }
+    .navbar .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        border-radius: 16px;
+        padding: 4px 6px;
+        gap: 3px;
+        justify-content: center;
+    }
+    .navbar .nav-links li a { font-size: 0.75rem; padding: 4px 7px; }
+    .footer-content { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+@media (max-width: 640px) {
+    .navbar { padding: 0.7rem 3%; }
+    .navbar .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        border-radius: 12px;
+        padding: 3px;
+    }
+    .navbar .nav-links li a { font-size: 0.7rem; padding: 3px 6px; }
+    .brand-tagline { display: none; }
+    .brand-title { font-size: 1.2rem; }
+    .nav-actions { gap: 0.35rem; }
+    .nav-actions .btn { padding: 0.4rem 0.7rem !important; font-size: 0.78rem !important; }
+}
+
+/* ==========================================================================
+   Dashboard Mockup & Panels
+   ========================================================================== */
+.dashboard-mockup {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 900px;
+    padding: 2.2rem;
+    box-shadow: var(--shadow-lg);
+    margin: 2rem auto;
+}
+
+.mockup-header {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mockup-content {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.mockup-stat {
+    background: var(--gold-50);
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    flex: 1;
+    min-width: 220px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    text-align: left;
+}
+body.dark-theme .mockup-stat {
+    background: var(--bg-muted);
+}
+
+.mockup-stat strong {
+    font-size: 2rem;
+    display: block;
+    margin-top: 8px;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+
+/* ==========================================================================
+   Rentique Component Suite: Occasions, Checklists, Reminders, Group Planner
+   ========================================================================== */
+
+/* Badges & Pills */
+.nav-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    background: var(--gold-gradient-soft);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.occasion-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.occasion-pill:hover, .occasion-pill.active {
+    background: var(--gold-gradient);
+    color: #1D1C1A;
+    border-color: var(--gold-500);
+    box-shadow: 0 4px 12px rgba(197, 161, 90, 0.25);
+    transform: translateY(-1px);
+}
+
+/* Occasion Cards Grid */
+.occasions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.occasion-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.8rem 1.5rem;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.occasion-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold-gradient);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.occasion-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--gold-400);
+}
+
+.occasion-card:hover::before {
+    opacity: 1;
+}
+
+.occasion-icon-wrap {
+    font-size: 2.2rem;
+    margin-bottom: 4px;
+}
+
+.occasion-title {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.occasion-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.occasion-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.occasion-subtag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    background: var(--bg-muted);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Universal Filter Controls */
+.filter-bar-container {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.6rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-grid-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+
+.filter-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+.filter-input {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.filter-input:focus {
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 2px var(--gold-glow-soft);
+}
+
+/* Wishlist heart toggle */
+.wishlist-toggle-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.wishlist-toggle-btn:hover {
+    transform: scale(1.1);
+    background: #ffffff;
+}
+
+.wishlist-toggle-btn.active {
+    color: #e11d48;
+}
+
+
+/* ==========================================================================
+   Owner-Only Navigation Items (Demand Radar & Owner Portal)
+   ========================================================================== */
+.nav-owner-only,
+.nav-links li.nav-owner-only {
+    display: none !important;
+}
+
+html.is-owner .nav-owner-only,
+body.is-owner .nav-owner-only,
+html.is-owner .nav-links li.nav-owner-only,
+body.is-owner .nav-links li.nav-owner-only {
+    display: inline-block !important;
+}
+
+/* ==========================================================================
+   Luxury User Profile & Interactive Dropdown Menu
+   ========================================================================== */
+.user-profile-menu-container {
+    position: relative;
+    display: inline-block;
+}
+
+.user-profile-btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px;
+    border-radius: 30px;
+    background: rgba(197, 161, 90, 0.12);
+    border: 1.5px solid rgba(197, 161, 90, 0.35);
+    color: var(--text-main);
+    font-family: inherit;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+}
+
+.user-profile-btn:hover,
+.user-profile-btn.active {
+    background: rgba(197, 161, 90, 0.22);
+    border-color: var(--gold-500);
+    box-shadow: 0 4px 15px rgba(197, 161, 90, 0.25);
+    transform: translateY(-1px);
+}
+
+.user-avatar-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--gold-gradient);
+    color: #1a1612;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 6px rgba(197, 161, 90, 0.35);
+    flex-shrink: 0;
+}
+
+.user-profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 250px;
+    background: var(--bg-surface, #ffffff);
+    border: 1.5px solid rgba(197, 161, 90, 0.4);
+    border-radius: 16px;
+    box-shadow: 0 18px 45px rgba(29, 28, 26, 0.18);
+    padding: 8px 0;
+    z-index: 99999;
+    animation: menuSlideFade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top right;
+}
+
+body.dark-theme .user-profile-dropdown {
+    background: #1e1b18;
+    border-color: rgba(212, 175, 55, 0.4);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.user-profile-dropdown.open {
+    display: block !important;
+}
+
+@keyframes menuSlideFade {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.profile-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: none;
+    border: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+    font-family: inherit;
+    transition: all 0.18s ease;
+    box-sizing: border-box;
+}
+
+.profile-menu-item:hover {
+    background: rgba(197, 161, 90, 0.12);
+    color: var(--gold-600);
+    padding-left: 22px;
+}
+
+body.dark-theme .profile-menu-item:hover {
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--gold-400);
+}
+
+.profile-menu-item.logout-item {
+    color: #ef4444 !important;
+}
+
+.profile-menu-item.logout-item:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626 !important;
+}
+

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Rentique">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="Configure Rental • Rentique">
+    <meta property="og:description" content="Configure rental dates, live availability, accessories, and dynamic pricing breakdown for luxury assets.">
+    <meta property="og:image" content="/images/rentique-logo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Configure Rental • Rentique">
+    <meta name="twitter:description" content="Configure rental dates, live availability, accessories, and dynamic pricing breakdown for luxury assets.">
+    <title>Configure Rental • Rentique</title>
+    <meta name="description" content="Configure rental dates, live availability, accessories, and dynamic pricing breakdown for luxury assets.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/product.css">
+</head>
+<body>
+    <!-- Rentique Luxury Glass Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html" class="active">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+                        <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+<a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="Wishlist">
+                ❤️
+            </a>
+            <a href="products.html?cart=open" class="btn btn-secondary" style="padding: 0.5rem 0.85rem;" title="Cart">🛒</a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 600;" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Configurator Section -->
+    <main class="content-section" style="padding: 2.5rem 6% 6rem; min-height: 85vh; max-width: 1300px; margin: 0 auto;">
+        
+        <!-- Breadcrumb & Top Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 1.5rem;">
+            <a href="products.html" class="btn btn-secondary" style="padding: 0.5rem 1.1rem; font-size: 0.85rem;">
+                ← Back to Explore
+            </a>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="badge" id="product-availability-badge">
+                    <span class="badge-dot"></span>
+                    <span id="availability-text">Live Availability Verified</span>
+                </span>
+                <span class="badge-tag" id="product-category-tag">Catalog 2026</span>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" style="text-align: center; padding: 100px 20px;">
+            <div style="font-size: 2.5rem; margin-bottom: 16px; animation: pulseGlow 1.5s infinite alternate;">✨</div>
+            <h2 style="font-size: 1.6rem; font-weight: 800;">Retrieving Asset Configuration...</h2>
+            <p style="color: var(--text-muted); margin-top: 6px;">Loading verified inventory, pricing tiers, and maintenance turnaround buffers.</p>
+        </div>
+
+        <!-- Error / Empty State -->
+        <div id="error-state" style="display: none; text-align: center; padding: 80px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+            <div style="font-size: 3rem; margin-bottom: 12px;">🔍</div>
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Rental Asset Not Found</h2>
+            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 24px;">The specified product could not be found or may have been unlisted from the active fleet catalog.</p>
+            <a href="products.html" class="btn btn-primary">Browse All Equipment</a>
+        </div>
+
+        <!-- Loaded Content: 2-Column Configurator -->
+        <div id="configurator-content" style="display: none;">
+            
+            <div class="configurator-layout">
+                
+                <!-- LEFT COLUMN: Image Gallery, Specs, Multi-Unit Pricing, Calendar, Accessories -->
+                <div class="left-col" style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- 1. Product Image Gallery -->
+                    <div>
+                        <div class="gallery-main">
+                            <img id="main-product-img" src="" alt="Product Preview">
+                        </div>
+                        <div class="gallery-thumbs" id="gallery-thumbs-container">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- 2. Product Information & Description -->
+                    <div class="dashboard-mockup" style="text-align: left;">
+                        <div class="mockup-header">
+                            <div>
+                                <span class="product-tag" id="detail-category">Category</span>
+                                <h1 id="product-title" style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; color: var(--text-main);">
+                                    Product Title
+                                </h1>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Stock Units</span>
+                                <div id="stock-units-display" style="font-size: 1.25rem; font-weight: 800; color: var(--gold-600);">5 In Stock</div>
+                            </div>
+                        </div>
+
+                        <p id="product-description" style="color: var(--text-muted); font-size: 1rem; line-height: 1.65; margin: 1rem 0;">
+                            Product description goes here.
+                        </p>
+
+                        <!-- Multi-Unit Pricing Matrix (Phase 1 Support) -->
+                        <div style="margin-top: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="section-tag" style="margin-bottom: 0;">Multi-Unit Pricing Schedule</span>
+                                <span style="font-size: 0.75rem; color: var(--gold-600); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                    👆 Click any tier to select
+                                </span>
+                            </div>
+                            <div class="price-matrix-grid">
+                                <div class="price-matrix-card" id="tier-hourly-card" role="button" tabindex="0" title="Click to select Hourly schedule (Short Shoot)">
+                                    <div class="price-matrix-title">Hourly</div>
+                                    <div class="price-matrix-val" id="rate-hourly">₹500</div>
+                                    <span style="font-size: 0.72rem; color: var(--text-muted);">Short Shoot</span>
+                                </div>
+                                <div class="price-matrix-card active" id="tier-daily-card" role="button" tabindex="0" title="Click to select Daily schedule (Standard)">
+                                    <div class="price-matrix-title">Daily</div>
+                                    <div class="price-matrix-val" id="rate-daily">₹3,500</div>
+                                    <span style="font-size: 0.72rem; color: var(--gold-600); font-weight: 700;">Standard</span>
+                                </div>
+                                <div class="price-matrix-card" id="tier-weekly-card" role="button" tabindex="0" title="Click to select Weekly schedule (18% Saver)">
+                                    <div class="price-matrix-title">Weekly</div>
+                                    <div class="price-matrix-val" id="rate-weekly">₹18,000</div>
+                                    <span style="font-size: 0.72rem; color: #10b981; font-weight: 700;">18% Saver</span>
+                                </div>
+                                <div class="price-matrix-card" id="tier-monthly-card" role="button" tabindex="0" title="Click to select Monthly schedule (25% Saver)">
+                                    <div class="price-matrix-title">Monthly</div>
+                                    <div class="price-matrix-val" id="rate-monthly">₹65,000</div>
+                                    <span style="font-size: 0.72rem; color: #10b981; font-weight: 700;">25% Saver</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Technical Specifications Grid -->
+                        <div style="margin-top: 2rem;">
+                            <span class="section-tag" style="margin-bottom: 8px;">Technical Specifications</span>
+                            <div class="specs-grid" id="specs-grid-container">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Live Availability Calendar & Buffer View -->
+                    <div class="dashboard-mockup" style="text-align: left;">
+                        <div class="mockup-header">
+                            <div>
+                                <span style="font-weight: 700;">Live Availability & Turnaround Schedule</span>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                                    Real-time conflict detection with mandatory <strong><span id="buffer-hours-label">4</span>-Hour Maintenance Turnaround</strong>.
+                                </p>
+                            </div>
+                            <span class="stock-status" id="cal-sync-badge">✓ Real-Time Sync</span>
+                        </div>
+
+                        <!-- Duration Selector Bar (Option to select how many days you want) -->
+                        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">Rental Duration:</span>
+                                    <div class="qty-stepper" style="height: 32px; background: var(--bg-surface);">
+                                        <button type="button" id="cal-duration-dec" aria-label="Decrease Days" style="width: 32px; height: 32px; font-size: 1.1rem; line-height: 1;">-</button>
+                                        <span id="cal-duration-display" style="min-width: 64px; text-align: center; font-weight: 800; font-size: 0.88rem; color: var(--gold-700);">4 Days</span>
+                                        <button type="button" id="cal-duration-inc" aria-label="Increase Days" style="width: 32px; height: 32px; font-size: 1.1rem; line-height: 1;">+</button>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 5px; flex-wrap: wrap;" id="cal-presets-bar">
+                                    <button type="button" class="btn btn-secondary cal-preset-btn" data-days="1" style="padding: 5px 9px; font-size: 0.78rem;">1 Day</button>
+                                    <button type="button" class="btn btn-secondary cal-preset-btn" data-days="2" style="padding: 5px 9px; font-size: 0.78rem;">2 Days</button>
+                                    <button type="button" class="btn btn-secondary cal-preset-btn" data-days="3" style="padding: 5px 9px; font-size: 0.78rem;">3 Days</button>
+                                    <button type="button" class="btn btn-secondary cal-preset-btn active" data-days="4" style="padding: 5px 9px; font-size: 0.78rem;">4 Days</button>
+                                    <button type="button" class="btn btn-secondary cal-preset-btn" data-days="7" style="padding: 5px 9px; font-size: 0.78rem;">7 Days</button>
+                                    <button type="button" class="btn btn-secondary cal-preset-btn" data-days="14" style="padding: 5px 9px; font-size: 0.78rem;">14 Days</button>
+                                    <button type="button" class="btn btn-secondary cal-preset-btn" data-days="30" style="padding: 5px 9px; font-size: 0.78rem;">30 Days</button>
+                                </div>
+                            </div>
+                            <div id="cal-selection-hint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 6px;">
+                                <span>🗓️</span>
+                                <span id="cal-hint-text">Select how many days you want above, or click start & return dates directly on the calendar.</span>
+                            </div>
+                        </div>
+
+                        <!-- Month Controls -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+                            <strong id="cal-month-title" style="font-size: 1.05rem;">October 2026</strong>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn btn-secondary" id="cal-prev-btn" style="padding: 4px 10px; font-size: 0.8rem;">‹</button>
+                                <button type="button" class="btn btn-secondary" id="cal-next-btn" style="padding: 4px 10px; font-size: 0.8rem;">›</button>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div class="cal-grid" id="calendar-days-container">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Calendar Legend -->
+                        <div style="display: flex; gap: 18px; margin-top: 14px; flex-wrap: wrap; font-size: 0.78rem;">
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <div style="width: 12px; height: 12px; border-radius: 3px; background: var(--bg-surface); border: 1px solid rgba(16,185,129,0.5);"></div>
+                                <span>Available</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <div style="width: 12px; height: 12px; border-radius: 3px; background: var(--gold-gradient);"></div>
+                                <span>Selected Dates</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <div style="width: 12px; height: 12px; border-radius: 3px; background: rgba(245,158,11,0.2); border: 1px solid #d97706;"></div>
+                                <span>Turnaround Buffer (4h)</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <div style="width: 12px; height: 12px; border-radius: 3px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4);"></div>
+                                <span>Reserved</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. Compatible Accessory Bundle Recommendations -->
+                    <div class="dashboard-mockup" style="text-align: left;">
+                        <div class="mockup-header">
+                            <div>
+                                <span style="font-weight: 700;">Compatible Accessory Ecosystem</span>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                                    Manufacturer-certified attachments tested for zero-failure compatibility.
+                                </p>
+                            </div>
+                            <span class="product-tag">Bundle Ready</span>
+                        </div>
+
+                        <div id="accessories-list-container" style="margin-top: 14px;">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Sticky Booking & Dynamic Pricing Calculator -->
+                <div class="right-col" style="position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.5rem;">
+                    
+                    <div class="dashboard-mockup" style="text-align: left; box-shadow: var(--shadow-lg);">
+                        
+                        <div class="mockup-header" style="border-bottom: 2px solid var(--border-color); padding-bottom: 12px;">
+                            <div>
+                                <span style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Configure Booking</span>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Dynamic quotation engine</p>
+                            </div>
+                            <div class="price-box" style="text-align: right;">
+                                <span class="price-val" id="sidebar-unit-rate" style="font-size: 1.5rem;">₹3,500</span>
+                                <span class="price-sub" id="sidebar-rate-sub">per day</span>
+                            </div>
+                        </div>
+
+                        <!-- Form: Date & Time Picker -->
+                        <div style="margin-top: 1.2rem;">
+                            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
+                                1. Rental Schedule
+                            </label>
+                            
+                            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 6px;">
+                                <div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Start Date</span>
+                                    <input type="date" id="input-start-date" class="auth-input" style="padding: 9px 12px; margin-bottom: 0;">
+                                </div>
+                                <div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Time</span>
+                                    <input type="time" id="input-start-time" value="10:00" class="auth-input" style="padding: 9px 12px; margin-bottom: 0;">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 10px;">
+                                <div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">End Date</span>
+                                    <input type="date" id="input-end-date" class="auth-input" style="padding: 9px 12px; margin-bottom: 0;">
+                                </div>
+                                <div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Time</span>
+                                    <input type="time" id="input-end-time" value="18:00" class="auth-input" style="padding: 9px 12px; margin-bottom: 0;">
+                                </div>
+                            </div>
+
+                            <!-- Validation Feedback Area -->
+                            <div id="date-validation-msg" style="display: none; margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600;"></div>
+
+                            <!-- Duration Result Banner -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--bg-muted); padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; display: block;">Calculated Duration:</span>
+                                    <strong id="calculated-duration-badge" style="font-size: 0.95rem; color: var(--gold-700); font-weight: 800;">4 Days (80 Hours)</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <span style="font-size: 0.76rem; color: var(--text-muted); font-weight: 700;">Days:</span>
+                                    <div class="qty-stepper" style="height: 28px; background: var(--bg-surface);">
+                                        <button type="button" id="sidebar-duration-dec" aria-label="Decrease Days" style="width: 26px; height: 26px; font-size: 0.95rem; line-height: 1;">-</button>
+                                        <span id="sidebar-duration-display" style="min-width: 30px; text-align: center; font-weight: 800; font-size: 0.85rem; color: var(--gold-700);">4</span>
+                                        <button type="button" id="sidebar-duration-inc" aria-label="Increase Days" style="width: 26px; height: 26px; font-size: 0.95rem; line-height: 1;">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Billing Period Selection -->
+                        <div style="margin-top: 1.4rem;">
+                            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
+                                2. Billing Period
+                            </label>
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px;">
+                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="hourly" style="padding: 6px 4px; font-size: 0.8rem;">Hourly</button>
+                                <button type="button" class="btn btn-primary billing-period-btn" data-period="daily" style="padding: 6px 4px; font-size: 0.8rem;">Daily</button>
+                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="weekly" style="padding: 6px 4px; font-size: 0.8rem;">Weekly</button>
+                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="monthly" style="padding: 6px 4px; font-size: 0.8rem;">Monthly</button>
+                            </div>
+                        </div>
+
+                        <!-- 4. Rental Quantity Selection -->
+                        <div style="margin-top: 1.4rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
+                                    3. Rental Units
+                                </label>
+                                <span id="units-available-label" style="font-size: 0.8rem; color: #10b981; font-weight: 700;">4 Units Available</span>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                                <div class="qty-stepper">
+                                    <button type="button" id="qty-decrement-btn" aria-label="Decrease Quantity">-</button>
+                                    <span id="qty-display">1</span>
+                                    <button type="button" id="qty-increment-btn" aria-label="Increase Quantity">+</button>
+                                </div>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Max: <strong id="qty-max-display">4</strong> units
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 6. AI Pricing Recommendations (Smart Deterministic Tier Optimizer) -->
+                        <div id="ai-smart-recommendation-box" style="margin-top: 1.4rem; background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 12px; display: flex; gap: 10px; align-items: flex-start;">
+                            <span style="font-size: 1.3rem;">✨</span>
+                            <div style="font-size: 0.82rem; line-height: 1.45;">
+                                <strong style="color: var(--gold-700); display: block; font-size: 0.85rem; margin-bottom: 2px;">
+                                    Rate Optimizer Recommendation
+                                </strong>
+                                <span id="ai-recommendation-text">
+                                    Extend to 3 Days to unlock a 10% Dynamic Tier Discount on your equipment reservation.
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 5. Dynamic Pricing Calculator (Itemized Breakdown) -->
+                        <div style="margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--border-color);">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
+                                Itemized Rental Quotation
+                            </span>
+
+                            <div style="margin-top: 10px;">
+                                <div class="breakdown-row">
+                                    <span style="color: var(--text-muted);" id="breakdown-base-label">Base Equipment (1 Unit × 3 Days)</span>
+                                    <strong id="breakdown-base-val">₹10,500</strong>
+                                </div>
+                                <div class="breakdown-row" id="row-tier-discount">
+                                    <span style="color: #10b981; font-weight: 600;" id="breakdown-discount-label">Tier Duration Discount (10%)</span>
+                                    <strong style="color: #10b981;" id="breakdown-discount-val">- ₹1,050</strong>
+                                </div>
+                                <div class="breakdown-row" id="row-accessories" style="display: none;">
+                                    <span style="color: var(--text-muted);" id="breakdown-acc-label">Selected Accessories (0 items)</span>
+                                    <strong id="breakdown-acc-val">+ ₹0</strong>
+                                </div>
+                                <div class="breakdown-row">
+                                    <span style="font-weight: 700;">Subtotal Rental Fee</span>
+                                    <strong id="breakdown-rental-subtotal">₹9,450</strong>
+                                </div>
+                                
+                                <!-- 8. Security Deposit Preview -->
+                                <div class="breakdown-row" style="background: var(--gold-50); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin: 6px 0;">
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--gold-700); font-size: 0.85rem;">Mandatory Security Deposit</div>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted);">✦ 100% Refundable upon inspection</div>
+                                    </div>
+                                    <strong id="breakdown-deposit-val" style="color: var(--gold-700); font-size: 1rem;">₹5,000</strong>
+                                </div>
+
+                                <div class="breakdown-total">
+                                    <div>
+                                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Estimated Payable</span>
+                                        <div style="font-size: 0.72rem; color: var(--text-dim);">(Rental + Refundable Escrow)</div>
+                                    </div>
+                                    <strong id="breakdown-grand-total" style="font-size: 1.7rem; font-weight: 800; background: var(--gold-text-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                        ₹14,450
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 9. Page Actions -->
+                        <div style="margin-top: 1.6rem; display: flex; flex-direction: column; gap: 10px;">
+                            <button type="button" id="btn-continue-quotation" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1rem;">
+                                Continue to Quotation →
+                            </button>
+                            <button type="button" id="btn-recalculate-estimate" class="btn btn-secondary" style="width: 100%; font-size: 0.88rem;">
+                                ↻ Refresh Live Availability
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 9. Quotation Draft Confirmation Modal (Phase 3 Integration Readiness) -->
+        <div id="quotation-summary-overlay" class="modal-overlay">
+            <div class="auth-modal" style="max-width: 520px; text-align: left;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div class="badge-tag">Quotation Summary</div>
+                    <span id="close-quote-modal" style="cursor: pointer; font-size: 1.4rem; color: var(--text-muted);">&times;</span>
+                </div>
+                
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 4px;">Review Rental Quotation</h2>
+                <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px;">
+                    Review your configured equipment, rental duration, accessories, and deposit terms before signing digital contract.
+                </p>
+
+                <div style="background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 14px; margin-bottom: 16px;">
+                    <strong id="modal-product-title" style="font-size: 1rem; color: var(--text-main); display: block;">Asset Name</strong>
+                    <div id="modal-dates-display" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Dates</div>
+                    <div id="modal-units-display" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">1 Unit</div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px;">
+                    <span style="color: var(--text-muted);">Rental Subtotal:</span>
+                    <strong id="modal-rental-subtotal">₹0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px;">
+                    <span style="color: var(--text-muted);">Refundable Deposit:</span>
+                    <strong id="modal-deposit" style="color: var(--gold-700);">₹0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 10px;">
+                    <span>Total Estimate:</span>
+                    <strong id="modal-total" style="color: var(--gold-700);">₹0</strong>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" id="btn-edit-config">Edit Config</button>
+                    <button type="button" class="btn btn-primary" style="flex: 1;" id="btn-confirm-to-checkout">Proceed to Checkout →</button>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 12px;">
+                    ✦ Stock units are not locked until digital e-signature and checkout payment verification.
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Shared Core Engine & Catalog -->
+<!-- Product Configurator Client Logic -->
+
+
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/product.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+    <script src="/js/seo.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+.terms-page-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3.5rem 1.5rem 6rem;
+        }
+        .terms-header-card {
+            background: var(--bg-surface, #FAF7F2);
+            border: 1px solid var(--border-color, rgba(197, 160, 89, 0.35));
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(26, 22, 18, 0.05);
+            margin-bottom: 2rem;
+        }
+        .terms-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--gold-600, #b8860b);
+            margin-bottom: 8px;
+        }
+        .terms-main-title {
+            font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--text-main, #1a1612);
+            margin: 0 0 10px;
+            letter-spacing: -0.01em;
+        }
+        .terms-platform-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--gold-700, #8c6a08);
+            margin-bottom: 8px;
+        }
+        .terms-dates-meta {
+            font-size: 0.88rem;
+            color: var(--text-muted, #7c7267);
+            font-weight: 500;
+        }
+        .terms-content-card {
+            background: var(--bg-surface, #FAF7F2);
+            border: 1px solid var(--border-color, rgba(197, 160, 89, 0.35));
+            border-radius: 16px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 15px 35px rgba(26, 22, 18, 0.05);
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: var(--text-main, #2c251f);
+        }
+        body.dark-theme .terms-header-card,
+        body.dark-theme .terms-content-card {
+            background: rgba(26, 22, 18, 0.9);
+            border-color: rgba(212, 175, 55, 0.3);
+            color: #ede8e1;
+        }
+        .terms-intro-box {
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 1.75rem;
+            font-size: 0.98rem;
+        }
+        .terms-legal-callout {
+            background: rgba(234, 179, 8, 0.1);
+            border-left: 4px solid var(--gold-500, #d4af37);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 0.92rem;
+        }
+        .terms-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1.75rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+        }
+        body.dark-theme .terms-section {
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+        .terms-sec-header {
+            font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+            font-size: 1.28rem;
+            font-weight: 700;
+            color: var(--gold-600, #b8860b);
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .terms-sec-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gold-gradient, linear-gradient(135deg, #d4af37, #aa820a));
+            color: #1a1612;
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-family: var(--font-sans, sans-serif);
+        }
+        .terms-section p {
+            margin: 0 0 12px;
+        }
+        .terms-section p:last-child {
+            margin-bottom: 0;
+        }
+        .terms-sticky-actions {
+            position: sticky;
+            bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--gold-500, #d4af37);
+            border-radius: 50px;
+            padding: 10px 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            margin-top: 2rem;
+            z-index: 100;
+        }
+        body.dark-theme .terms-sticky-actions {
+            background: rgba(26, 22, 18, 0.92);
+        }

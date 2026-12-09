@@ -1,0 +1,256 @@
+.builder-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 4% 6rem;
+            min-height: 85vh;
+        }
+
+        .builder-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 2.5rem;
+            align-items: start;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .builder-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Preset Scenario Shelf */
+        .preset-shelf {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+
+        .preset-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        .preset-chip:hover {
+            border-color: var(--gold-500);
+            background: var(--gold-gradient-soft);
+            transform: translateY(-1px);
+        }
+
+        .preset-chip.active {
+            border-color: var(--gold-500);
+            background: var(--gold-gradient);
+            color: #1a1612;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Form Card */
+        .requirement-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .requirement-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px 16px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s ease;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+        }
+
+        .requirement-textarea:focus {
+            border-color: var(--gold-500);
+            box-shadow: 0 0 0 2px var(--gold-glow-soft);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .builder-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .builder-input:focus {
+            border-color: var(--gold-500);
+        }
+
+        /* Basket Output Panel */
+        .basket-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .budget-alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+        }
+
+        .budget-alert.within {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+        body.dark-theme .budget-alert.within { color: #34d399; }
+
+        .budget-alert.overrun {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            color: #991b1b;
+        }
+        body.dark-theme .budget-alert.overrun { color: #f87171; }
+
+        /* Basket Item Card */
+        .basket-item {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .basket-item:hover {
+            border-color: var(--gold-400);
+        }
+
+        .basket-item-img {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .basket-item-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .basket-item-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .basket-item-reason {
+            font-size: 0.78rem;
+            color: var(--gold-700);
+            background: var(--gold-gradient-soft);
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            display: inline-block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        body.dark-theme .basket-item-reason { color: var(--gold-400); }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-full);
+            padding: 2px 8px;
+        }
+
+        .qty-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            color: var(--text-main);
+            padding: 0 4px;
+        }
+
+        .basket-cost-summary {
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-top: 1.5rem;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .cost-row.total {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 10px;
+            margin-top: 10px;
+            margin-bottom: 0;
+        }

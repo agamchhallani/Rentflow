@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+Allow: /products
+Allow: /product/
+Allow: /categories
+Allow: /occasions
+Allow: /pricing
+Allow: /basket-builder
+Allow: /checklist
+Allow: /group-planner
+Allow: /list-item
+Allow: /terms
+
+Disallow: /admin
+Disallow: /admin-
+Disallow: /checkout
+Disallow: /login
+Disallow: /signup
+Disallow: /dashboard
+Disallow: /my-rentals
+Disallow: /wishlist
+Disallow: /notifications
+Disallow: /reminders
+Disallow: /demand-radar
+Disallow: /api/
+
+Sitemap: /sitemap.xml

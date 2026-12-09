@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Rentique">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Rentique • THE CURATED SHARING NETWORK">
+    <meta property="og:description" content="Discover, rent, and share the things you need for every occasion. A more thoughtful way to access more, spend less, and make every moment count.">
+    <meta property="og:image" content="/images/rentique-logo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Rentique • THE CURATED SHARING NETWORK">
+    <meta name="twitter:description" content="Discover, rent, and share the things you need for every occasion. A more thoughtful way to access more, spend less, and make every moment count.">
+    <title>Rentique • THE CURATED SHARING NETWORK</title>
+    <meta name="description" content="Discover, rent, and share the things you need for every occasion. A more thoughtful way to access more, spend less, and make every moment count.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/index.css">
+</head>
+<body>
+
+    <!-- Rentique Luxury Glass Navbar -->
+    <nav class="navbar" id="main-navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="products.html">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+            <a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem; position: relative;" title="Wishlist">
+                ❤️ <span id="nav-wishlist-count" class="nav-badge-count">0</span>
+            </a>
+            <a href="products.html?cart=open" class="btn btn-secondary" style="padding: 0.5rem 0.85rem;" title="Cart">
+                🛒 <span id="nav-cart-count" class="nav-badge-count">0</span>
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main id="home" class="hero-section" style="padding-top: 5rem; padding-bottom: 3.5rem;">
+        <div class="hero-background">
+            <div class="gradient-blob one"></div>
+            <div class="gradient-blob two"></div>
+        </div>
+        
+        <div class="hero-content" style="max-width: 1040px;">
+            <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(197, 161, 90, 0.12); border: 1px solid rgba(197, 161, 90, 0.35); padding: 6px 16px; border-radius: var(--radius-full); margin-bottom: 1.25rem;">
+                <span style="color: var(--gold-600); font-size: 0.85rem; font-weight: 700;">✦ THE CURATED SHARING NETWORK</span>
+            </div>
+            
+            <h1 class="hero-title" style="font-family: var(--font-serif); font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 1.25rem;">
+                Make More of <br><span class="gold-gradient-text">What You Have.</span>
+            </h1>
+            
+            <p class="hero-subtitle" style="max-width: 720px; margin: 0 auto 1.75rem; font-size: 1.12rem; line-height: 1.6; color: var(--text-muted);">
+                Discover, rent, and share the things you need for every occasion. A more thoughtful way to access more, spend less, and make every moment count.
+            </p>
+
+            <!-- Hero Action Buttons -->
+            <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem;">
+                <a href="products.html" class="btn btn-primary" style="padding: 0.85rem 1.85rem; font-size: 1.02rem;">Explore Rentals →</a>
+                <a href="list-item.html" class="btn btn-secondary" style="padding: 0.85rem 1.85rem; font-size: 1.02rem;">+ List an Item</a>
+            </div>
+            
+            <!-- Quick Platform Trust Stats -->
+            <div class="quick-stats" style="margin-top: 2rem;">
+                <div class="stat">
+                    <strong>16</strong>
+                    <span>Curated Categories</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <strong>15</strong>
+                    <span>Celebration Occasions</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <strong>100%</strong>
+                    <span>Verified Owners</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <strong>₹0</strong>
+                    <span>Deposit on Select Gear</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SECTION 2: 16 POPULAR PRODUCT CATEGORIES -->
+    <section class="section" style="padding: 4rem 1.5rem; max-width: 1240px; margin: 0 auto;">
+        <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
+            <span class="section-tag">Curated Collections</span>
+            <h2 class="section-title" style="font-family: var(--font-serif); font-size: 2.2rem;">16 Curated Rental Categories</h2>
+            <p class="section-subtitle">Everything you need across living, celebrating, creating, and traveling.</p>
+        </div>
+
+        <div class="categories-16-grid" id="categories-grid-container">
+            <!-- Dynamically populated or statically rendered below -->
+        </div>
+
+        <div style="text-align: center; margin-top: 1.75rem;">
+            <a href="categories.html" class="btn btn-secondary">View All Categories & Subcategories →</a>
+        </div>
+    </section>
+
+    <!-- SECTION 3: DISCOVER BY OCCASION -->
+    <section class="section" style="background: var(--bg-surface); padding: 4.5rem 1.5rem; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+        <div style="max-width: 1240px; margin: 0 auto;">
+            <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
+                <span class="section-tag">Tailored Celebrations</span>
+                <h2 class="section-title" style="font-family: var(--font-serif); font-size: 2.2rem;">Discover Rentals by Occasion</h2>
+                <p class="section-subtitle">Cross-category essentials hand-picked for life's most memorable milestones.</p>
+            </div>
+
+            <div class="occasions-grid" id="occasions-grid-container">
+                <!-- Dynamically populated from RentiqueCatalog.occasions -->
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="occasions.html" class="btn btn-primary">Browse All 15 Curated Occasions →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: TRENDING RENTALS SHOWCASE -->
+    <section class="section" style="padding: 4.5rem 1.5rem; max-width: 1240px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 2rem;">
+            <div>
+                <span class="section-tag">Featured Gear</span>
+                <h2 class="section-title" style="font-family: var(--font-serif); font-size: 2.2rem; margin-top: 4px;">Trending Rentals</h2>
+                <p class="section-subtitle">Verified equipment actively rented this week by our member community.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <a href="products.html?sort=top-rated" class="btn btn-secondary">Top Rated</a>
+                <a href="products.html" class="btn btn-primary">View Full Catalog →</a>
+            </div>
+        </div>
+
+        <div class="products-grid" id="trending-products-grid">
+            <!-- Rendered by JavaScript -->
+        </div>
+    </section>
+
+    <!-- SECTION 5: SMART RENTAL FEATURES SUITE -->
+    <section class="bento-section" style="padding: 4.5rem 1.5rem; background: var(--bg-surface); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+        <div style="max-width: 1240px; margin: 0 auto;">
+            <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
+                <span class="section-tag">Intelligent Sharing</span>
+                <h2 class="section-title" style="font-family: var(--font-serif); font-size: 2.2rem;">AI-Assisted Rental Architecture</h2>
+                <p class="section-subtitle">Thoughtful tools designed to plan, bundle, collaborate, and fulfill any rental need.</p>
+            </div>
+
+            <div class="bento-grid">
+                <!-- 1. AI Rental Shopping Bag -->
+                <div class="bento-card col-span-2">
+                    <div class="bento-icon">🛍️</div>
+                    <h3 class="bento-title">AI Rental Shopping Bag</h3>
+                    <p class="bento-desc">
+                        Describe your requirements in natural language — guest count, dates, equipment needs, and budget. Our AI matches real inventory and generates a customized bundle with transparent deposit and rate breakdowns.
+                    </p>
+                    <div style="margin-top: 1rem; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="basket-builder.html" class="btn btn-primary">Open AI Shopping Bag ✨</a>
+                    </div>
+                </div>
+
+                <!-- 2. AI Demand Radar -->
+                <div class="bento-card">
+                    <div class="bento-icon">📡</div>
+                    <h3 class="bento-title">AI Demand Radar</h3>
+                    <p class="bento-desc">
+                        Can't find an item in your city? Save an unmet demand signal. Owners view aggregated local demand trends to list requested items, and you get alerted instantly when matched.
+                    </p>
+                    <div style="margin-top: auto;">
+                        <a href="demand-radar.html" class="btn btn-secondary" style="width: 100%;">View Demand Radar</a>
+                    </div>
+                </div>
+
+                <!-- 3. Smart Event Checklist -->
+                <div class="bento-card">
+                    <div class="bento-icon">📋</div>
+                    <h3 class="bento-title">Smart Event Checklist</h3>
+                    <p class="bento-desc">
+                        Personalized checklists for Weddings, Haldi, Birthdays, and Farewells. Track items as Needed, Arranged, or Already Owned, with direct links to reserve missing rentals.
+                    </p>
+                    <div style="margin-top: auto;">
+                        <a href="checklist.html" class="btn btn-secondary" style="width: 100%;">Build Event Checklist</a>
+                    </div>
+                </div>
+
+                <!-- 4. Group Rental Planner -->
+                <div class="bento-card">
+                    <div class="bento-icon">👥</div>
+                    <h3 class="bento-title">Group Rental Planner</h3>
+                    <p class="bento-desc">
+                        Organizing a farewell, shoot, or trip with friends? Create a shared plan, invite collaborators via secure link, suggest rental items, vote on options, and checkout as a team.
+                    </p>
+                    <div style="margin-top: auto;">
+                        <a href="group-planner.html" class="btn btn-secondary" style="width: 100%;">Plan as a Group</a>
+                    </div>
+                </div>
+
+                <!-- 5. Occasion Reminder & Rental Planner -->
+                <div class="bento-card col-span-2">
+                    <div class="bento-icon">🔔</div>
+                    <h3 class="bento-title">Occasion Reminder & Rental Planner</h3>
+                    <p class="bento-desc">
+                        Never scramble for event equipment again. Schedule reminders 7, 3, or 1 day prior to birthdays, anniversaries, and shoots. Rentique delivers notifications with curated equipment ready to book.
+                    </p>
+                    <div style="margin-top: 1rem;">
+                        <a href="reminders.html" class="btn btn-secondary">Set Occasion Reminder 🔔</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: HOW RENTIQUE WORKS -->
+    <section class="section" style="padding: 4.5rem 1.5rem; max-width: 1100px; margin: 0 auto; text-align: center;">
+        <span class="section-tag">Effortless Access</span>
+        <h2 class="section-title" style="font-family: var(--font-serif); font-size: 2.2rem; margin-bottom: 0.75rem;">How Rentique Works</h2>
+        <p class="section-subtitle" style="margin-bottom: 3rem;">A secure, verified sharing network built on trust and seamless handover.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; text-align: left;">
+            <div class="bento-card">
+                <div style="font-family: var(--font-serif); font-size: 2.2rem; color: var(--gold-500); font-weight: 700; margin-bottom: 8px;">01</div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">Discover & Reserve</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6;">
+                    Browse verified items across 16 categories or 15 curated occasions. Select dates, calculate transparent dynamic rates, and reserve with verified OTP.
+                </p>
+            </div>
+            <div class="bento-card">
+                <div style="font-family: var(--font-serif); font-size: 2.2rem; color: var(--gold-500); font-weight: 700; margin-bottom: 8px;">02</div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">Handover & Inspection</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6;">
+                    Choose convenient doorstep delivery or self-pickup from verified local owners. Complete a digital handover inspection slip to verify pristine condition.
+                </p>
+            </div>
+            <div class="bento-card">
+                <div style="font-family: var(--font-serif); font-size: 2.2rem; color: var(--gold-500); font-weight: 700; margin-bottom: 8px;">03</div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">Enjoy & Return</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6;">
+                    Make the moment count. Return equipment on schedule, receive your refundable security deposit back promptly, and leave a genuine community review.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: BECOME A RENTAL PARTNER / LIST AN ITEM -->
+    <section class="section" style="padding: 4.5rem 1.5rem; background: var(--bg-surface); border-top: 1px solid var(--border-color);">
+        <div style="max-width: 1040px; margin: 0 auto; text-align: center; background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 3.5rem 2rem; box-shadow: var(--shadow-md);">
+            <span class="section-tag" style="background: var(--bg-surface);">Earn With Your Assets</span>
+            <h2 style="font-family: var(--font-serif); font-size: 2.4rem; margin: 12px 0; color: var(--text-main);">Turn Idle Equipment into Sustainable Earnings</h2>
+            <p style="max-width: 650px; margin: 0 auto 2rem; color: var(--text-muted); font-size: 1.05rem; line-height: 1.6;">
+                Whether you're an individual owner with premium cameras or a business managing wedding decor and furniture, Rentique provides verified renters, automated booking calendars, and guaranteed deposit protection.
+            </p>
+            <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+                <a href="list-item.html" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1.02rem;">+ List an Item Today</a>
+                <a href="dashboard.html" class="btn btn-secondary" style="padding: 0.85rem 2rem; font-size: 1.02rem;">Explore Owner Dashboard</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: TRUST & SAFETY GUARANTEE -->
+    <section class="section" style="padding: 4.5rem 1.5rem; max-width: 1240px; margin: 0 auto;">
+        <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
+            <span class="section-tag">Verified Sharing</span>
+            <h2 class="section-title" style="font-family: var(--font-serif); font-size: 2.2rem;">Built on Trust, Transparency & Safety</h2>
+            <p class="section-subtitle">Every transaction on Rentique is protected from booking to return.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+            <div class="bento-card" style="text-align: center;">
+                <div style="font-size: 2.2rem; margin-bottom: 12px;">🛡️</div>
+                <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Verified Identities</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Both renters and owners verify their phone and identity before confirming transactions.</p>
+            </div>
+            <div class="bento-card" style="text-align: center;">
+                <div style="font-size: 2.2rem; margin-bottom: 12px;">🧼</div>
+                <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Sanitization Buffer</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Mandatory maintenance and inspection turnaround windows between every rental booking.</p>
+            </div>
+            <div class="bento-card" style="text-align: center;">
+                <div style="font-size: 2.2rem; margin-bottom: 12px;">💳</div>
+                <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Secure Escrow Deposits</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Refundable security deposits are held securely and released upon successful item return.</p>
+            </div>
+            <div class="bento-card" style="text-align: center;">
+                <div style="font-size: 2.2rem; margin-bottom: 12px;">🤝</div>
+                <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Immutable Digital Contract</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Every booking generates a legal rental snapshot with clear terms, dates, and condition reports.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+                <div style="margin-top: 16px; font-size: 0.85rem; color: var(--gold-600); font-weight: 600;">
+                    ✦ Solapur • Pune • Mumbai • Bangalore • Delhi NCR
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+<!-- Core Rentique Scripts -->
+
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/index.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+    <script src="/js/seo.js"></script>
+</body>
+</html>
+

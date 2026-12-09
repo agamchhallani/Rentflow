@@ -1,0 +1,112 @@
+/* Checklist Items */
+.checklist-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 1.2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.checklist-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.checklist-item-row:last-child {
+    border-bottom: none;
+}
+
+.status-select {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+    background: var(--bg-muted);
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.status-select.needed {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+.status-select.arranged {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: #10b981;
+    color: #047857;
+}
+.status-select.already {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: #3b82f6;
+    color: #1d4ed8;
+}
+.status-select.not-required {
+    background: var(--bg-muted);
+    color: var(--text-dim);
+}
+
+.checklist-form-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+        .checklist-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+        .checklist-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .checklist-table th {
+            background: var(--bg-muted);
+            padding: 12px 16px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--gold-600);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .checklist-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .checklist-table tr:last-child td {
+            border-bottom: none;
+        }
+        .status-badge-select {
+            padding: 6px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            cursor: pointer;
+            outline: none;
+        }
+        .status-needed { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .status-arranged { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+        .status-already { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+        .status-not-needed { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }

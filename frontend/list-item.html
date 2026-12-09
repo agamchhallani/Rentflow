@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Rentique">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="List an Item • Rentique Partner Portal">
+    <meta property="og:description" content="List your equipment or lifestyle assets on Rentique. Connect with verified renters across 16 categories with guaranteed deposit protection.">
+    <meta property="og:image" content="/images/rentique-logo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="List an Item • Rentique Partner Portal">
+    <meta name="twitter:description" content="List your equipment or lifestyle assets on Rentique. Connect with verified renters across 16 categories with guaranteed deposit protection.">
+    <title>List an Item • Rentique Partner Portal</title>
+    <meta name="description" content="List your equipment or lifestyle assets on Rentique. Connect with verified renters across 16 categories with guaranteed deposit protection.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/list-item.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+            <a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem; position: relative;" title="Wishlist">
+                ❤️ <span id="nav-wishlist-count" class="nav-badge-count">0</span>
+            </a>
+            <a href="products.html?cart=open" class="btn btn-secondary" style="padding: 0.5rem 0.85rem;" title="Cart">
+                🛒 <span id="nav-cart-count" class="nav-badge-count">0</span>
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content-section" style="padding: 3rem 6% 6rem; max-width: 960px; margin: 0 auto; min-height: 85vh;">
+        <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
+            <span class="section-tag">Owner Monetization</span>
+            <h1 class="section-title" style="font-family: var(--font-serif); font-size: 2.4rem;">List an Item on Rentique</h1>
+            <p class="section-subtitle">
+                Publish your rental asset across our curated network. Verified renter identity, digital handover condition slips, and zero-risk deposit escrow.
+            </p>
+        </div>
+
+        <div class="wizard-card">
+            <form id="list-item-form" onsubmit="event.preventDefault(); window.handleSubmitListing();">
+                <!-- 1. Basic Info -->
+                <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    1. Product Title & Classification
+                </h3>
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="item-name">Listing Name / Model</label>
+                    <input type="text" id="item-name" placeholder="e.g. Sony FX3 Cinema Line Camera Kit, Bridal Lehenga, Yamaha Keyboard" required>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom: 10px;">
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                            <label for="item-category" style="margin: 0;">Category (16 Official Categories)</label>
+                            <button type="button" id="btn-suggest-category" class="ai-suggest-btn" onclick="window.suggestCategoryWithAI()" title="Predict category using Rentique trained text model">
+                                <span id="ai-btn-icon">✨</span>
+                                <span id="ai-btn-text">Suggest Category with AI</span>
+                            </button>
+                        </div>
+                        <select id="item-category" required onchange="window.updateSubcategories()">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-subcategory">Subcategory</label>
+                        <select id="item-subcategory" required>
+                            <!-- Populated dynamically based on category -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- AI Category Suggestion Result Card -->
+                <div id="ai-suggestion-box" style="display: none; margin-bottom: 16px;"></div>
+
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label for="item-desc">Product Description & Included Accessories</label>
+                    <textarea id="item-desc" rows="3" placeholder="Describe the item condition, technical specifications, and what accessories are included in the rental package..." required></textarea>
+                </div>
+
+                <!-- 2. Occasion Tags -->
+                <div class="form-group" style="margin-bottom: 22px;">
+                    <label>Applicable Celebration Occasions (Select all that fit)</label>
+                    <div class="tag-checkbox-grid" id="occasions-checklist">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- 3. Rates & Deposit -->
+                <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    2. Pricing, Deposit & Inventory
+                </h3>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="item-daily-rate">Daily Rental Rate (₹ / Day)</label>
+                        <input type="number" id="item-daily-rate" placeholder="3500" min="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-deposit">Refundable Security Deposit (₹)</label>
+                        <input type="number" id="item-deposit" placeholder="5000" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="item-stock">Available Quantity / Stock Units</label>
+                        <input type="number" id="item-stock" value="1" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-condition">Product Condition</label>
+                        <select id="item-condition">
+                            <option value="New">Brand New / Sealed</option>
+                            <option value="Like New" selected>Like New (Pristine)</option>
+                            <option value="Good">Good (Inspected & Tested)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 4. Location & Fulfillment -->
+                <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    3. Location & Fulfillment Logistics
+                </h3>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="item-location">Service Location / City</label>
+                        <select id="item-location">
+                            <option value="Solapur">Solapur</option>
+                            <option value="Pune">Pune</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Delhi NCR">Delhi NCR</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-fulfillment">Fulfillment Option</label>
+                        <select id="item-fulfillment">
+                            <option value="both">Both Doorstep Delivery & Self-Pickup</option>
+                            <option value="delivery">Doorstep Delivery Only</option>
+                            <option value="pickup">Self-Pickup Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="item-buffer">Mandatory Sanitization Buffer</label>
+                        <select id="item-buffer">
+                            <option value="4">4 Hours (Standard Electronics/Apparel)</option>
+                            <option value="6">6 Hours (Event Decor & Glamping)</option>
+                            <option value="12">12 Hours (Heavy Equipment)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-image">Photo URL (or Unsplash sample)</label>
+                        <input type="url" id="item-image" placeholder="https://images.unsplash.com/photo-..." value="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80">
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <a href="dashboard.html" class="btn btn-secondary" style="padding: 12px 24px;">Cancel</a>
+                    <button type="submit" class="btn btn-primary" style="padding: 12px 32px; font-weight: 800;">
+                        Publish Verified Listing ➔
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html">AI Shopping Bag</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/list-item.js"></script>
+    <script src="/js/seo.js"></script>
+</body>
+</html>

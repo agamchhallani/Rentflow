@@ -1,0 +1,35 @@
+const express = require('express');
+const router = express.Router();
+const authController = require('../controllers/authController');
+const { auth, optionalAuth } = require('../middleware/auth');
+const { otpLimiter } = require('../middleware/rateLimiter');
+
+router.post('/register', authController.register);
+router.post('/signup', authController.register);
+router.post('/login', authController.login);
+
+// Google OAuth & Compulsory OTP
+router.post('/google', authController.googleAuth);
+router.post('/google/verify-otp', authController.verifyGoogleOtp);
+router.get('/google/config', authController.getGoogleConfig);
+router.post('/google/config', authController.saveGoogleConfig);
+router.get('/google/accounts', authController.getRecentGoogleAccounts);
+
+// Email / Phone OTP & Verification
+router.post('/send-otp', otpLimiter, authController.sendOtp);
+router.post('/verify-otp', authController.verifyOtp);
+router.post('/verify-phone', optionalAuth, authController.verifyPhone);
+router.get('/verification-status', auth, authController.getVerificationStatus);
+
+// Password Reset via OTP
+router.post('/forgot-password', otpLimiter, authController.forgotPassword);
+router.post('/reset-password', authController.resetPassword);
+
+// Appwrite OTP Endpoints (falls back to built-in OTP if Appwrite env vars are unset)
+router.get('/appwrite/config', authController.getAppwriteStatus);
+router.post('/appwrite/send-otp', otpLimiter, authController.appwriteSendOtp);
+router.post('/appwrite/verify-otp', authController.appwriteVerifyOtp);
+
+router.get('/me', auth, authController.getMe);
+
+module.exports = router;

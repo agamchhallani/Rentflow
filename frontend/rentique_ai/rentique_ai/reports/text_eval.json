@@ -1,0 +1,212 @@
+{
+  "status": "ok",
+  "method": "StratifiedGroupKFold(n_splits=5), out-of-fold predictions",
+  "rows": 216,
+  "groups": 153,
+  "classes": 28,
+  "skipped_classes_too_few_groups": {
+    "Bedding Covers": 1,
+    "Belts": 1,
+    "Bicycle Accessories": 1,
+    "Bicycles": 1,
+    "Binoculars": 1,
+    "Blankets": 1,
+    "Car Accessories": 1,
+    "Couches": 1,
+    "Dresses": 1,
+    "Footwear Accessories": 1,
+    "Games": 1,
+    "Gloves": 1,
+    "Kayak Accessories": 1,
+    "Kayaks": 1,
+    "Knife Accessories": 1,
+    "Paddleboards": 1,
+    "Patches": 1,
+    "Pillows": 1,
+    "Scarves": 1,
+    "Sheets": 1,
+    "Shower Shelters": 1,
+    "Suspenders": 1,
+    "Swimwear": 1,
+    "Towels": 1,
+    "Wacthes": 1
+  },
+  "model": {
+    "accuracy": 0.6805555555555556,
+    "macro_f1": 0.48037361302094544
+  },
+  "baseline_most_frequent": {
+    "accuracy": 0.041666666666666664,
+    "macro_f1": 0.005004006615177399
+  },
+  "per_class": {
+    "Bags": {
+      "precision": 0.6,
+      "recall": 0.9375,
+      "f1-score": 0.7317,
+      "support": 16
+    },
+    "Baselayers": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 4
+    },
+    "Boots": {
+      "precision": 0.72,
+      "recall": 1.0,
+      "f1-score": 0.8372,
+      "support": 18
+    },
+    "Cabinets": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2
+    },
+    "Chairs": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1-score": 0.8,
+      "support": 3
+    },
+    "Dog Accessories": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1-score": 0.8,
+      "support": 3
+    },
+    "Fishing Tools": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571,
+      "support": 12
+    },
+    "Headwear": {
+      "precision": 0.4706,
+      "recall": 0.8,
+      "f1-score": 0.5926,
+      "support": 10
+    },
+    "Jackets": {
+      "precision": 0.5,
+      "recall": 0.4333,
+      "f1-score": 0.4643,
+      "support": 30
+    },
+    "Knives": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Lamps": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2
+    },
+    "Locks": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Pants": {
+      "precision": 0.8125,
+      "recall": 0.9286,
+      "f1-score": 0.8667,
+      "support": 14
+    },
+    "Portable Lights": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 3
+    },
+    "Protective Clothing": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Rugs": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Shirts": {
+      "precision": 0.6333,
+      "recall": 0.7037,
+      "f1-score": 0.6667,
+      "support": 27
+    },
+    "Shoes": {
+      "precision": 0.6286,
+      "recall": 0.9565,
+      "f1-score": 0.7586,
+      "support": 23
+    },
+    "Shorts": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6667,
+      "support": 4
+    },
+    "Sleeping Bags": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Slippers": {
+      "precision": 0.5,
+      "recall": 0.2,
+      "f1-score": 0.2857,
+      "support": 5
+    },
+    "Snowshoes": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Socks": {
+      "precision": 0.9167,
+      "recall": 1.0,
+      "f1-score": 0.9565,
+      "support": 11
+    },
+    "Stoves": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2
+    },
+    "Sunglasses": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4
+    },
+    "Tables": {
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1-score": 0.5,
+      "support": 3
+    },
+    "Underwear": {
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1-score": 0.6667,
+      "support": 5
+    },
+    "Vests": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 3
+    }
+  }
+}

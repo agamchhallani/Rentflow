@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "rows": 1886,
+  "method": "GroupKFold(5) by product name",
+  "model": {
+    "MAE": 1579.8712656598914,
+    "MedAE": 523.4483559849518,
+    "median_abs_pct_error": 0.33093088918462793
+  },
+  "baseline_median_price": {
+    "MAE": 2144.7056150583244,
+    "MedAE": 1400.99,
+    "median_abs_pct_error": 0.6636363636363637
+  },
+  "price_median": 1900.0,
+  "disclaimer": "Retail-price estimate from scraped catalogue data. Not a rental price."
+}

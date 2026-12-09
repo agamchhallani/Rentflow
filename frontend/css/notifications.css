@@ -1,0 +1,16 @@
+.notification-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .notification-card.unread {
+            border-left: 4px solid var(--gold-500);
+            background: var(--gold-gradient-soft);
+        }

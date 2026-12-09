@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dispatch, Returns & Delays • Rentique Staff Portal</title>
+    <link rel="icon" type="image/jpeg" href="/images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin-operations.css">
+</head>
+<body>
+
+    <!-- Admin Navigation (Reusable Master Component) -->
+    <nav class="navbar">
+        <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
+            <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+            <h1>Rentique <span>STAFF</span></h1>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="/admin/inventory">Inventory & Calendar</a></li>
+            <li><a href="/admin/pricelists">Pricelists & Rules</a></li>
+            <li><a href="/admin/operations" class="active">Dispatch & Returns</a></li>
+            <li><a href="/admin/reports">Reports & Analytics</a></li>
+            <li class="nav-owner-only"><a href="/demand-radar.html" style="color: var(--gold-600); font-weight: 700;">📡 Demand Radar</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <a href="/products.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Preview customer storefront">
+                Storefront ↗
+            </a>
+            <a href="/my-rentals" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Switch to customer rental portal">
+                Customer Portal ↗
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme">☀️</button>
+            <div class="admin-nav-badge" style="margin-bottom: 0;">
+                <span>✦</span> Logistics & Depot Hub
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="admin-page-container">
+
+        <!-- Top Header & Primary Actions -->
+        <div class="admin-header-flex">
+            <div>
+                <span class="admin-nav-badge">DEPOT LOGISTICS & FLEET CONTROL • PAGE 7</span>
+                <h1 class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Dispatch, Returns & Delays</h1>
+                <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 760px;">
+                    Manage customer pickups, track active field rentals, process post-return check-ins, and resolve overdue orders.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="openQuickDispatchModal()">
+                    <span>+</span> Quick Dispatch
+                </button>
+                <button class="btn btn-secondary" onclick="exportOperationsCsv()">
+                    <span>📥</span> Export Records (CSV)
+                </button>
+            </div>
+        </div>
+
+        <!-- 5 Summary Overview Cards (Live Calculated) -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Pickups Today</span>
+                    <span>📦</span>
+                </div>
+                <div class="summary-card-val" id="stat-pickups-today">...</div>
+                <div class="summary-card-sub">Scheduled depot handovers</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Returns Today</span>
+                    <span style="color: #f59e0b;">⏳</span>
+                </div>
+                <div class="summary-card-val" id="stat-returns-today" style="color: #f59e0b; -webkit-text-fill-color: #f59e0b;">...</div>
+                <div class="summary-card-sub">Due for depot check-in</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>With Customers</span>
+                    <span style="color: #3b82f6;">●</span>
+                </div>
+                <div class="summary-card-val" id="stat-with-customer" style="color: #3b82f6; -webkit-text-fill-color: #3b82f6;">...</div>
+                <div class="summary-card-sub">Active field deployment</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Overdue Rentals</span>
+                    <span style="color: #ef4444;">⚠️</span>
+                </div>
+                <div class="summary-card-val" id="stat-overdue-rentals" style="color: #ef4444; -webkit-text-fill-color: #ef4444;">...</div>
+                <div class="summary-card-sub">Late fee penalty accruing</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Pending Inspection</span>
+                    <span>🔍</span>
+                </div>
+                <div class="summary-card-val" id="stat-pending-inspection">...</div>
+                <div class="summary-card-sub">Turnaround buffer checks</div>
+            </div>
+        </div>
+
+        <!-- Toolbar & View Switcher -->
+        <div class="toolbar-panel">
+            <div class="toolbar-row">
+                <!-- Search & Filters -->
+                <div class="filter-inputs-row">
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" id="op-search" placeholder="Search order ID, customer name, equipment..." oninput="applyFilters()">
+                    </div>
+
+                    <select id="op-filter-stage" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All Operational Stages</option>
+                        <option value="RESERVED">Reserved</option>
+                        <option value="PICKUP_SCHEDULED">Pickup Scheduled</option>
+                        <option value="WITH_CUSTOMER">With Customer</option>
+                        <option value="RETURN_DUE">Return Due</option>
+                        <option value="RETURNED">Returned</option>
+                        <option value="OVERDUE">Overdue</option>
+                    </select>
+
+                    <select id="op-filter-date" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All Dates</option>
+                        <option value="TODAY">Today (Oct 18)</option>
+                        <option value="NEXT_48H">Next 48 Hours</option>
+                        <option value="THIS_WEEK">This Week</option>
+                    </select>
+
+                    <div style="display: flex; align-items: center; gap: 6px; padding: 0 8px;">
+                        <input type="checkbox" id="op-filter-overdue-only" style="accent-color: #ef4444; cursor: pointer;" onchange="applyFilters()">
+                        <label for="op-filter-overdue-only" style="font-size: 0.82rem; font-weight: 700; color: #ef4444; cursor: pointer;">
+                            Overdue Only
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dual View Switcher -->
+                <div class="view-toggle-pill">
+                    <button class="view-toggle-btn active" id="btn-view-kanban" onclick="switchView('KANBAN')">
+                        <span>📊</span> Kanban Board
+                    </button>
+                    <button class="view-toggle-btn" id="btn-view-table" onclick="switchView('TABLE')">
+                        <span>📋</span> Operations Table
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 1: KANBAN OPERATIONS BOARD (6 STAGES) -->
+        <!-- ============================================================== -->
+        <div id="view-container-kanban">
+            <div class="kanban-board">
+                <!-- 1. Reserved -->
+                <div class="kanban-column" id="col-reserved">
+                    <div class="kanban-col-header">
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span style="color: var(--gold-600);">🗓️</span> Reserved
+                        </span>
+                        <span class="kanban-col-count" id="count-stage-reserved">0</span>
+                    </div>
+                    <div class="kanban-cards-list" id="list-stage-reserved"></div>
+                </div>
+
+                <!-- 2. Pickup Scheduled -->
+                <div class="kanban-column" id="col-pickup-scheduled">
+                    <div class="kanban-col-header">
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span style="color: #0284c7;">📦</span> Pickup Scheduled
+                        </span>
+                        <span class="kanban-col-count" id="count-stage-pickup-scheduled">0</span>
+                    </div>
+                    <div class="kanban-cards-list" id="list-stage-pickup-scheduled"></div>
+                </div>
+
+                <!-- 3. With Customer -->
+                <div class="kanban-column" id="col-with-customer">
+                    <div class="kanban-col-header">
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span style="color: #3b82f6;">🤝</span> With Customer
+                        </span>
+                        <span class="kanban-col-count" id="count-stage-with-customer">0</span>
+                    </div>
+                    <div class="kanban-cards-list" id="list-stage-with-customer"></div>
+                </div>
+
+                <!-- 4. Return Due -->
+                <div class="kanban-column" id="col-return-due">
+                    <div class="kanban-col-header">
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span style="color: #d97706;">⏳</span> Return Due
+                        </span>
+                        <span class="kanban-col-count" id="count-stage-return-due">0</span>
+                    </div>
+                    <div class="kanban-cards-list" id="list-stage-return-due"></div>
+                </div>
+
+                <!-- 5. Returned -->
+                <div class="kanban-column" id="col-returned">
+                    <div class="kanban-col-header">
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span style="color: #10b981;">✅</span> Returned
+                        </span>
+                        <span class="kanban-col-count" id="count-stage-returned">0</span>
+                    </div>
+                    <div class="kanban-cards-list" id="list-stage-returned"></div>
+                </div>
+
+                <!-- 6. Overdue -->
+                <div class="kanban-column" id="col-overdue" style="border-color: rgba(239, 68, 68, 0.4);">
+                    <div class="kanban-col-header" style="background: rgba(239, 68, 68, 0.08); color: #ef4444;">
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span>⚠️</span> Overdue
+                        </span>
+                        <span class="kanban-col-count" id="count-stage-overdue" style="color: #ef4444;">0</span>
+                    </div>
+                    <div class="kanban-cards-list" id="list-stage-overdue"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 2: OPERATIONS TABLE -->
+        <!-- ============================================================== -->
+        <div id="view-container-table" style="display: none;">
+            <div class="table-responsive">
+                <table class="operations-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Equipment & Unit Tag</th>
+                            <th>Qty</th>
+                            <th>Pickup Date</th>
+                            <th>Expected Return</th>
+                            <th>Actual Return</th>
+                            <th>Current Status</th>
+                            <th>Payment Status</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="operations-table-body">
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-muted);">Loading operations...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 7: OVERDUE RENTALS ALERT BANNER & LIST -->
+        <!-- ============================================================== -->
+        <div class="overdue-alert-container" id="overdue-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 1.5rem;">⚠️</span>
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 800; color: #dc2626; margin: 0;">Overdue Rentals & Penalty Fee Accrual</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 2px 0 0;">Immediate depot follow-up required for late check-in recovery.</p>
+                    </div>
+                </div>
+                <span class="product-tag" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; border-color: rgba(239, 68, 68, 0.3);">
+                    Formula: 15% Daily Rate / Overdue Day
+                </span>
+            </div>
+
+            <div class="overdue-cards-grid" id="overdue-cards-container">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 6: UPCOMING RETURN REMINDERS -->
+        <!-- ============================================================== -->
+        <section class="admin-panel" style="margin-bottom: 2.5rem;">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>🔔</span> Upcoming Return Reminders (Next 48 Hours)
+                    </h2>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0;">
+                        Automated pre-return reminders delivered via SMS and email based on customer notification lead-time.
+                    </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Reminder Lead Time:</span>
+                    <select id="reminder-lead-time" class="filter-select" onchange="updateReminderLeadTime(this.value)">
+                        <option value="1">1 Day Before</option>
+                        <option value="2" selected>2 Days Before (Recommended)</option>
+                        <option value="3">3 Days Before</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="reminders-list-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem;">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 8: AI PHOTO CONDITION COMPARISON STUDIO -->
+        <!-- ============================================================== -->
+        <section class="admin-panel" style="margin-bottom: 2.5rem; background: var(--bg-surface-elevated); border: 2px solid var(--border-color);">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>📸</span> AI Photo Condition Comparison Studio
+                    </h2>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0;">
+                        Inspect baseline pre-rental dispatch photos against post-return check-in intake photos to verify physical asset condition.
+                    </p>
+                </div>
+                <span class="product-tag" style="background: var(--gold-gradient-soft); color: var(--gold-700);">
+                    Computer Vision Prototype Interface
+                </span>
+            </div>
+
+            <div style="background: var(--bg-muted); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 1.25rem; font-size: 0.8rem; display: flex; align-items: center; gap: 8px;">
+                <span>ℹ️</span>
+                <span>
+                    <strong>Condition Comparison Notice:</strong> In this prototype, before and after photos can be inspected side-by-side and condition verdicts recorded directly. Automated pixel-level defect classification requires connecting a trained Computer Vision model (e.g. AWS Rekognition or Custom Vision).
+                </span>
+            </div>
+
+            <div class="photo-studio-layout">
+                <!-- Pre-Rental Photo -->
+                <div class="photo-card-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 0.88rem; color: var(--gold-700);">Pre-Rental Baseline Photo</strong>
+                        <span class="badge-pill badge-returned">Dispatch Check: Mint</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80" alt="Baseline Condition" class="photo-preview-frame" id="studio-pre-photo">
+                    <div style="margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); text-align: left;">
+                        <div>📍 Handover Location: Depot Central Bay 1</div>
+                        <div>📅 Baseline Timestamp: Oct 15, 2026 • 09:15 AM</div>
+                        <div style="margin-top: 4px;">
+                            <span class="diff-tag-pill">✓ Sensor Certified</span>
+                            <span class="diff-tag-pill">✓ Lens Front Pristine</span>
+                            <span class="diff-tag-pill">✓ No Scratches</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-Return Photo -->
+                <div class="photo-card-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 0.88rem; color: var(--text-main);">Post-Return Intake Photo</strong>
+                        <span class="badge-pill badge-due">Check-in: Pending Verdict</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80" alt="Post-Return Condition" class="photo-preview-frame" id="studio-post-photo">
+                    <div style="margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); text-align: left;">
+                        <div>📍 Return Depot Bay: Bay 3 Intake</div>
+                        <div>📅 Intake Timestamp: Oct 18, 2026 • 11:30 AM</div>
+                        <div style="margin-top: 4px;">
+                            <span class="diff-tag-pill" style="color: #10b981;">✓ Zero Glass Scratches</span>
+                            <span class="diff-tag-pill">✓ Accessories 100% Accounted</span>
+                            <span class="diff-tag-pill" style="color: #f59e0b;">● Normal Base Plate Wear</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verdict & Notes -->
+            <div style="margin-top: 1.5rem; background: var(--bg-muted); border-radius: var(--radius); padding: 1.25rem;">
+                <div style="display: grid; grid-template-columns: 240px 1fr auto; gap: 1.25rem; align-items: center;">
+                    <div>
+                        <label class="form-label">Inspection Verdict</label>
+                        <select id="studio-verdict-select" class="filter-select" style="width: 100%; padding: 8px;">
+                            <option value="PASSED">Passed (Release Full Deposit)</option>
+                            <option value="NORMAL_WEAR">Minor Normal Wear (Approved)</option>
+                            <option value="DAMAGE_FLAGGED">Damage Flagged (Deduct Escrow)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Technician Condition Notes</label>
+                        <input type="text" id="studio-notes-input" class="auth-input" style="margin-bottom: 0;" placeholder="Sensor glass verified, XLR audio handle tested and clean.">
+                    </div>
+
+                    <div style="align-self: flex-end;">
+                        <button class="btn btn-primary" onclick="recordPhotoInspectionVerdict()">
+                            Save Inspection Record ✓
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 9: MAINTENANCE & TURNAROUND BUFFER STATUS -->
+        <!-- ============================================================== -->
+        <section class="admin-panel" style="margin-bottom: 2.5rem;">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>⏱️</span> Post-Rental Maintenance & Turnaround Buffer
+                    </h2>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0;">
+                        Equipment units returned and currently locked in mandatory post-rental turnaround buffers for sanitization and diagnostics.
+                    </p>
+                </div>
+                <span class="product-tag">Turnaround Lock Active</span>
+            </div>
+
+            <div id="maintenance-units-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem;">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: PICKUP / HANDOVER WORKFLOW -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-pickup-workflow">
+        <div class="auth-modal" style="max-width: 580px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 800;">Equipment Handover & Dispatch</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0;" id="pickup-modal-order-sub">Order ID: ...</p>
+                </div>
+                <button onclick="closeModal('modal-pickup-workflow')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <div class="modal-body-scroll">
+                <!-- Customer Details Card -->
+                <div style="background: var(--bg-muted); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.5;">
+                    <div style="display: grid; grid-template-columns: 120px 1fr; gap: 6px;">
+                        <strong>Customer Name:</strong> <span id="pk-customer-name">...</span>
+                        <strong>Phone / Contact:</strong> <span id="pk-customer-phone">...</span>
+                        <strong>Rental Item:</strong> <span id="pk-product-name">...</span>
+                        <strong>Assigned Serial:</strong> <span id="pk-unit-serial" style="font-family: monospace; color: var(--gold-700); font-weight: 700;">...</span>
+                        <strong>Scheduled Pickup:</strong> <span id="pk-pickup-date">...</span>
+                    </div>
+                </div>
+
+                <!-- Digital Handover QR Code Simulator -->
+                <div style="text-align: center; background: var(--bg-surface); border: 1px dashed var(--gold-500); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px;">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: var(--gold-700); text-transform: uppercase; margin-bottom: 6px;">
+                        Contactless Handover QR Pass
+                    </div>
+                    <div style="display: inline-block; padding: 10px; background: white; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <div style="font-family: monospace; font-size: 1.15rem; font-weight: 800; color: #1a1612; letter-spacing: 2px;" id="pk-qr-code-display">
+                            QR-PK-88204
+                        </div>
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">
+                        Scan with depot handheld terminal to verify customer arrival
+                    </div>
+                </div>
+
+                <!-- Interactive Handover Checklist -->
+                <div style="margin-bottom: 16px;">
+                    <label class="form-label">Pre-Handover Verification Checklist</label>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-pk-1" checked>
+                        <label for="chk-pk-1">Government Photo ID & Customer Identity Verified</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-pk-2" checked>
+                        <label for="chk-pk-2">Security Deposit Confirmed in Escrow</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-pk-3" checked>
+                        <label for="chk-pk-3">Pre-Rental Inspection Completed & Accessories Verified</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-pk-4" checked>
+                        <label for="chk-pk-4">Digital Rental Contract & Terms E-Signed</label>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-pickup-workflow')">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-handover" onclick="executeHandover()">
+                    Confirm Handover & Dispatch Equipment ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: RETURN & CHECK-IN WORKFLOW -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-return-workflow">
+        <div class="auth-modal" style="max-width: 580px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 800;">Process Equipment Return Check-in</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0;" id="return-modal-order-sub">Order ID: ...</p>
+                </div>
+                <button onclick="closeModal('modal-return-workflow')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <div class="modal-body-scroll">
+                <!-- Return Summary Box -->
+                <div style="background: var(--bg-muted); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.5;">
+                    <div style="display: grid; grid-template-columns: 120px 1fr; gap: 6px;">
+                        <strong>Customer Name:</strong> <span id="rt-customer-name">...</span>
+                        <strong>Rental Item:</strong> <span id="rt-product-name">...</span>
+                        <strong>Expected Return:</strong> <span id="rt-expected-date">...</span>
+                        <strong>Deposit In Escrow:</strong> <span id="rt-deposit-held">₹...</span>
+                        <strong>Late Fee Accrued:</strong> <span id="rt-late-fee" style="color: #ef4444; font-weight: 700;">₹0</span>
+                    </div>
+                </div>
+
+                <!-- Return Checklist -->
+                <div style="margin-bottom: 14px;">
+                    <label class="form-label">Return Verification Checklist</label>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-rt-1" checked>
+                        <label for="chk-rt-1">All Cables, Chargers, Batteries & Accessories Accounted</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-rt-2" checked>
+                        <label for="chk-rt-2">Equipment Powered On & Diagnostic Test Passed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="chk-rt-3" checked>
+                        <label for="chk-rt-3">Physical Cleanliness Checked (Ready for Turnaround Buffer)</label>
+                    </div>
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                    <div>
+                        <label class="form-label">Intake Condition</label>
+                        <select id="rt-condition-select" class="auth-input" style="padding: 9px;">
+                            <option value="Pristine">Pristine (Full Deposit Refund)</option>
+                            <option value="Minor Wear">Minor Wear (Accepted)</option>
+                            <option value="Damage Flagged">Damage Flagged (Deduct Cost)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Damage Deduction (₹)</label>
+                        <input type="number" id="rt-damage-deduction" value="0" min="0" class="auth-input" style="padding: 9px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Technician Check-in Notes</label>
+                    <textarea id="rt-notes" class="auth-input" style="height: 55px;" placeholder="Exterior casing inspected, minor dust cleaned..."></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-return-workflow')">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-return" onclick="executeReturnCheckIn()">
+                    Confirm Return & Enter Turnaround Buffer ✓
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: QUICK DISPATCH -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-quick-dispatch">
+        <div class="auth-modal" style="max-width: 540px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.3rem; font-weight: 800;">Quick Depot Dispatch</h3>
+                <button onclick="closeModal('modal-quick-dispatch')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <form id="form-quick-dispatch" onsubmit="handleQuickDispatch(event)">
+                <div class="form-group">
+                    <label class="form-label">Customer Full Name *</label>
+                    <input type="text" id="qd-customer-name" required class="auth-input" placeholder="e.g. Liam Hemsworth">
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Phone Contact *</label>
+                        <input type="text" id="qd-customer-phone" required class="auth-input" placeholder="+91 98765 00000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Customer Email</label>
+                        <input type="email" id="qd-customer-email" class="auth-input" placeholder="liam@gmail.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Rental Equipment *</label>
+                    <select id="qd-product-select" required class="auth-input">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Rental Duration (Days) *</label>
+                    <input type="number" id="qd-duration" required min="1" max="30" value="2" class="auth-input">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-quick-dispatch')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Dispatch Equipment ➔</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Luxury Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="display: flex; align-items: center; gap: 8px;">
+                    <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+                    <h2>Rentique</h2>
+                </div>
+                <p>Curated Rental Sharing Network & Operations Engine. Logistics dispatch, verified contactless return check-in, and automated turnaround buffer enforcement.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Fleet Operations</h4>
+                <ul>
+                    <li><a href="/admin/inventory">Inventory & Fleet</a></li>
+                    <li><a href="/admin/pricelists">Pricelist Rules</a></li>
+                    <li><a href="/admin/operations">Dispatch & Returns</a></li>
+                    <li><a href="/admin/reports">Ledger Reports</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer & Partner Portals</h4>
+                <ul>
+                    <li><a href="/">Landing Page</a></li>
+                    <li><a href="/products.html">Storefront Catalog</a></li>
+                    <li><a href="/my-rentals">My Rentals</a></li>
+                    <li><a href="/dashboard.html">Owner Dashboard</a></li>
+                    <li><a href="/list-item.html">List an Item (AI)</a></li>
+                    <li><a href="/admin.html">Admin Hub</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Staff Portal • Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-operations.js"></script>
+</body>
+</html>

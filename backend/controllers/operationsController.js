@@ -1,0 +1,306 @@
+const Order = require('../models/Order');
+const InventoryUnit = require('../models/InventoryUnit');
+const orderStore = require('../services/orderStore');
+const { calculateLateFee } = require('../utils/dateUtils');
+const logger = require('../utils/logger');
+
+function normalizeOperationOrder(rawOrder, now) {
+  const o = { ...rawOrder };
+  const primaryItem = (o.items && o.items[0]) || {};
+  const endDt = new Date(o.endDate || now);
+  const startDt = new Date(o.startDate || now);
+  const isPastReturn = endDt < now;
+
+  let operationalStage = o.operationalStage || o.status || 'RESERVED';
+  if (o.status === 'WITH_CUSTOMER') {
+    if (isPastReturn) {
+      operationalStage = 'OVERDUE';
+      const dailyRate = primaryItem?.productId?.dailyRate || 1000;
+      if (o.pricing) o.pricing.lateFeeAccrued = calculateLateFee(o.endDate, now, dailyRate, 15);
+    } else {
+      const diffHours = (endDt - now) / (1000 * 60 * 60);
+      operationalStage = diffHours <= 24 ? 'RETURN_DUE' : 'WITH_CUSTOMER';
+    }
+  } else if (['RETURNED', 'CLOSED'].includes(o.status)) {
+    operationalStage = 'RETURNED';
+  }
+
+  const totalAmount = Number(o.pricing?.totalAmount ?? o.totalAmount ?? 0);
+  const amountPaid = Number(o.pricing?.amountPaid ?? o.amountPaid ?? 0);
+  const balancePending = Number(o.pricing?.balanceDue ?? o.balancePending ?? 0);
+  const invoiceStatus = o.invoiceStatus || (
+    (o.pricing?.lateFeeAccrued || 0) > 0 ? 'LATE_FEE_ACCRUING' : (balancePending > 0 ? 'PARTIAL_DEPOSIT' : 'PAID_FULL')
+  );
+
+  return {
+    ...o,
+    id: o.id || o.orderNumber || String(o._id),
+    orderNumber: o.orderNumber || o.id,
+    operationalStage,
+    customerName: o.customerName || o.customerDetails?.name || 'Renter',
+    customerEmail: o.customerEmail || o.customerDetails?.email || 'customer@rentflow.io',
+    productName: o.productName || primaryItem.productName || 'Equipment Asset',
+    unitId: primaryItem.unitId || o.unitId || 'UNIT-FX3-U1',
+    startDate: startDt.toISOString(),
+    endDate: endDt.toISOString(),
+    totalAmount,
+    amountPaid,
+    balancePending,
+    invoiceStatus
+  };
+}
+
+/**
+ * Get Operations Hub data: Kanban columns, overdue orders, and alerts
+ */
+async function getOperationsHub(req, res, next) {
+  try {
+    let dbOrders = [];
+    if (Order.db && Order.db.readyState === 1) {
+      dbOrders = await Order.find().sort({ createdAt: -1 }).populate('items.productId').lean();
+    }
+
+    const now = new Date();
+    const seen = new Set();
+    const mergedRaw = [];
+    for (const o of [...orderStore.getOrders(), ...dbOrders]) {
+      const key = String(o.orderNumber || o.id || o._id);
+      if (!seen.has(key)) {
+        seen.add(key);
+        mergedRaw.push(o);
+      }
+    }
+
+    const orders = mergedRaw.map(o => normalizeOperationOrder(o, now));
+
+    // Dynamically categorize into 6 Kanban stages
+    const kanban = {
+      reserved: [],
+      pickupScheduled: [],
+      withCustomer: [],
+      returnDue: [],
+      returned: [],
+      overdue: []
+    };
+
+    orders.forEach(order => {
+      if (order.operationalStage === 'RESERVED') kanban.reserved.push(order);
+      else if (order.operationalStage === 'PICKUP_SCHEDULED') kanban.pickupScheduled.push(order);
+      else if (order.operationalStage === 'WITH_CUSTOMER') kanban.withCustomer.push(order);
+      else if (order.operationalStage === 'RETURN_DUE') kanban.returnDue.push(order);
+      else if (order.operationalStage === 'OVERDUE') kanban.overdue.push(order);
+      else if (order.operationalStage === 'RETURNED') kanban.returned.push(order);
+    });
+
+    const maintenanceUnits = orderStore.buildDefaultSeedUnits().filter(u => u.status === 'MAINTENANCE');
+
+    res.json({
+      success: true,
+      orders,
+      summary: {
+        pickupsToday: kanban.reserved.length + kanban.pickupScheduled.length,
+        returnsToday: kanban.returnDue.length,
+        withCustomer: kanban.withCustomer.length,
+        overdueRentals: kanban.overdue.length,
+        pendingInspection: kanban.returned.length,
+        totalActive: kanban.reserved.length + kanban.pickupScheduled.length + kanban.withCustomer.length + kanban.returnDue.length + kanban.overdue.length,
+        overdueCount: kanban.overdue.length
+      },
+      kanban,
+      overdueList: kanban.overdue,
+      remindersList: kanban.returnDue,
+      maintenanceUnits
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * 1-Click Depot Pickup Dispatch
+ */
+async function confirmPickup(req, res, next) {
+  try {
+    const { id } = req.params;
+    const memOrder = orderStore.findOrderByIdOrNumber(id);
+    if (memOrder && (!Order.db || Order.db.readyState !== 1)) {
+      const updated = orderStore.updateOrderStage(id, {
+        status: 'WITH_CUSTOMER',
+        operationalStage: 'WITH_CUSTOMER',
+        actualPickupDate: new Date().toISOString()
+      });
+      (updated.items || []).forEach(i => orderStore.setUnitStatus(i.unitId, 'WITH_CUSTOMER'));
+      return res.json({ success: true, message: 'Equipment picked up and transitioned to WITH_CUSTOMER.', order: updated });
+    }
+
+    const order = await Order.findById(id);
+
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+    }
+
+    order.status = 'WITH_CUSTOMER';
+    order.actualPickupDate = new Date();
+    // If there was a balance due at pickup, mark collected
+    if (order.pricing.balanceDue > 0) {
+      order.pricing.amountPaid += order.pricing.balanceDue;
+      order.pricing.balanceDue = 0;
+    }
+    await order.save();
+
+    // Update physical units to WITH_CUSTOMER
+    const unitIds = order.items.map(i => i.unitId);
+    await InventoryUnit.updateMany(
+      { unitId: { $in: unitIds } },
+      { $set: { status: 'WITH_CUSTOMER' } }
+    );
+
+    logger.info(`🚀 Depot Handover Confirmed for Order: ${order.orderNumber} | Units: ${unitIds.join(', ')}`);
+
+    res.json({
+      success: true,
+      message: 'Equipment picked up and transitioned to WITH_CUSTOMER.',
+      order
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Process Return: Condition grading, late fee calculation, escrow deposit balance, and maintenance buffer lock
+ */
+async function processReturn(req, res, next) {
+  try {
+    const { id } = req.params;
+    const {
+      condition = 'Pristine',
+      notes = 'All items verified in good order.',
+      damageFee = 0,
+      technicianName = 'Depot Tech'
+    } = req.body;
+
+    const memOrder = orderStore.findOrderByIdOrNumber(id);
+    if (memOrder && (!Order.db || Order.db.readyState !== 1)) {
+      const origDep = memOrder.pricing?.securityDeposit || 0;
+      const refund = Math.max(0, origDep - Number(damageFee));
+      const updated = orderStore.updateOrderStage(id, {
+        status: 'RETURNED',
+        operationalStage: 'RETURNED',
+        actualReturnDate: new Date().toISOString()
+      });
+      (updated.items || []).forEach(i => orderStore.setUnitStatus(i.unitId, 'MAINTENANCE'));
+      return res.json({
+        success: true,
+        message: 'Return processed successfully. Units entered maintenance turnaround buffer.',
+        order: updated,
+        settlement: { originalDeposit: origDep, damageDeduction: Number(damageFee), lateFeeDeduction: 0, netRefund: refund }
+      });
+    }
+
+    const order = await Order.findById(id).populate('items.productId');
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+    }
+
+    const actualReturnDate = new Date();
+    const primaryItem = order.items?.[0];
+    const dailyRate = primaryItem?.productId?.dailyRate || 1000;
+
+    // Calculate late fee if overdue
+    const lateFee = calculateLateFee(order.endDate, actualReturnDate, dailyRate, 15);
+
+    // Calculate escrow settlement
+    const originalDeposit = order.pricing.securityDeposit || 0;
+    const totalDeductions = Number(damageFee) + Number(lateFee);
+    const depositRefunded = Math.max(0, originalDeposit - totalDeductions);
+
+    order.status = 'RETURNED';
+    order.actualReturnDate = actualReturnDate;
+    order.pricing.lateFeeAccrued = lateFee;
+    order.pricing.damageDeduction = Number(damageFee);
+    order.pricing.depositRefunded = depositRefunded;
+
+    order.returnInspection = {
+      intakeCondition: condition,
+      notes,
+      technicianName,
+      inspectedAt: actualReturnDate
+    };
+
+    await order.save();
+
+    // Transition units to MAINTENANCE (Turnaround buffer window)
+    const unitIds = order.items.map(i => i.unitId);
+    await InventoryUnit.updateMany(
+      { unitId: { $in: unitIds } },
+      {
+        $set: {
+          status: 'MAINTENANCE',
+          conditionGrade: condition === 'Pristine' ? 'MINT' : (condition === 'Minor Wear' ? 'GOOD' : 'DAMAGED'),
+          maintenanceStatus: `Turnaround Inspection: ${condition}`
+        }
+      }
+    );
+
+    logger.info(`🔄 Equipment Return Completed for ${order.orderNumber}. Units in MAINTENANCE buffer. Net Refund: ₹${depositRefunded}`);
+
+    res.json({
+      success: true,
+      message: 'Return processed successfully. Units entered maintenance turnaround buffer.',
+      order,
+      settlement: {
+        originalDeposit,
+        damageDeduction: Number(damageFee),
+        lateFeeDeduction: lateFee,
+        netRefund: depositRefunded
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Complete maintenance turnaround and release unit to AVAILABLE
+ */
+async function completeTurnaround(req, res, next) {
+  try {
+    const { unitId } = req.params;
+    if (!InventoryUnit.db || InventoryUnit.db.readyState !== 1) {
+      orderStore.setUnitStatus(unitId, 'AVAILABLE');
+      return res.json({
+        success: true,
+        message: `Unit ${unitId.toUpperCase()} has been released and is now AVAILABLE.`,
+        unit: { unitId: unitId.toUpperCase(), status: 'AVAILABLE' }
+      });
+    }
+
+    const unit = await InventoryUnit.findOne({ unitId: unitId.toUpperCase() });
+    if (!unit) {
+      return res.status(404).json({ success: false, error: 'UNIT_NOT_FOUND' });
+    }
+
+    unit.status = 'AVAILABLE';
+    unit.maintenanceStatus = 'Certified Clean & Calibrated';
+    unit.currentOrderId = null;
+    await unit.save();
+
+    logger.info(`✅ Maintenance Turnaround Released: Unit ${unit.unitId} is now AVAILABLE for rent.`);
+
+    res.json({
+      success: true,
+      message: `Unit ${unit.unitId} has been released and is now AVAILABLE.`,
+      unit
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  getOperationsHub,
+  confirmPickup,
+  processReturn,
+  completeTurnaround
+};

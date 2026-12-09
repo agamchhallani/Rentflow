@@ -1,0 +1,72 @@
+/* Group Planner */
+.group-plan-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.invite-link-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-muted);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-color);
+    margin: 1.2rem 0;
+}
+
+.vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vote-btn:hover, .vote-btn.voted {
+    background: var(--gold-gradient);
+    color: #1D1C1A;
+    border-color: var(--gold-500);
+}
+
+.suggestion-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        .vote-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+        .vote-pill:hover, .vote-pill.voted {
+            border-color: var(--gold-500);
+            background: var(--gold-gradient-soft);
+            color: var(--gold-700);
+        }

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Reports & Dashboards • Rentique Staff Portal</title>
+    <link rel="icon" type="image/jpeg" href="/images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for High-Precision Rental Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin-reports.css">
+</head>
+<body>
+
+    <!-- Admin Navigation (Reusable Master Component) -->
+    <nav class="navbar">
+        <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
+            <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+            <h1>Rentique <span>STAFF</span></h1>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="/admin/inventory">Inventory & Calendar</a></li>
+            <li><a href="/admin/pricelists">Pricelists & Rules</a></li>
+            <li><a href="/admin/operations">Dispatch & Returns</a></li>
+            <li><a href="/admin/reports" class="active">Reports & Analytics</a></li>
+            <li class="nav-owner-only"><a href="/demand-radar.html" style="color: var(--gold-600); font-weight: 700;">📡 Demand Radar</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <a href="/products.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Preview customer storefront">
+                Storefront ↗
+            </a>
+            <a href="/my-rentals" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Switch to customer rental portal">
+                Customer Portal ↗
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme">☀️</button>
+            <div class="admin-nav-badge" style="margin-bottom: 0;">
+                <span>✦</span> Depot Staff #402
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="admin-page-container">
+
+        <!-- Top Header & Controls -->
+        <div class="admin-header-flex">
+            <div>
+                <span class="admin-nav-badge">EXECUTIVE INTELLIGENCE • PAGE 8</span>
+                <h1 class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Reports & Dashboards</h1>
+                <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 760px;">
+                    Understand rental performance, track revenue, and make data-driven business decisions.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <button class="btn btn-secondary" onclick="openExportModal()" title="Export filtered report in CSV, JSON or Print PDF">
+                    <span>📥</span> Export Report
+                </button>
+                <button class="btn btn-primary" onclick="refreshDashboardData()" title="Reload real-time calculations from database">
+                    <span>🔄</span> Refresh Metrics
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Controls Toolbar -->
+        <div class="toolbar-panel">
+            <div class="toolbar-row">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                        Date Range:
+                    </span>
+                    <div class="period-buttons-group">
+                        <button class="period-btn" onclick="selectPeriod('today', this)">Today</button>
+                        <button class="period-btn" onclick="selectPeriod('7days', this)">Last 7 Days</button>
+                        <button class="period-btn active" onclick="selectPeriod('30days', this)">Last 30 Days</button>
+                        <button class="period-btn" onclick="selectPeriod('this_month', this)">This Month</button>
+                        <button class="period-btn" onclick="selectPeriod('custom', this)">Custom Date Range</button>
+                    </div>
+
+                    <!-- Custom Date Input Pickers -->
+                    <div id="custom-date-box" class="custom-date-container">
+                        <input type="date" id="custom-start-date" class="filter-select" style="padding: 5px 10px;" value="2026-10-01">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">to</span>
+                        <input type="date" id="custom-end-date" class="filter-select" style="padding: 5px 10px;" value="2026-10-18">
+                        <button class="btn btn-primary" onclick="applyCustomDateRange()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Secondary Category & Segment Filters -->
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <select id="filter-category" class="filter-select" onchange="applySecondaryFilters()">
+                        <option value="ALL">All Categories</option>
+                        <option value="Cinema & Video">Cinema & Video</option>
+                        <option value="Tents & Glamping">Tents & Glamping</option>
+                        <option value="Outdoor Cooking">Outdoor Cooking</option>
+                        <option value="Water Sports">Water Sports</option>
+                        <option value="Wellness & Spa">Wellness & Spa</option>
+                    </select>
+
+                    <select id="filter-segment" class="filter-select" onchange="applySecondaryFilters()">
+                        <option value="ALL">All Segments</option>
+                        <option value="VIP Luxe Member">VIP Luxe Member</option>
+                        <option value="Corporate Client">Corporate Client</option>
+                        <option value="Standard Retail">Standard Retail</option>
+                    </select>
+
+                    <button class="btn btn-secondary" onclick="resetAllFilters()" style="padding: 0.4rem 0.8rem; font-size: 0.78rem;" title="Reset filters to default">
+                        ↺ Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: 6 Key Performance Indicators (Live Computed) -->
+        <div class="summary-grid" id="kpi-cards-grid">
+            <!-- 1. Total Rental Revenue -->
+            <div class="summary-card">
+                <div>
+                    <div class="summary-card-label">
+                        <span>Total Rental Revenue</span>
+                        <span>₹</span>
+                    </div>
+                    <div class="summary-card-val" id="kpi-revenue">₹0</div>
+                </div>
+                <div class="summary-card-sub">
+                    <span id="kpi-revenue-note">Invoiced rental fees</span>
+                    <span class="trend-pill trend-up" id="kpi-revenue-trend">+14.8% ↑</span>
+                </div>
+            </div>
+
+            <!-- 2. Total Bookings -->
+            <div class="summary-card">
+                <div>
+                    <div class="summary-card-label">
+                        <span>Total Bookings</span>
+                        <span>📋</span>
+                    </div>
+                    <div class="summary-card-val" id="kpi-bookings">0</div>
+                </div>
+                <div class="summary-card-sub">
+                    <span id="kpi-bookings-note">Orders in period</span>
+                    <span class="trend-pill trend-up" id="kpi-bookings-trend">+18.2% ↑</span>
+                </div>
+            </div>
+
+            <!-- 3. Active Rentals -->
+            <div class="summary-card">
+                <div>
+                    <div class="summary-card-label">
+                        <span>Active Rentals</span>
+                        <span>📦</span>
+                    </div>
+                    <div class="summary-card-val" id="kpi-active">0</div>
+                </div>
+                <div class="summary-card-sub">
+                    <span>With clients or return due</span>
+                    <span class="trend-pill trend-up" id="kpi-active-trend">+12.5% ↑</span>
+                </div>
+            </div>
+
+            <!-- 4. Equipment Utilization -->
+            <div class="summary-card">
+                <div>
+                    <div class="summary-card-label">
+                        <span>Equipment Utilization</span>
+                        <span>⚡</span>
+                    </div>
+                    <div class="summary-card-val" id="kpi-utilization">0%</div>
+                </div>
+                <div class="summary-card-sub">
+                    <span>Fleet deployed</span>
+                    <span class="trend-pill trend-up" id="kpi-util-trend">+5.4% ↑</span>
+                </div>
+            </div>
+
+            <!-- 5. Average Rental Value -->
+            <div class="summary-card">
+                <div>
+                    <div class="summary-card-label">
+                        <span>Avg Rental Value</span>
+                        <span>💳</span>
+                    </div>
+                    <div class="summary-card-val" id="kpi-avg-val">₹0</div>
+                </div>
+                <div class="summary-card-sub">
+                    <span>Average per order</span>
+                    <span class="trend-pill trend-up" id="kpi-avg-trend">+3.1% ↑</span>
+                </div>
+            </div>
+
+            <!-- 6. Overdue Rentals -->
+            <div class="summary-card">
+                <div>
+                    <div class="summary-card-label">
+                        <span>Overdue Rentals</span>
+                        <span>⚠️</span>
+                    </div>
+                    <div class="summary-card-val" id="kpi-overdue" style="color: #ef4444; -webkit-text-fill-color: initial;">0</div>
+                </div>
+                <div class="summary-card-sub">
+                    <span>Past return cutoff</span>
+                    <span class="trend-pill trend-down" id="kpi-overdue-trend">-25.0% ↓</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: Revenue Analytics & Trends -->
+        <div class="charts-grid-2">
+            <!-- Line/Bar Chart: Revenue Over Time -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">
+                            <span>📈</span> Revenue Trends Over Time
+                        </div>
+                        <div class="chart-subtitle">
+                            Daily gross rental invoicing comparing current period with previous baseline
+                        </div>
+                    </div>
+                    <span class="admin-nav-badge" style="margin-bottom: 0;">INR (₹) Ledger</span>
+                </div>
+
+                <div class="chart-canvas-wrapper">
+                    <canvas id="revenueTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Doughnut Chart: Revenue by Customer Segment -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">
+                            <span>💎</span> Revenue by Customer Tier
+                        </div>
+                        <div class="chart-subtitle">
+                            Contribution across VIP, Corporate & Retail
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-canvas-wrapper">
+                    <canvas id="segmentDonutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: Most Rented Equipment Leaderboard -->
+        <div class="admin-header-flex" style="margin-bottom: 1rem;">
+            <div>
+                <h2 style="font-size: 1.4rem; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px;">
+                    Most Rented Equipment
+                </h2>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                    Popular assets ranked by customer reservation demand and gross revenue yield.
+                </p>
+            </div>
+            <a href="/admin/inventory" class="btn btn-secondary" style="font-size: 0.78rem; padding: 0.4rem 0.8rem;">
+                Manage Fleet Units ➔
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Rank</th>
+                        <th>Equipment Name & Details</th>
+                        <th>Category</th>
+                        <th style="text-align: center;">Bookings</th>
+                        <th style="text-align: center;">Rental Days Logged</th>
+                        <th style="text-align: right;">Gross Revenue Yield</th>
+                        <th style="text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="most-rented-table-body">
+                    <tr><td colspan="7" style="text-align: center; padding: 30px;">Loading fleet performance data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECTION 6: Equipment Fleet Utilization & Category Health -->
+        <div class="charts-grid-2" style="margin-bottom: 2.5rem;">
+            <!-- Fleet Status Distribution -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">
+                            <span>⚙️</span> Fleet Deployment & Status
+                        </div>
+                        <div class="chart-subtitle">
+                            Rentable units distribution across active reservations, available depot inventory, and maintenance
+                        </div>
+                    </div>
+                    <span class="admin-nav-badge" style="margin-bottom: 0;">32 Units Monitored</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center;">
+                    <div class="chart-canvas-wrapper" style="height: 250px;">
+                        <canvas id="utilizationDonutChart"></canvas>
+                    </div>
+
+                    <div>
+                        <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 14px; margin-bottom: 12px;">
+                            <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">
+                                Utilization Formula Definition
+                            </div>
+                            <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">
+                                Utilization Rate = (Rented Units ÷ Total Rentable Fleet) × 100
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+                                Post-rental turnaround buffers (mandatory 4-hour sanitization & inspection) are held in Maintenance and not counted as available until cleared.
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                <span>🟢 Available in Depot:</span>
+                                <strong id="util-count-available">0 units</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                <span>🔵 With Customers:</span>
+                                <strong id="util-count-rented">0 units</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                <span>🟠 Maintenance & Turnaround:</span>
+                                <strong id="util-count-maintenance">0 units</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Utilization Progress Card -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">
+                            <span>📊</span> Category Utilization Index
+                        </div>
+                        <div class="chart-subtitle">
+                            Deployment capacity per product category
+                        </div>
+                    </div>
+                </div>
+
+                <div id="category-utilization-list" style="display: flex; flex-direction: column; gap: 14px; justify-content: center; height: 100%;">
+                    <!-- Dynamically injected bars -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 7: Top Customers & Client Loyalty -->
+        <div class="admin-header-flex" style="margin-bottom: 1rem;">
+            <div>
+                <h2 style="font-size: 1.4rem; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px;">
+                    Top Customers & Loyalty Analytics
+                </h2>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                    Recognize high-value accounts, repeat renters, and preferred product categories.
+                </p>
+            </div>
+            <div style="display: flex; gap: 6px;">
+                <button class="btn btn-secondary" onclick="sortCustomers('spend')" style="font-size: 0.75rem; padding: 0.35rem 0.65rem;">
+                    Sort by Spend
+                </button>
+                <button class="btn btn-secondary" onclick="sortCustomers('bookings')" style="font-size: 0.75rem; padding: 0.35rem 0.65rem;">
+                    Sort by Bookings
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Client Segment</th>
+                        <th style="text-align: center;">Total Bookings</th>
+                        <th>Preferred Equipment Category</th>
+                        <th style="text-align: right;">Cumulative Rental Spend</th>
+                        <th style="text-align: center;">Account Tier</th>
+                    </tr>
+                </thead>
+                <tbody id="top-customers-table-body">
+                    <tr><td colspan="6" style="text-align: center; padding: 30px;">Loading customer analytics...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECTION 8: Booking & Operations Quick Nav Hub -->
+        <div class="admin-header-flex" style="margin-bottom: 1rem;">
+            <div>
+                <h2 style="font-size: 1.4rem; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px;">
+                    Operations Health & Navigation
+                </h2>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                    Live operational metrics directly linked to active management workflows.
+                </p>
+            </div>
+        </div>
+
+        <div class="ops-grid">
+            <a href="/admin/operations" class="ops-card">
+                <div>
+                    <div class="ops-card-title">Completed Rentals</div>
+                    <div class="ops-card-count" id="ops-completed">0</div>
+                </div>
+                <div class="ops-card-link">View Returned Units ➔</div>
+            </a>
+
+            <a href="/admin/operations" class="ops-card">
+                <div>
+                    <div class="ops-card-title">Active Dispatches</div>
+                    <div class="ops-card-count" id="ops-active">0</div>
+                </div>
+                <div class="ops-card-link">Track With Customers ➔</div>
+            </a>
+
+            <a href="/admin/operations" class="ops-card">
+                <div>
+                    <div class="ops-card-title">Upcoming Returns (48h)</div>
+                    <div class="ops-card-count" id="ops-returns">0</div>
+                </div>
+                <div class="ops-card-link">Review Check-in Queue ➔</div>
+            </a>
+
+            <a href="/admin/operations" class="ops-card" style="border-left: 3px solid #ef4444;">
+                <div>
+                    <div class="ops-card-title" style="color: #ef4444;">Overdue Rentals</div>
+                    <div class="ops-card-count" id="ops-overdue" style="color: #ef4444;">0</div>
+                </div>
+                <div class="ops-card-link" style="color: #ef4444;">Resolve Delays ➔</div>
+            </a>
+
+            <div class="ops-card">
+                <div>
+                    <div class="ops-card-title">Deposits in Escrow</div>
+                    <div class="ops-card-count" id="ops-deposits">₹0</div>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Held until clean return</div>
+            </div>
+
+            <div class="ops-card">
+                <div>
+                    <div class="ops-card-title">Pending Invoices</div>
+                    <div class="ops-card-count" id="ops-pending">₹0</div>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Partial deposit balances</div>
+            </div>
+        </div>
+
+        <!-- SECTION 9: Revenue Breakdown Definitions Card -->
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2.5rem; box-shadow: var(--shadow-sm);">
+            <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                <span>💡</span> Accounting & Financial Metric Standards
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">
+                <div>
+                    <strong style="color: var(--text-main);">Gross Rental Revenue:</strong> Total rental fees invoiced for equipment days booked. This excludes security deposits.
+                </div>
+                <div>
+                    <strong style="color: var(--text-main);">Security Deposits in Escrow:</strong> Refundable customer deposit holds, returned upon undamaged check-in and inspection sign-off.
+                </div>
+                <div>
+                    <strong style="color: var(--text-main);">Accrued Late Penalties:</strong> Automatic late fees computed strictly at 15% daily rate for orders exceeding scheduled return deadlines.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- EXPORT REPORT MODAL -->
+    <div id="modal-export" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Export Intelligence Report</div>
+                <button class="btn btn-secondary" onclick="closeExportModal()" style="padding: 4px 10px; font-size: 0.78rem;">✕</button>
+            </div>
+
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Select your preferred format to export filtered rental operations, financial ledgers, and inventory data.
+            </p>
+
+            <!-- Option 1: CSV Ledger -->
+            <div class="export-option-card" onclick="downloadCsvExport()">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 1.5rem;">📄</span>
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">CSV Operations Ledger</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Tabular data compatible with Excel, Google Sheets & BI tools</div>
+                    </div>
+                </div>
+                <span class="btn btn-primary" style="padding: 4px 10px; font-size: 0.75rem;">Download</span>
+            </div>
+
+            <!-- Option 2: JSON Analytics -->
+            <div class="export-option-card" onclick="downloadJsonExport()">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 1.5rem;">📊</span>
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">JSON Analytics Dataset</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Raw structured JSON payload including KPIs, trends & units</div>
+                    </div>
+                </div>
+                <span class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">Export JSON</span>
+            </div>
+
+            <!-- Option 3: Executive Printable PDF -->
+            <div class="export-option-card" onclick="printExecutiveReport()">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 1.5rem;">🖨️</span>
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">Printable / PDF Executive Summary</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Formatted clean paper & PDF snapshot of the current view</div>
+                    </div>
+                </div>
+                <span class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">Print PDF</span>
+            </div>
+
+            <div style="margin-top: 1.25rem; text-align: right;">
+                <button class="btn btn-secondary" onclick="closeExportModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT STATE ENGINE -->
+
+    <!-- Luxury Admin Footer -->
+    <footer class="footer" style="margin-top: 4rem;">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="display: flex; align-items: center; gap: 8px;">
+                    <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+                    <h2>Rentique</h2>
+                </div>
+                <p>Curated Rental Sharing Network & Operations Engine. Precision fleet telemetry, financial reporting, and revenue analytics.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Fleet Operations</h4>
+                <ul>
+                    <li><a href="/admin/inventory">Inventory & Fleet</a></li>
+                    <li><a href="/admin/pricelists">Pricelist Rules</a></li>
+                    <li><a href="/admin/operations">Return Inspection</a></li>
+                    <li><a href="/admin/reports">Ledger Reports</a></li>
+                    <li><a href="/admin.html">Admin Hub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer & Partner Portals</h4>
+                <ul>
+                    <li><a href="/">Landing Page</a></li>
+                    <li><a href="/products.html">Storefront Catalog</a></li>
+                    <li><a href="/my-rentals">My Rentals</a></li>
+                    <li><a href="/dashboard.html">Owner Dashboard</a></li>
+                    <li><a href="/list-item.html">List an Item (AI)</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Staff Portal • Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-reports.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+</body>
+</html>

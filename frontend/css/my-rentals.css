@@ -1,0 +1,145 @@
+/* Specific layout styling adhering 100% to 21st.dev luxury design system tokens */
+        .rentals-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+        @media (max-width: 900px) {
+            .rentals-summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 500px) {
+            .rentals-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Rental Card Container */
+        .rental-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            text-align: left;
+        }
+        .rental-card:hover {
+            border-color: var(--gold-400);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        /* Visual Lifecycle Progress Stepper */
+        .lifecycle-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin: 18px 0;
+            position: relative;
+        }
+        .lifecycle-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 2;
+        }
+        .lifecycle-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .lifecycle-step.completed .lifecycle-circle {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        .lifecycle-step.active .lifecycle-circle {
+            background: var(--gold-gradient);
+            color: #1a1612;
+            border-color: transparent;
+            box-shadow: var(--shadow-gold);
+        }
+        .lifecycle-line {
+            position: absolute;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: var(--border-subtle);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        /* Document Badge */
+        .doc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .doc-btn:hover:not(:disabled) {
+            background: var(--gold-gradient-soft);
+            border-color: var(--gold-400);
+            color: var(--gold-700);
+        }
+        .doc-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: var(--bg-muted);
+        }
+
+        /* Countdown Tag */
+        .countdown-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .countdown-pill.normal {
+            background: var(--gold-gradient-soft);
+            border: 1px solid var(--border-color);
+            color: var(--gold-700);
+        }
+        body.dark-theme .countdown-pill.normal {
+            color: var(--gold-400);
+        }
+        .countdown-pill.due-soon {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid #d97706;
+            color: #d97706;
+        }
+        .countdown-pill.overdue {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }

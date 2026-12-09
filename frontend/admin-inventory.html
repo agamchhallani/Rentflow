@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Inventory & Equipment Calendar • Rentique Staff Portal</title>
+    <link rel="icon" type="image/jpeg" href="/images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin-inventory.css">
+</head>
+<body>
+
+    <!-- Admin Navigation (Reusable Master Component) -->
+    <nav class="navbar">
+        <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
+            <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+            <h1>Rentique <span>STAFF</span></h1>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="/admin/inventory" class="active">Inventory & Calendar</a></li>
+            <li><a href="/admin/pricelists">Pricelists & Rules</a></li>
+            <li><a href="/admin/operations">Dispatch & Returns</a></li>
+            <li><a href="/admin/reports">Reports & Analytics</a></li>
+            <li><a href="/demand-radar.html">Demand Radar</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <a href="/products.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Preview customer storefront">
+                Storefront ↗
+            </a>
+            <a href="/my-rentals" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Switch to customer rental portal">
+                Customer Portal ↗
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme">☀️</button>
+            <div class="admin-nav-badge" style="margin-bottom: 0;">
+                <span>✦</span> Depot Staff #402
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="admin-page-container">
+
+        <!-- Top Header & Primary Actions -->
+        <div class="admin-header-flex">
+            <div>
+                <span class="admin-nav-badge">FLEET ASSET OPERATIONS • PAGE 5</span>
+                <h1 class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Inventory & Calendar</h1>
+                <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 720px;">
+                    Track serialized equipment units, manage availability blocks, and enforce mandatory post-return sanitization buffers.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="openAddProductModal()">
+                    <span>+</span> Provision New Asset
+                </button>
+                <button class="btn btn-secondary" onclick="exportLedgerCsv()">
+                    <span>📥</span> Export CSV Ledger
+                </button>
+            </div>
+        </div>
+
+        <!-- 6 Summary Overview Cards (Live Calculated) -->
+        <div class="summary-grid" id="summary-cards-container">
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Total Products</span>
+                    <span>📦</span>
+                </div>
+                <div class="summary-card-val" id="stat-total-products">...</div>
+                <div class="summary-card-sub">Catalog model lines</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Total Physical Units</span>
+                    <span>🔢</span>
+                </div>
+                <div class="summary-card-val" id="stat-total-units">...</div>
+                <div class="summary-card-sub">Serialized fleet assets</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Available Units</span>
+                    <span style="color: #10b981;">●</span>
+                </div>
+                <div class="summary-card-val" id="stat-available-units" style="color: #10b981; -webkit-text-fill-color: #10b981;">...</div>
+                <div class="summary-card-sub">Immediate dispatch ready</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Reserved Units</span>
+                    <span>🗓️</span>
+                </div>
+                <div class="summary-card-val" id="stat-reserved-units">...</div>
+                <div class="summary-card-sub">Upcoming depot pickup</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Units With Customers</span>
+                    <span>🤝</span>
+                </div>
+                <div class="summary-card-val" id="stat-customer-units">...</div>
+                <div class="summary-card-sub">Active field deployment</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Overdue Units</span>
+                    <span style="color: #ef4444;">⚠️</span>
+                </div>
+                <div class="summary-card-val" id="stat-overdue-units" style="color: #ef4444; -webkit-text-fill-color: #ef4444;">...</div>
+                <div class="summary-card-sub">Penalty fee accruing</div>
+            </div>
+        </div>
+
+        <!-- Toolbar & View Switcher -->
+        <div class="toolbar-panel">
+            <div class="toolbar-row">
+                <!-- Search & Filters -->
+                <div class="filter-inputs-row">
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" id="inventory-search" placeholder="Search product name, SKU or ID..." oninput="applyFilters()">
+                    </div>
+
+                    <select id="filter-category" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All Categories</option>
+                    </select>
+
+                    <select id="filter-availability" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All Availability</option>
+                        <option value="AVAILABLE">Available Units Only</option>
+                        <option value="OUT">Fully Out / Reserved</option>
+                        <option value="MAINTENANCE">Under Maintenance</option>
+                    </select>
+
+                    <select id="filter-rentable" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All Rentable Status</option>
+                        <option value="RENTABLE">Rentable Only</option>
+                        <option value="INTERNAL">Internal / Inactive</option>
+                    </select>
+
+                    <select id="filter-stock" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">All Stock Levels</option>
+                        <option value="IN_STOCK">In Stock (&gt;0)</option>
+                        <option value="LOW_STOCK">Low Stock (≤2)</option>
+                    </select>
+
+                    <select id="sort-select" class="filter-select" onchange="applyFilters()">
+                        <option value="NAME_ASC">Name (A-Z)</option>
+                        <option value="NAME_DESC">Name (Z-A)</option>
+                        <option value="AVAILABLE_DESC">Available Units (High-Low)</option>
+                        <option value="STOCK_DESC">Total Stock (High-Low)</option>
+                    </select>
+                </div>
+
+                <!-- View Switcher -->
+                <div class="view-toggle-pill">
+                    <button class="view-toggle-btn active" id="btn-view-list" onclick="switchView('LIST')">
+                        <span>📋</span> List View
+                    </button>
+                    <button class="view-toggle-btn" id="btn-view-calendar" onclick="switchView('CALENDAR')">
+                        <span>📅</span> Calendar / Gantt View
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW A: INVENTORY PRODUCT TABLE -->
+        <!-- ============================================================== -->
+        <div id="view-container-list">
+            <div class="table-responsive">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Product & Model</th>
+                            <th>SKU / ID</th>
+                            <th>Total Units</th>
+                            <th>Available</th>
+                            <th>Reserved</th>
+                            <th>In Field</th>
+                            <th>Status</th>
+                            <th>Pricing Tiers</th>
+                            <th>Turnaround Buffer</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-table-body">
+                        <!-- Loaded dynamically -->
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                Loading fleet assets...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW B: CALENDAR & GANTT VIEW -->
+        <!-- ============================================================== -->
+        <div id="view-container-calendar" style="display: none;">
+            <div class="calendar-container">
+                <div class="gantt-header-row">
+                    <div class="gantt-nav">
+                        <button class="btn btn-secondary" onclick="shiftGantt(-3)" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">◀ Prev</button>
+                        <span id="gantt-date-label" style="font-weight: 700; font-size: 0.95rem; min-width: 220px; text-align: center;">
+                            October 14, 2026 – October 25, 2026
+                        </span>
+                        <button class="btn btn-secondary" onclick="shiftGantt(3)" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">Next ▶</button>
+                        <button class="btn btn-secondary" onclick="resetGanttToday()" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">Today (Oct 18)</button>
+                    </div>
+
+                    <div class="gantt-legend">
+                        <div class="legend-item"><div class="legend-color bar-active"></div> In Field (Picked Up)</div>
+                        <div class="legend-item"><div class="legend-color bar-reserved"></div> Reserved</div>
+                        <div class="legend-item"><div class="legend-color bar-overdue"></div> Overdue</div>
+                        <div class="legend-item"><div class="legend-color bar-buffer"></div> Turnaround Buffer</div>
+                        <div class="legend-item"><div class="legend-color bar-maintenance"></div> Workshop</div>
+                    </div>
+                </div>
+
+                <!-- Turnaround Buffer Explanation Banner -->
+                <div style="background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 1.25rem; font-size: 0.82rem; display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.1rem;">⏱️</span>
+                    <span>
+                        <strong>Automated Buffer Protection:</strong> The hashed blocks indicate mandatory post-return sanitization, charging, and diagnostic buffers. Assets cannot be scheduled for new bookings during this window.
+                    </span>
+                </div>
+
+                <!-- Gantt Grid -->
+                <div class="gantt-grid" id="gantt-grid-root">
+                    <!-- Injected via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: ADD PRODUCT -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-add-product">
+        <div class="auth-modal" style="max-width: 620px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                <h3 style="font-size: 1.35rem; font-weight: 800;">Provision New Rental Asset</h3>
+                <button onclick="closeModal('modal-add-product')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <form id="form-add-product" onsubmit="handleCreateProduct(event)">
+                <div class="modal-body-scroll">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Product Name *</label>
+                            <input type="text" id="add-p-name" required class="auth-input" placeholder="e.g. Sony FX6 Cinema Line Camera">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">SKU / Asset Tag</label>
+                            <input type="text" id="add-p-sku" class="auth-input" placeholder="e.g. CAM-FX6-002">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select id="add-p-category" required class="auth-input">
+                                <option value="Cinema & Video">Cinema & Video</option>
+                                <option value="Tents & Glamping">Tents & Glamping</option>
+                                <option value="Outdoor Cooking">Outdoor Cooking</option>
+                                <option value="Water Sports">Water Sports</option>
+                                <option value="Wellness & Spa">Wellness & Spa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Initial Physical Stock (Units) *</label>
+                            <input type="number" id="add-p-stock" required min="1" value="3" class="auth-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Product Image URL</label>
+                        <input type="url" id="add-p-image" class="auth-input" placeholder="https://images.unsplash.com/photo-..." value="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Product Description</label>
+                        <textarea id="add-p-desc" class="auth-input" style="height: 70px; resize: vertical;" placeholder="Certified cinema camera with active cooling and full-frame sensor..."></textarea>
+                    </div>
+
+                    <!-- Pricing Tiers & Buffer -->
+                    <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;">
+                        <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--gold-700); display: block; margin-bottom: 8px;">
+                            Pricing Architecture & Post-Return Buffer
+                        </span>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Daily Rental Rate (₹) *</label>
+                                <input type="number" id="add-p-daily" required min="100" class="auth-input" placeholder="3500">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Hourly Rate (₹)</label>
+                                <input type="number" id="add-p-hourly" class="auth-input" placeholder="500">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Weekly Rate (₹)</label>
+                                <input type="number" id="add-p-weekly" class="auth-input" placeholder="18000">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Security Deposit (₹)</label>
+                                <input type="number" id="add-p-deposit" class="auth-input" placeholder="5000">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Turnaround Buffer (Hours) *</label>
+                            <input type="number" id="add-p-buffer" min="0" max="48" value="4" class="auth-input" placeholder="4">
+                            <span style="font-size: 0.74rem; color: var(--text-muted);">Non-bookable interval required for post-rental sanitization and inspection.</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <input type="checkbox" id="add-p-rentable" checked style="width: 18px; height: 18px; accent-color: var(--gold-500); cursor: pointer;">
+                        <label for="add-p-rentable" style="font-size: 0.88rem; font-weight: 600; cursor: pointer;">
+                            List as Active Rentable Equipment immediately in Storefront
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-product')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-add">Publish Asset +</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: EDIT PRODUCT & BUFFER CONFIG -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-edit-product">
+        <div class="auth-modal" style="max-width: 580px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.3rem; font-weight: 800;">Edit Product Details</h3>
+                <button onclick="closeModal('modal-edit-product')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <form id="form-edit-product" onsubmit="handleSaveEditProduct(event)">
+                <input type="hidden" id="edit-p-id">
+                <div class="modal-body-scroll">
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" id="edit-p-name" required class="auth-input">
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <input type="text" id="edit-p-category" required class="auth-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Total Stock Units</label>
+                            <input type="number" id="edit-p-stock" min="1" required class="auth-input">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Daily Rental Rate (₹)</label>
+                            <input type="number" id="edit-p-daily" required class="auth-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Maintenance Turnaround Buffer (Hours)</label>
+                            <input type="number" id="edit-p-buffer" required min="0" class="auth-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Security Deposit (₹)</label>
+                        <input type="number" id="edit-p-deposit" class="auth-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="edit-p-desc" class="auth-input" style="height: 60px;"></textarea>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="edit-p-rentable" style="width: 18px; height: 18px; accent-color: var(--gold-500); cursor: pointer;">
+                        <label for="edit-p-rentable" style="font-size: 0.88rem; font-weight: 600; cursor: pointer;">Active Rentable Listing</label>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-product')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: INDIVIDUAL SERIALIZED UNITS MANAGEMENT -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-manage-units">
+        <div class="auth-modal" style="max-width: 680px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 800;" id="units-modal-title">Manage Serialized Units</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;" id="units-modal-subtitle">Individual physical inventory assets and maintenance history.</p>
+                </div>
+                <button onclick="closeModal('modal-manage-units')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <div class="modal-body-scroll" id="units-modal-list" style="max-height: 60vh;">
+                <!-- Populated dynamically with units -->
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-manage-units')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 4: RESERVATION / BUFFER INSPECTOR -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-reservation-inspector">
+        <div class="auth-modal" style="max-width: 500px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.25rem; font-weight: 800;" id="res-modal-title">Allocation Details</h3>
+                <button onclick="closeModal('modal-reservation-inspector')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <div id="res-modal-content" style="font-size: 0.88rem; line-height: 1.6;">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                <button class="btn btn-secondary" onclick="closeModal('modal-reservation-inspector')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="display: flex; align-items: center; gap: 8px;">
+                    <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+                    <h2>Rentique</h2>
+                </div>
+                <p>Curated Rental Sharing Network & Operations Engine. Precision physical inventory control, reservation timelines, and automated maintenance buffers.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Fleet Operations</h4>
+                <ul>
+                    <li><a href="/admin/inventory">Inventory & Fleet</a></li>
+                    <li><a href="/admin/pricelists">Pricelist Rules</a></li>
+                    <li><a href="/admin/operations">Return Inspection</a></li>
+                    <li><a href="/admin/reports">Ledger Reports</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer & Partner Portals</h4>
+                <ul>
+                    <li><a href="/">Landing Page</a></li>
+                    <li><a href="/products.html">Storefront Catalog</a></li>
+                    <li><a href="/my-rentals">My Rentals</a></li>
+                    <li><a href="/dashboard.html">Owner Dashboard</a></li>
+                    <li><a href="/list-item.html">List an Item (AI)</a></li>
+                    <li><a href="/admin.html">Admin Hub</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Staff Portal • Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-inventory.js"></script>
+</body>
+</html>

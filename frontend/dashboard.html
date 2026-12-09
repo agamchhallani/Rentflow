@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Member Workspace & Owner Portal • Rentique</title>
+    <meta name="description" content="Manage your active rentals, reservations, and owner fleet listings on Rentique.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html" class="active">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+            <a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem; position: relative;" title="Wishlist">
+                ❤️ <span id="nav-wishlist-count" class="nav-badge-count">0</span>
+            </a>
+            <a href="products.html?cart=open" class="btn btn-secondary" style="padding: 0.5rem 0.85rem;" title="Cart">
+                🛒 <span id="nav-cart-count" class="nav-badge-count">0</span>
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Section -->
+    <main class="content-section" style="padding: 3.5rem 6% 6rem; min-height: 85vh; max-width: 1200px; margin: 0 auto;">
+        <div class="section-header" style="text-align: left; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <span class="section-tag">Workspace Hub</span>
+                    <h1 class="section-title" style="font-family: var(--font-serif); font-size: 2.3rem; margin: 4px 0;">Rentique Member & Owner Portal</h1>
+                    <p class="section-subtitle" style="margin: 0;">Manage upcoming reservations, track active items, and list equipment to earn.</p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="list-item.html" class="btn btn-primary">+ List an Item</a>
+                    <a href="admin.html" class="btn btn-secondary">Platform Admin →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-mockup">
+            <div class="mockup-header">
+                <div>
+                    <span>Account Overview</span>
+                    <span id="user-display-label" style="font-size: 0.85rem; color: var(--gold-600); margin-left: 10px; font-weight: 600;">(Demo Member)</span>
+                </div>
+                <span class="product-tag" style="background: var(--gold-gradient); color: #1a1612; font-weight: 700;">Status: Verified Rentique Partner</span>
+            </div>
+
+            <div class="mockup-content">
+                <div class="mockup-stat">
+                    <span>Total Bookings Value</span>
+                    <strong id="dash-total-value">₹0</strong>
+                    <span id="dash-total-sub" style="font-size: 0.78rem; color: #10b981; margin-top: 4px; display: block;">Live portal ledger</span>
+                </div>
+                <div class="mockup-stat">
+                    <span>Active Rentals</span>
+                    <strong id="dash-active-count">0 Gear Kits</strong>
+                    <span id="dash-active-sub" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; display: block;">Synced with live reservations</span>
+                </div>
+                <div class="mockup-stat">
+                    <span>Deposit Escrow Protected</span>
+                    <strong id="dash-escrow-total">₹0</strong>
+                    <span style="font-size: 0.78rem; color: var(--gold-600); margin-top: 4px; display: block;">100% Refundable upon inspection</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <h4 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; text-align: left;">Live Reservations &amp; Equipment in Use</h4>
+                
+                <div id="dash-live-orders-list" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
+                    <div style="padding: 16px; color: var(--text-muted); font-size: 0.9rem;">Loading live portal bookings...</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap;">
+                <a href="basket-builder.html" class="btn btn-secondary">✨ AI Shopping Bag</a>
+                <a href="demand-radar.html" class="btn btn-secondary">📡 AI Demand Radar</a>
+                <a href="checklist.html" class="btn btn-secondary">📋 Event Checklist</a>
+                <a href="reminders.html" class="btn btn-secondary">🔔 Occasion Reminders</a>
+                <a href="products.html" class="btn btn-secondary">Explore Rentals</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html">AI Shopping Bag</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

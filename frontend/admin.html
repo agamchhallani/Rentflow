@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin & Operations Hub • Rentique</title>
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li class="nav-owner-only"><a href="admin.html" class="active">Fleet Console</a></li>
+            <li class="nav-owner-only"><a href="admin-inventory.html">Fleet Inventory</a></li>
+            <li class="nav-owner-only"><a href="admin-operations.html">Dispatch & Returns</a></li>
+            <li class="nav-owner-only"><a href="admin-pricelists.html">Pricelists</a></li>
+            <li class="nav-owner-only"><a href="admin-reports.html">Reports</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="products.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="Switch to Customer Rental Portal">🛍️ Rental Portal</a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 600;" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Section -->
+    <main class="content-section" style="padding: 4rem 6% 6rem; min-height: 85vh;">
+        <div class="section-header">
+            <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="section-tag" style="margin-bottom: 0;">Operations Hub</span>
+                <span style="font-size: 0.75rem; background: rgba(212,175,55,0.15); color: var(--gold-600); padding: 3px 10px; border-radius: var(--radius-full); font-weight: 700; border: 1px solid rgba(212,175,55,0.3);">👑 Owner / Seller Console Only</span>
+            </div>
+            <h1 class="section-title">Seller & Fleet Management</h1>
+            <p class="section-subtitle">Real-time revenue metrics, inventory health, and instant equipment provisioning for equipment owners & fleet partners.</p>
+        </div>
+        
+        <!-- Live Statistics Panel -->
+        <div class="dashboard-mockup" style="margin-bottom: 2.5rem; max-width: 1000px;">
+            <div class="mockup-header">
+                <span>Platform Fleet Analytics</span>
+                <span class="product-tag">Live Feed</span>
+            </div>
+            <div class="mockup-content">
+                <div class="mockup-stat">
+                    <span>Gross Fleet Revenue</span>
+                    <strong id="admin-revenue">₹...</strong>
+                    <span style="font-size: 0.78rem; color: #10b981; margin-top: 4px; display: block;">Instant direct deposit ready</span>
+                </div>
+                <div class="mockup-stat">
+                    <span>Active Dispatches</span>
+                    <strong id="admin-rentals">...</strong>
+                    <span style="font-size: 0.78rem; color: var(--gold-600); margin-top: 4px; display: block;">Tracked via digital QR tag</span>
+                </div>
+                <div class="mockup-stat">
+                    <span>Cataloged Assets</span>
+                    <strong id="admin-total-products">...</strong>
+                    <span style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; display: block;">100% Insured units</span>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="demand-radar.html" class="btn btn-primary" style="padding: 10px 18px;">📊 Open AI Demand Radar</a>
+                <a href="list-item.html" class="btn btn-secondary" style="padding: 10px 18px;">✨ List Item with AI</a>
+                <a href="dashboard.html" class="btn btn-secondary" style="padding: 10px 18px;">👤 Owner Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Operations & Fleet Management Suites -->
+        <div style="max-width: 1000px; margin: 0 auto 2.5rem; text-align: left;">
+            <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-main);">
+                Depot Operations & Management Suites
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                <a href="admin-inventory.html" style="background: var(--bg-surface); padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border-color); border-radius: var(--radius); transition: transform 0.2s, border-color 0.2s; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 1.8rem;">📦</div>
+                    <strong style="font-size: 1.05rem; color: var(--text-main);">Fleet & Inventory</strong>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0; line-height: 1.5;">Manage serialized assets, stock status, and 12-day turnaround calendar.</p>
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--gold-600); margin-top: auto;">Open Inventory ➔</span>
+                </a>
+                <a href="admin-operations.html" style="background: var(--bg-surface); padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border-color); border-radius: var(--radius); transition: transform 0.2s, border-color 0.2s; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 1.8rem;">🚚</div>
+                    <strong style="font-size: 1.05rem; color: var(--text-main);">Dispatch & Handover</strong>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0; line-height: 1.5;">Process client pickups, verify digital contracts, and inspect returns.</p>
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--gold-600); margin-top: auto;">Open Operations ➔</span>
+                </a>
+                <a href="admin-pricelists.html" style="background: var(--bg-surface); padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border-color); border-radius: var(--radius); transition: transform 0.2s, border-color 0.2s; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 1.8rem;">🏷️</div>
+                    <strong style="font-size: 1.05rem; color: var(--text-main);">Pricelists & Rules</strong>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0; line-height: 1.5;">Configure multi-unit rates, duration curve discounts, and seasonal surcharges.</p>
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--gold-600); margin-top: auto;">Manage Pricing ➔</span>
+                </a>
+                <a href="admin-reports.html" style="background: var(--bg-surface); padding: 22px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border-color); border-radius: var(--radius); transition: transform 0.2s, border-color 0.2s; box-shadow: var(--shadow-sm);">
+                    <div style="font-size: 1.8rem;">📈</div>
+                    <strong style="font-size: 1.05rem; color: var(--text-main);">Executive Reports</strong>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0; line-height: 1.5;">Audit rental margins, export revenue ledgers, and view asset utilization.</p>
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--gold-600); margin-top: auto;">View Analytics ➔</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Add New Asset Form -->
+        <div class="dashboard-mockup" style="max-width: 1000px;">
+            <div class="mockup-header">
+                <span>Provision New Rental Asset</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Instant Marketplace Listing</span>
+            </div>
+            
+            <form id="add-product-form" style="display: flex; gap: 14px; flex-wrap: wrap; text-align: left; margin-top: 10px;">
+                <input type="text" id="p-name" placeholder="Item Name (e.g. DJI Inspire 3 Drone Kit)" required class="auth-input" style="flex: 2; min-width: 240px; margin-bottom: 0;">
+                
+                <select id="p-category" class="auth-input" style="flex: 1; min-width: 160px; margin-bottom: 0; cursor: pointer;">
+                    <option value="Electronics">Electronics</option>
+                    <option value="Outdoors">Outdoors</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Luxury">Luxury</option>
+                </select>
+
+                <input type="number" id="p-price" placeholder="Daily Rate (₹)" required class="auth-input" style="flex: 1; min-width: 140px; margin-bottom: 0;">
+                
+                <input type="number" id="p-stock" placeholder="Stock Units" required class="auth-input" style="flex: 1; min-width: 120px; margin-bottom: 0;">
+                
+                <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">Publish Listing +</button>
+            </form>
+            
+            <div id="admin-msg" style="display: none; margin-top: 15px; padding: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: var(--radius-sm); color: #10b981; font-weight: 600; text-align: center;">
+                ✦ Asset published to Rentique catalog successfully!
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/admin.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+</body>
+</html>

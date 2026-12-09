@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Rentique">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AI Rental Shopping Bag • Rentique">
+    <meta property="og:description" content="Describe your complete rental requirement and let our AI assemble an itemized, budget-optimized luxury equipment basket with deposit escrow protection.">
+    <meta property="og:image" content="/images/rentique-logo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI Rental Shopping Bag • Rentique">
+    <meta name="twitter:description" content="Describe your complete rental requirement and let our AI assemble an itemized, budget-optimized luxury equipment basket with deposit escrow protection.">
+    <title>AI Rental Shopping Bag • Rentique</title>
+    <meta name="description" content="Describe your complete rental requirement and let our AI assemble an itemized, budget-optimized luxury equipment basket with deposit escrow protection.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/basket-builder.css">
+</head>
+<body>
+    <!-- Rentique Luxury Glass Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" class="active" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+            <a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem; position: relative;" title="Wishlist">
+                ❤️ <span id="nav-wishlist-count" class="nav-badge-count">0</span>
+            </a>
+            <button class="btn btn-secondary" id="cart-btn" style="padding: 0.5rem 0.85rem;" title="Cart">
+                🛒 <span id="cart-count" class="nav-badge-count">0</span>
+            </button>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="builder-container">
+        <div class="section-header" style="text-align: left; margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge-tag">AI Rental Basket Builder</span>
+                <span style="font-size: 0.78rem; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.1); padding: 3px 8px; border-radius: var(--radius-full);">
+                    ✦ Frontend Demonstration Engine
+                </span>
+            </div>
+            <h1 class="section-title" style="font-size: 2.2rem;">Describe Your Need. We Assemble The Suite.</h1>
+            <p class="section-subtitle" style="margin: 0; max-width: 820px;">
+                Instead of searching and configuring 20 separate items, describe your event, relocation, or shoot. Our AI requirement parser bundles matched gear, enforces turnaround maintenance buffers, and tracks budget limits in real time.
+            </p>
+        </div>
+
+        <!-- Presets -->
+        <div class="preset-shelf" id="preset-shelf">
+            <!-- Rendered by JS -->
+        </div>
+
+        <div class="builder-grid">
+            <!-- Left: Requirement Form -->
+            <div class="requirement-card">
+                <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <span>📝</span>
+                    <span>1. Requirement Specification</span>
+                </h3>
+
+                <label class="form-label">Describe Your Rental Need</label>
+                <textarea id="requirement-input" class="requirement-textarea" placeholder="E.g., I am organizing a birthday party for 50 people. I need chairs, tables, party lighting, and high-output sound speakers. My total budget is ₹15,000."></textarea>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="form-label">Total Rental Budget (₹)</label>
+                        <input type="number" id="budget-input" class="builder-input" placeholder="15000" value="15000">
+                    </div>
+                    <div>
+                        <label class="form-label">Rental Duration (Days)</label>
+                        <input type="number" id="duration-input" class="builder-input" min="1" max="90" value="1">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label class="form-label">Pickup / Delivery</label>
+                        <select id="fulfillment-input" class="builder-input">
+                            <option value="delivery">White-Glove Doorstep Delivery</option>
+                            <option value="depot">Self Depot Pickup (Zero Fee)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Location / City</label>
+                        <input type="text" id="location-input" class="builder-input" placeholder="E.g., South Mumbai / Bengaluru" value="Mumbai Metropolitan">
+                    </div>
+                </div>
+
+                <button type="button" id="btn-generate-basket" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1rem; margin-top: 6px;">
+                    ✨ Generate AI Rental Basket →
+                </button>
+
+                <div style="margin-top: 1.25rem; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                    ✦ <strong>Deterministic AI Demonstration</strong>: Evaluates item compatibility, maintenance turnaround buffers, and tiered duration discounts (10% on 3+ days, 18% on 7+ days, 25% on 14+ days).
+                </div>
+            </div>
+
+            <!-- Right: Dynamic Basket Output -->
+            <div class="basket-panel" id="basket-panel">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 4px;">
+                            🛒 Suggested Equipment Basket
+                        </h3>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+                            Review, adjust quantities, or add manual equipment before checkout.
+                        </p>
+                    </div>
+                    <div id="tier-badge-container">
+                        <!-- Dynamic Discount Tier Badge -->
+                    </div>
+                </div>
+
+                <!-- Budget Health Banner -->
+                <div id="budget-banner" class="budget-alert within">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Basket Items List -->
+                <div id="basket-items-list">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Manual Add Product Section -->
+                <div style="margin-top: 16px; padding: 12px 16px; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-sm); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">+ Add Additional Item:</span>
+                    <select id="manual-add-select" class="builder-input" style="flex: 1; min-width: 180px; padding: 6px 10px; font-size: 0.82rem;">
+                        <!-- Populated by JS -->
+                    </select>
+                    <button type="button" id="btn-manual-add" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.82rem;">
+                        Add to Basket
+                    </button>
+                </div>
+
+                <!-- Cost Summary -->
+                <div class="basket-cost-summary">
+                    <div class="cost-row">
+                        <span>Base Rental Subtotal</span>
+                        <strong id="summary-base">₹0</strong>
+                    </div>
+                    <div class="cost-row" style="color: #10b981;">
+                        <span>Duration Tier Discount (<span id="summary-discount-label">0%</span>)</span>
+                        <strong id="summary-discount">-₹0</strong>
+                    </div>
+                    <div class="cost-row">
+                        <span>Net Rental Cost</span>
+                        <strong id="summary-net-rent" style="color: var(--text-main); font-weight: 700;">₹0</strong>
+                    </div>
+                    <div class="cost-row" style="color: var(--gold-600);">
+                        <span>Refundable Security Deposit (Held in Escrow)</span>
+                        <strong id="summary-deposit">₹0</strong>
+                    </div>
+                    <div class="cost-row total">
+                        <span>Estimated Total Commitment</span>
+                        <strong id="summary-grand-total" style="color: var(--gold-600);">₹0</strong>
+                    </div>
+                </div>
+
+                <!-- Checkout Actions -->
+                <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+                    <button type="button" id="btn-add-to-cart" class="btn btn-secondary" style="flex: 1; padding: 12px;">
+                        🛒 Add All to Marketplace Cart
+                    </button>
+                    <button type="button" id="btn-checkout-now" class="btn btn-primary" style="flex: 1.2; padding: 12px; font-weight: 800;">
+                        Proceed to Digital Contract & Checkout →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/basket-builder.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+    <script src="/js/seo.js"></script>
+</body>
+</html>

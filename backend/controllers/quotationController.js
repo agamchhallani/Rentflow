@@ -1,0 +1,210 @@
+const crypto = require('crypto');
+const mongoose = require('mongoose');
+const Quotation = require('../models/Quotation');
+const Product = require('../models/Product');
+const { SEED_PRODUCTS } = require('../seed/seedData');
+const { calculatePrice } = require('../services/pricingEngine');
+const logger = require('../utils/logger');
+
+const fallbackQuotations = new Map();
+
+/**
+ * Generate a formal quotation with transparent pricing breakdown and hold lock
+ */
+async function createQuotation(req, res, next) {
+  try {
+    const {
+      productId: rawProductId,
+      items: bodyItems,
+      startDate,
+      endDate,
+      quantity: rawQuantity = 1,
+      selectedAccessories = [],
+      customerSegment = 'Standard',
+      customerDetails = {}
+    } = req.body;
+
+    const productId = rawProductId || (Array.isArray(bodyItems) && bodyItems[0]?.productId);
+    const quantity = rawQuantity || (Array.isArray(bodyItems) && bodyItems[0]?.quantity) || 1;
+
+    if (!productId || !startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_INPUT',
+        message: 'productId, startDate, and endDate are required.'
+      });
+    }
+
+    let product = null;
+    if (Product.db && Product.db.readyState === 1) {
+      if (mongoose.Types.ObjectId.isValid(productId)) {
+        product = await Product.findById(productId);
+      }
+      if (!product) {
+        product = await Product.findOne({ sku: String(productId) });
+      }
+    }
+
+    if (!product && Array.isArray(SEED_PRODUCTS)) {
+      const idx = Number(productId);
+      if (Number.isInteger(idx) && idx >= 1 && idx <= SEED_PRODUCTS.length) {
+        product = { _id: String(productId), ...SEED_PRODUCTS[idx - 1] };
+      } else {
+        const match = SEED_PRODUCTS.find(
+          (p) => String(p.id) === String(productId) || String(p.sku) === String(productId)
+        );
+        if (match) product = { _id: String(productId), ...match };
+      }
+    }
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: 'PRODUCT_NOT_FOUND',
+        message: `Product not found: ${productId}`
+      });
+    }
+
+    // Determine segment (authenticated user segment takes priority)
+    const segment = req.user?.customerSegment || customerSegment || 'Standard';
+
+    // Calculate price breakdown
+    const pricing = await calculatePrice({
+      product,
+      startDate,
+      endDate,
+      quantity,
+      customerSegment: segment,
+      selectedAccessories
+    });
+
+    const quotationNumber = `QT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+    let quotation = null;
+    if (Quotation.db && Quotation.db.readyState === 1) {
+      quotation = await Quotation.create({
+        quotationNumber,
+        userId: req.user?._id || req.user?.userId || null,
+        customerDetails: {
+          name: customerDetails.name || req.user?.name || 'Guest Renter',
+          email: customerDetails.email || req.user?.email || '',
+          phone: customerDetails.phone || req.user?.phone || ''
+        },
+        items: [{
+          productId: product._id,
+          productName: product.name,
+          quantity: pricing.quantity,
+          durationDays: pricing.durationDays,
+          dailyRate: pricing.dailyRate,
+          baseAmount: pricing.grossRental,
+          discountAmount: pricing.totalDiscounts,
+          depositAmount: pricing.securityDeposit,
+          lineTotal: pricing.netRentalFee,
+          accessories: selectedAccessories
+        }],
+        subtotal: pricing.subtotal,
+        durationDiscount: pricing.durationTier?.discount || 0,
+        segmentDiscount: pricing.segment?.discount || 0,
+        ruleDiscount: pricing.promotionalRule?.discount || 0,
+        securityDeposit: pricing.securityDeposit,
+        totalPayable: pricing.totalPayable,
+        startDate: new Date(startDate),
+        endDate: new Date(endDate),
+        status: 'DRAFT',
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      });
+    }
+
+    const fallbackRecord = {
+      _id: quotation?._id || quotationNumber,
+      quotationId: quotation?._id || quotationNumber,
+      quotationNumber,
+      customerDetails: {
+        name: customerDetails.name || req.user?.name || 'Guest Renter',
+        email: customerDetails.email || req.user?.email || '',
+        phone: customerDetails.phone || req.user?.phone || ''
+      },
+      items: [{
+        productId: product._id,
+        productName: product.name,
+        name: product.name,
+        category: product.category || 'Rental Fleet',
+        quantity: pricing.quantity,
+        durationDays: pricing.durationDays,
+        dailyRate: pricing.dailyRate,
+        baseAmount: pricing.grossRental,
+        discountAmount: pricing.totalDiscounts,
+        depositAmount: pricing.securityDeposit,
+        lineTotal: pricing.netRentalFee,
+        accessories: selectedAccessories
+      }],
+      subtotal: pricing.subtotal,
+      durationDays: pricing.durationDays,
+      durationDiscount: pricing.durationTier?.discount || 0,
+      segmentDiscount: (pricing.durationTier?.discount || 0) + (pricing.segment?.discount || 0),
+      ruleDiscount: pricing.promotionalRule?.discount || 0,
+      securityDeposit: pricing.securityDeposit,
+      totalPayable: pricing.totalPayable,
+      startDate: new Date(startDate).toISOString().split('T')[0],
+      endDate: new Date(endDate).toISOString().split('T')[0],
+      status: 'DRAFT'
+    };
+
+    fallbackQuotations.set(String(quotationNumber).toUpperCase(), fallbackRecord);
+    if (quotation?._id) {
+      fallbackQuotations.set(String(quotation._id).toUpperCase(), fallbackRecord);
+    }
+
+    res.json({
+      success: true,
+      quotationId: quotation?._id || quotationNumber,
+      quotationNumber,
+      quotation: fallbackRecord,
+      pricing
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Retrieve quotation by ID or quotation number
+ */
+async function getQuotationById(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    let quotation = null;
+    if (Quotation.db && Quotation.db.readyState === 1) {
+      if (id.match(/^[0-9a-fA-F]{24}$/)) {
+        quotation = await Quotation.findById(id).populate('items.productId').lean();
+      } else {
+        quotation = await Quotation.findOne({ quotationNumber: id.toUpperCase() }).populate('items.productId').lean();
+      }
+    }
+
+    if (!quotation) {
+      quotation = fallbackQuotations.get(String(id).toUpperCase()) || null;
+    }
+
+    if (!quotation) {
+      return res.status(404).json({
+        success: false,
+        error: 'QUOTATION_NOT_FOUND',
+        message: `Quotation not found with identifier: ${id}`
+      });
+    }
+
+    res.json({
+      success: true,
+      quotation
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  createQuotation,
+  getQuotationById
+};

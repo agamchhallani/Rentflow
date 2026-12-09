@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "🛑 [BLOCKED] git push is temporarily disabled."
+exit 1

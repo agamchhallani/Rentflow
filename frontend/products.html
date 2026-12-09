@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Rentique">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Curated Rentals Fleet • Rentique">
+    <meta property="og:description" content="Browse verified luxury equipment across 16 categories and 15 curated occasions. Live availability, deposit protection, and verified owner delivery.">
+    <meta property="og:image" content="/images/rentique-logo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Curated Rentals Fleet • Rentique">
+    <meta name="twitter:description" content="Browse verified luxury equipment across 16 categories and 15 curated occasions. Live availability, deposit protection, and verified owner delivery.">
+    <title>Curated Rentals Fleet • Rentique</title>
+    <meta name="description" content="Browse verified luxury equipment across 16 categories and 15 curated occasions. Live availability, deposit protection, and verified owner delivery.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/products.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html" class="active">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+            <a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem; position: relative;" title="Wishlist">
+                ❤️ <span id="nav-wishlist-count" class="nav-badge-count">0</span>
+            </a>
+            <button class="btn btn-secondary" id="cart-btn" style="padding: 0.5rem 0.85rem;" title="Cart">
+                🛒 <span id="cart-count" class="nav-badge-count">0</span>
+            </button>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content-section" style="padding: 2.5rem 5% 5rem; min-height: 85vh; max-width: 1400px; margin: 0 auto;">
+        <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="section-tag">Curated Fleet</span>
+                <span style="font-size: 0.78rem; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.1); padding: 3px 10px; border-radius: var(--radius-full);">
+                    ✦ 16 Categories • 15 Occasions
+                </span>
+            </div>
+            <h1 class="section-title" style="font-family: var(--font-serif); font-size: 2.4rem;">Curated Equipment & Lifestyle Rentals</h1>
+            <p class="section-subtitle">
+                Inspect live availability across Solapur, Pune, and surrounding areas. Transparent deposits, sanitization buffers, and verified owners.
+            </p>
+        </div>
+
+        <!-- Prominent Multi-Field Search Interface (Explore Rentals) -->
+        <div class="rentique-hero-search-card" style="max-width: 980px; margin: 0 auto 2rem;">
+            <form id="hero-search-form" class="hero-search-grid" onsubmit="event.preventDefault(); window.handleExploreSearch();">
+                <div class="search-field-cell">
+                    <label for="hero-search-item">What do you want to rent?</label>
+                    <input type="text" id="hero-search-item" placeholder="e.g., Sony FX3, Bridal Lehenga, Sound System..." autocomplete="off">
+                </div>
+                <div class="search-field-cell">
+                    <label for="hero-search-location">Location</label>
+                    <select id="hero-search-location">
+                        <option value="">All Locations</option>
+                        <option value="Solapur">Solapur</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Delhi NCR">Delhi NCR</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                </div>
+                <div class="search-field-cell">
+                    <label for="hero-search-start">Start Date</label>
+                    <input type="date" id="hero-search-start">
+                </div>
+                <div class="search-field-cell">
+                    <label for="hero-search-end">End Date</label>
+                    <input type="date" id="hero-search-end">
+                </div>
+                <div class="search-action-col">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; padding: 0 1.5rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <span>Search</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="search-chips" style="margin-top: 14px;">
+                <span class="search-chips-label">Popular Today:</span>
+                <a href="javascript:void(0)" onclick="window.quickSearchChip('electronics', '4K Cinema Camera')" class="chip">📸 4K Cinema Camera</a>
+                <a href="javascript:void(0)" onclick="window.quickSearchChip('event-wedding', 'Wedding Mandap & Lights')" class="chip">🎪 Wedding Mandap & Lights</a>
+                <a href="javascript:void(0)" onclick="window.quickSearchChip('occasion-clothing', 'Sabyasachi Lehenga')" class="chip">👗 Sabyasachi Lehenga</a>
+                <a href="javascript:void(0)" onclick="window.quickSearchChip('travel-essentials', 'Glamping Yurt')" class="chip">🏕️ Glamping Yurt</a>
+                <a href="javascript:void(0)" onclick="window.quickSearchChip('bikes-scooters-cycles', 'Electric Scooter')" class="chip">⚡ Electric Scooter</a>
+            </div>
+        </div>
+
+        <!-- Universal Filter Panel -->
+        <div class="advanced-filters-panel" id="advanced-filters">
+            <div class="filter-item">
+                <label for="filter-occasion">Occasion</label>
+                <select id="filter-occasion">
+                    <option value="">All Occasions</option>
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="filter-location">Location / City</label>
+                <select id="filter-location">
+                    <option value="">All Locations</option>
+                    <option value="Solapur">Solapur</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Delhi NCR">Delhi NCR</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="filter-delivery">Delivery & Pickup</label>
+                <select id="filter-delivery">
+                    <option value="">All Fulfillment</option>
+                    <option value="delivery">Home Delivery</option>
+                    <option value="pickup">Self-Pickup</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="filter-condition">Condition</label>
+                <select id="filter-condition">
+                    <option value="">All Conditions</option>
+                    <option value="New">Brand New</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good / Inspected</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="filter-deposit">Security Deposit</label>
+                <select id="filter-deposit">
+                    <option value="">Any Deposit</option>
+                    <option value="zero">Zero Deposit</option>
+                    <option value="low">Low Deposit (≤₹2,000)</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="filter-max-price">Max Rate (₹/day)</label>
+                <input type="number" id="filter-max-price" placeholder="e.g. 5000" min="0" step="500">
+            </div>
+            <div class="filter-item">
+                <button type="button" id="btn-reset-filters" class="btn btn-secondary" style="height: 38px; width: 100%;">
+                    Reset Filters
+                </button>
+            </div>
+        </div>
+
+        <!-- Date & Duration Bar -->
+        <div class="date-picker-bar">
+            <div>
+                <label>Rental Start Date</label>
+                <input type="date" id="start-date" required>
+            </div>
+            <div>
+                <label>Rental End Date</label>
+                <input type="date" id="end-date" required>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 8px;">
+                <button class="btn btn-secondary" id="quick-weekend-btn" style="padding: 9px 16px;">Set 3-Day Weekend</button>
+                <span id="duration-badge" class="product-tag" style="background: var(--gold-gradient); color: #1a1612; font-weight: 700; align-self: center; margin-top: 14px;">
+                    3 Days (10% Tier Discount)
+                </span>
+            </div>
+        </div>
+
+        <!-- 16 Categories Carousel -->
+        <div class="category-carousel" id="category-carousel">
+            <button class="cat-pill active" data-cat="all">All Items (16 Categories)</button>
+            <!-- Generated from RentiqueCatalog.categories -->
+        </div>
+
+        <!-- Secondary Filter & Sort Controls -->
+        <div class="filter-controls-bar">
+            <div style="font-size: 0.9rem; color: var(--text-muted);">
+                Showing <strong id="catalog-count" style="color: var(--text-main); font-weight: 800;">0</strong> verified rental listings
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--gold-600);">Sort By:</label>
+                <select id="sort-select" class="builder-input" style="width: auto; padding: 7px 14px; font-size: 0.88rem; cursor: pointer;">
+                    <option value="featured">Featured Curations</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="top-rated">Top Rated & Verified</option>
+                    <option value="availability">Stock: Most Units Ready</option>
+                    <option value="newest">Newest First</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dynamic Product Grid -->
+        <div class="products-grid" id="dynamic-products-grid">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Smart Synergy Recommendations Section -->
+        <div id="smart-recommendations-section" style="margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--border-color); text-align: left;">
+            <div style="margin-bottom: 1.5rem;">
+                <span class="badge-tag">Smart Synergy Bundles</span>
+                <h2 style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; margin: 6px 0;">Frequently Paired Companions</h2>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0;">
+                    Items commonly reserved together for photography, celebrations, and outdoor retreats with bundled deposit savings.
+                </p>
+            </div>
+            <div class="products-grid" id="recommendations-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Cart Modal Overlay -->
+    <div id="cart-modal-overlay" class="modal-overlay" style="display: none;">
+        <div class="auth-modal" style="max-width: 580px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; margin: 0;">🛒 Your Rental Cart</h3>
+                <span id="close-cart-modal" style="cursor: pointer; font-size: 1.2rem; font-weight: 700; color: var(--text-muted);">✕</span>
+            </div>
+            <div id="cart-modal-items" style="max-height: 340px; overflow-y: auto; margin-bottom: 16px;">
+                <!-- Populated by JS -->
+            </div>
+            <div style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem;">
+                    <span>Estimated Total (Deposit Incl.):</span>
+                    <strong id="cart-modal-total" style="color: var(--gold-600);">₹0</strong>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" id="cart-modal-clear" class="btn btn-secondary" style="flex: 1;">Clear Cart</button>
+                <a href="checkout.html" class="btn btn-primary" style="flex: 2; text-align: center; padding: 12px; font-weight: 800;">
+                    Review Quotation & Checkout →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/products.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+    <script src="/js/seo.js"></script>
+</body>
+</html>

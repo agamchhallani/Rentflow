@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Pricing Page Cards (`pricing.html`)
+   ========================================================================== */
+.pricing-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    width: 100%;
+    max-width: 960px;
+    margin: 2rem auto;
+}
+
+.pricing-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 3.2rem 2.2rem;
+    flex: 1;
+    min-width: 310px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+}
+
+.pricing-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.pricing-card.featured {
+    background: var(--bg-surface);
+    border: 2px solid var(--gold-500);
+    box-shadow: var(--shadow-lg);
+    transform: scale(1.04);
+}
+
+.pricing-card.featured:hover {
+    transform: scale(1.06) translateY(-4px);
+}
+
+.popular-badge {
+    position: absolute;
+    top: -14px;
+    background: var(--gold-gradient);
+    color: #1a1612;
+    padding: 5px 16px;
+    border-radius: var(--radius-full);
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.price {
+    font-size: 3.6rem;
+    font-weight: 800;
+    margin: 1.5rem 0;
+    display: flex;
+    align-items: baseline;
+    color: var(--text-main);
+}
+
+.price span {
+    font-size: 1.4rem;
+    color: var(--gold-600);
+}
+body.dark-theme .price span {
+    color: var(--gold-400);
+}
+
+.pricing-card ul {
+    list-style: none;
+    margin-bottom: 2.5rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pricing-card ul li {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.pricing-card ul li::before {
+    content: '✓';
+    color: var(--gold-600);
+    font-weight: 800;
+    font-size: 1rem;
+}
+body.dark-theme .pricing-card ul li::before {
+    color: var(--gold-400);
+}

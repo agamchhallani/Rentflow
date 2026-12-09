@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Review Your Rental & Checkout • Rentique</title>
+    <meta name="description" content="Review your rental quotation, sign the digital rental agreement, and complete secure payment escrow checkout.">
+    <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Fonts -->
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/checkout.css">
+</head>
+<body>
+    <!-- Rentique Luxury Glass Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration: none;">
+            <img src="images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
+            <div class="logo-text-group">
+                <span class="brand-title">Rentique</span>
+                <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Explore Rentals</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="occasions.html">Occasions</a></li>
+            <li><a href="basket-builder.html" title="AI Shopping Bag">AI 🛒</a></li>
+            <li><a href="checklist.html">Checklist</a></li>
+            <li><a href="group-planner.html">Group Planner</a></li>
+            <li class="nav-owner-only"><a href="demand-radar.html">Demand Radar</a></li>
+            <li class="nav-owner-only"><a href="dashboard.html">Owner Portal</a></li>
+        </ul>
+        <div class="nav-actions">
+                        <a href="list-item.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--gold-600); border-color: rgba(212,175,55,0.4);" title="List your item with AI">+ List Item</a>
+            <a href="my-rentals.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="My Rentals & Active Bookings">📋</a>
+<a href="wishlist.html" class="btn btn-secondary" style="padding: 0.5rem 0.8rem;" title="Wishlist">❤️</a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme" title="Toggle Theme">☀️</button>
+            <a href="login.html" class="btn btn-secondary" id="navbar-login-btn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 600;" title="Log in to Rentique">Log in</a>
+            <a href="signup.html" class="btn btn-primary" id="navbar-signup-btn" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 700;" title="Create a new account">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Main Content Section -->
+    <main class="content-section" style="padding: 2.5rem 6% 6rem; min-height: 85vh; max-width: 1250px; margin: 0 auto;">
+        
+        <!-- Section Header -->
+        <div class="section-header" style="margin-bottom: 1.5rem;">
+            <span class="section-tag">Step 3 • Escrow Checkout</span>
+            <h1 class="section-title">Review Your Rental</h1>
+            <p class="section-subtitle">
+                Review your customized quotation and legal lease terms before executing secure payment escrow.
+            </p>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="stepper-bar">
+            <div class="step-item completed">
+                <div class="step-circle">✓</div>
+                <span>Product Selection</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item completed">
+                <div class="step-circle">✓</div>
+                <span>Quotation</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item active">
+                <div class="step-circle">3</div>
+                <span>Payment & Contract</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item">
+                <div class="step-circle">4</div>
+                <span>Confirmation</span>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="checkout-loading" style="text-align: center; padding: 80px 20px;">
+            <div style="font-size: 2.5rem; margin-bottom: 16px; animation: pulseGlow 1.5s infinite alternate;">✨</div>
+            <h2 style="font-size: 1.5rem; font-weight: 800;">Retrieving Quotation Summary...</h2>
+            <p style="color: var(--text-muted); margin-top: 6px;">Loading verified inventory quotation, pricing tiers, and legal contract terms.</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="checkout-error" style="display: none; text-align: center; padding: 80px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+            <div style="font-size: 3rem; margin-bottom: 12px;">⚠️</div>
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Quotation Expired or Not Found</h2>
+            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 24px;">The requested quotation reference could not be loaded. Please return to the product configurator to recalculate your rental schedule.</p>
+            <a href="products.html" class="btn btn-primary">Return to Catalog</a>
+        </div>
+
+        <!-- MAIN CHECKOUT VIEW -->
+        <div id="checkout-view" style="display: none;">
+            
+            <div class="checkout-layout">
+                
+                <!-- LEFT COLUMN: Quotation Details & Digital Lease Contract -->
+                <div class="left-col" style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- 2. Rental Quotation Summary Card -->
+                    <div class="dashboard-mockup" style="text-align: left;">
+                        <div class="mockup-header">
+                            <div>
+                                <span class="product-tag" id="quote-category">Rental Fleet</span>
+                                <h2 id="quote-product-name" style="font-size: 1.5rem; font-weight: 800; margin-top: 6px; color: var(--text-main);">
+                                    Equipment Asset
+                                </h2>
+                            </div>
+                            <div style="text-align: right;">
+                                <a id="btn-edit-rental" href="products.html?cart=open" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" title="Edit selected rental items">
+                                    ✎ Edit Rental
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Schedule Highlights -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 1.2rem 0;">
+                            <div style="background: var(--bg-muted); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                                <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Start Schedule</span>
+                                <strong id="quote-start-display" style="font-size: 0.95rem; color: var(--text-main); margin-top: 2px; display: block;">2026-10-18 10:00 AM</strong>
+                            </div>
+                            <div style="background: var(--bg-muted); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                                <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Return Schedule</span>
+                                <strong id="quote-end-display" style="font-size: 0.95rem; color: var(--text-main); margin-top: 2px; display: block;">2026-10-21 06:00 PM</strong>
+                            </div>
+                            <div style="background: var(--bg-muted); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                                <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Duration & Quantity</span>
+                                <strong id="quote-duration-display" style="font-size: 0.95rem; color: var(--gold-700); margin-top: 2px; display: block;">3 Days (1 Unit)</strong>
+                            </div>
+                        </div>
+
+                        <!-- Selected Accessories List -->
+                        <div id="quote-accessories-section" style="margin-top: 1rem;">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Configured Accessories</span>
+                            <div id="quote-accessories-list" style="margin-top: 8px; font-size: 0.9rem; color: var(--text-main);">
+                                <p style="color: var(--text-muted); font-size: 0.85rem;">Standard protective transit bag and factory accessories included.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Digital Rental Contract & Canvas E-Signature -->
+                    <div class="dashboard-mockup" style="text-align: left;">
+                        <div class="mockup-header">
+                            <div>
+                                <span style="font-size: 1.15rem; font-weight: 800;">Digital Rental Agreement</span>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                                    Legally binding e-contract governing custody, deposit escrow, and maintenance turnaround.
+                                </p>
+                            </div>
+                            <span class="stock-status">Legal Standard RFC-3161</span>
+                        </div>
+
+                        <!-- Scrollable Contract Terms Box -->
+                        <div style="background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 16px; margin: 14px 0; max-height: 200px; overflow-y: auto; font-size: 0.82rem; line-height: 1.6; color: var(--text-muted);">
+                            <h4 style="color: var(--text-main); margin-bottom: 6px; font-size: 0.9rem;">1. Equipment Custody & Handover</h4>
+                            <p style="margin-bottom: 10px;">The customer agrees to inspect and receive the specified asset at scheduled pickup. Items must be returned by the agreed return time with all serial numbers intact.</p>
+                            
+                            <h4 style="color: var(--text-main); margin-bottom: 6px; font-size: 0.9rem;">2. Security Deposit Escrow & Condition Grading</h4>
+                            <p style="margin-bottom: 10px;">The mandatory security deposit is held securely in escrow. Upon return, the unit is graded (Pristine, Minor Wear, or Damaged). In the absence of damage, 100% of the deposit is refunded to source payment within 24 hours.</p>
+
+                            <h4 style="color: var(--text-main); margin-bottom: 6px; font-size: 0.9rem;">3. Late Overdue Policy</h4>
+                            <p style="margin-bottom: 10px;">Overdue equipment incurs a penalty calculated at 15% of the base daily rental fee per 24-hour overdue window, deducted automatically from escrow balance.</p>
+
+                            <h4 style="color: var(--text-main); margin-bottom: 6px; font-size: 0.9rem;">4. Turnaround Maintenance Window</h4>
+                            <p>Customer acknowledges a mandatory turnaround maintenance window (4 to 6 hours) is scheduled immediately following scheduled return for certified cleaning and re-testing.</p>
+                        </div>
+
+                        <!-- Contract Consent Checkbox -->
+                        <div style="margin: 16px 0 12px; display: flex; align-items: flex-start; gap: 10px;">
+                            <input type="checkbox" id="contract-consent-chk" style="margin-top: 3px; accent-color: var(--gold-500); transform: scale(1.15);">
+                            <label for="contract-consent-chk" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600; cursor: pointer;">
+                                I have read, understood, and accept the Rentique Curated Asset Lease Agreement and Refundable Escrow Terms.
+                            </label>
+                        </div>
+
+                        <!-- HTML5 Canvas Signature Pad -->
+                        <div style="margin-top: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
+                                    Sign With Touch or Mouse Pad:
+                                </label>
+                                <button type="button" id="btn-clear-sig" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
+                                    Clear Signature
+                                </button>
+                            </div>
+
+                            <div class="signature-canvas-wrapper">
+                                <canvas id="contract-signature-canvas" width="550" height="150"></canvas>
+                                <div id="sig-placeholder" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; color: var(--text-dim); font-size: 0.85rem; font-style: italic;">
+                                    Draw customer signature here ✎
+                                </div>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 6px;">
+                                ✦ Cryptographic hash timestamp will be affixed to this signature upon submission.
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Payment Options & YouPI-PG Direct UPI Gateway -->
+                <div class="right-col" style="position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.5rem;">
+                    
+                    <div class="dashboard-mockup" style="text-align: left; box-shadow: var(--shadow-lg);">
+                        
+                        <div class="mockup-header" style="border-bottom: 2px solid var(--border-color); padding-bottom: 12px;">
+                            <div>
+                                <span style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Payment Escrow</span>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">YouPI-PG Direct UPI Gateway (0% Fee)</p>
+                            </div>
+                            <span class="product-tag" id="gateway-mode-tag">Direct UPI</span>
+                        </div>
+
+                        <!-- YouPI-PG ₹0 Instant Checkout Toggle -->
+                        <div class="youpi-demo-banner" id="youpi-zero-card">
+                            <label for="zero-pay-toggle" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; cursor: pointer;">
+                                <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                    <input type="checkbox" id="zero-pay-toggle" checked style="margin-top: 3px; accent-color: #10b981; transform: scale(1.15);">
+                                    <div>
+                                        <strong style="font-size: 0.9rem; color: var(--text-main); display: block;">₹0 UPI Checkout Waiver</strong>
+                                        <span style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; display: block; margin-top: 2px;">
+                                            Generates a ₹0.00 YouPI UPI QR &amp; payment link. Uncheck to pay the full quotation amount.
+                                        </span>
+                                    </div>
+                                </div>
+                                <span class="badge-tag" style="background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); white-space: nowrap;">₹0 UPI</span>
+                            </label>
+                        </div>
+
+                        <!-- 5. Flexible Payment Options -->
+                        <div style="margin-top: 1.2rem;">
+                            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase; display: block; margin-bottom: 8px;">
+                                Select Payment Schedule
+                            </label>
+
+                            <!-- Option A: Full Upfront -->
+                            <div class="payment-option-card selected" id="opt-card-full">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="radio" name="paymentOption" id="opt-full" value="FULL_UPFRONT" checked>
+                                        <strong style="font-size: 0.95rem;">Option A: 100% Full Upfront</strong>
+                                    </div>
+                                    <strong id="opt-full-val" style="color: var(--gold-700); font-size: 1.1rem;">₹0</strong>
+                                </div>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-left: 24px;">
+                                    Pays rental fee + refundable security deposit. Enjoy 1-click pickup with zero balance due at handover.
+                                </p>
+                            </div>
+
+                            <!-- Option B: Partial Deposit Escrow -->
+                            <div class="payment-option-card" id="opt-card-deposit">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="radio" name="paymentOption" id="opt-deposit" value="PARTIAL_DEPOSIT">
+                                        <strong style="font-size: 0.95rem;">Option B: Partial Deposit Escrow</strong>
+                                    </div>
+                                    <strong id="opt-deposit-val" style="color: var(--gold-700); font-size: 1.1rem;">₹0</strong>
+                                </div>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-left: 24px;">
+                                    Locks reservation immediately by paying the refundable security deposit. Rental balance settled upon handover.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 3. Itemized Price Breakdown -->
+                        <div style="margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--border-color);">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
+                                Invoiced Quotation Breakdown
+                            </span>
+
+                            <div style="margin-top: 10px;">
+                                <div class="breakdown-row" style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem;">
+                                    <span style="color: var(--text-muted);">Base Equipment Fee</span>
+                                    <strong id="bk-base-fee">₹0</strong>
+                                </div>
+                                <div class="breakdown-row" id="bk-discount-row" style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem;">
+                                    <span style="color: #10b981; font-weight: 600;">Duration Tier Discount</span>
+                                    <strong id="bk-discount-val" style="color: #10b981;">- ₹0</strong>
+                                </div>
+                                <div class="breakdown-row" style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem;">
+                                    <span style="color: var(--text-muted);">Taxes & Damage Insurance</span>
+                                    <strong style="color: #10b981;">Included (0% Surcharge)</strong>
+                                </div>
+                                <div class="breakdown-row" style="display: flex; justify-content: space-between; padding: 8px 12px; background: var(--gold-50); border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin: 6px 0; font-size: 0.88rem;">
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--gold-700);">Refundable Security Deposit</div>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted);">✦ Held in escrow until return check-in</div>
+                                    </div>
+                                    <strong id="bk-deposit-val" style="color: var(--gold-700); font-size: 1rem;">₹0</strong>
+                                </div>
+
+                                <div class="breakdown-row" id="bk-zero-waiver-row" style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem;">
+                                    <span style="color: #10b981; font-weight: 600;">Instant ₹0 Checkout Waiver</span>
+                                    <strong id="bk-zero-waiver-val" style="color: #10b981;">- ₹0</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border-subtle); margin-top: 6px;">
+                                    <span style="font-weight: 700;">Total Quotation Value</span>
+                                    <strong id="bk-total-quotation">₹0</strong>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; margin-top: 6px; border-top: 2px solid var(--border-color);">
+                                    <div>
+                                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Amount Payable Now</span>
+                                        <div id="bk-balance-sub" style="font-size: 0.75rem; color: #d97706; font-weight: 600;"></div>
+                                    </div>
+                                    <strong id="bk-payable-now" style="font-size: 1.6rem; font-weight: 800; background: var(--gold-text-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                        ₹0
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. YouPI-PG Direct UPI Payment Trigger -->
+                        <div style="margin-top: 1.6rem;">
+                            <!-- Customer Details Inputs -->
+                            <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                                <input type="text" id="cust-name" class="auth-input" placeholder="Full Legal Name" value="Alex Rivera" style="margin-bottom: 0; padding: 10px 14px;">
+                                <input type="email" id="cust-email" class="auth-input" placeholder="Email Address" value="alex@escapeluxe.com" style="margin-bottom: 0; padding: 10px 14px;">
+                                <input type="tel" id="cust-phone" class="auth-input" placeholder="Mobile (+91)" value="+91 98765 43210" style="margin-bottom: 0; padding: 10px 14px;">
+                            </div>
+
+                            <button type="button" id="btn-pay-upi" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1.05rem;">
+                                🔒 Pay via YouPI-PG Direct UPI →
+                            </button>
+
+                            <p id="gateway-footnote" style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 10px; line-height: 1.4;">
+                                Powered by YouPI-PG Sovereign UPI (0% platform fee • GPay, PhonePe, Paytm, BHIM). Atomic stock units lock upon UPI verification.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 7. ORDER CONFIRMATION VIEW (Shown upon verified transaction) -->
+        <div id="confirmation-view" style="display: none;">
+            <div class="confirmation-card">
+                <div class="check-badge-circle">✓</div>
+                
+                <span class="badge-tag" style="font-size: 0.8rem; padding: 4px 14px;">Stage 1: Reservation Confirmed</span>
+                <h2 style="font-size: 2.2rem; font-weight: 800; margin: 12px 0 6px;">Rental Order Confirmed!</h2>
+                <p style="color: var(--text-muted); font-size: 1rem; max-width: 580px; margin: 0 auto 24px;">
+                    Your digital lease agreement has been executed and equipment units have been atomically reserved in our fleet dispatch bay.
+                </p>
+
+                <!-- Order Detail Bento Box -->
+                <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px; text-align: left; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Order Reference</span>
+                            <strong id="conf-order-id" style="font-size: 1.15rem; color: var(--gold-700); display: block;">ORD-00000</strong>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Payment Gateway Reference</span>
+                            <strong id="conf-payment-id" style="font-size: 0.95rem; color: var(--text-main); display: block;">UTR-YPI...</strong>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Digital Handover Pass</span>
+                            <strong id="conf-pass-id" style="font-size: 0.95rem; color: #10b981; display: block;">DOC-PK-00000</strong>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.88rem;">
+                        <div>
+                            <span style="color: var(--text-muted); display: block;">Reserved Equipment:</span>
+                            <strong id="conf-product-name" style="color: var(--text-main);">Equipment</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); display: block;">Rental Dates:</span>
+                            <strong id="conf-dates" style="color: var(--text-main);">Dates</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); display: block;">Amount Paid (Escrow):</span>
+                            <strong id="conf-amount-paid" style="color: #10b981; font-size: 1.05rem;">₹0</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); display: block;">Balance Pending at Pickup:</span>
+                            <strong id="conf-balance-pending" style="color: var(--text-main); font-size: 1.05rem;">₹0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+                    <a href="dashboard.html" class="btn btn-primary" style="padding: 12px 24px;">
+                        Open My Rentals Dashboard →
+                    </a>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()" style="padding: 12px 20px;">
+                        🖨️ Print Lease Contract
+                    </button>
+                    <a href="products.html" class="btn btn-secondary" style="padding: 12px 20px;">
+                        Explore More Fleet
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- YouPI-PG Sovereign UPI QR & Verification Modal -->
+    <div id="youpi-upi-modal" class="modal-overlay" aria-hidden="true">
+        <div class="auth-modal youpi-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge-tag" id="youpi-modal-badge">YouPI-PG • Direct UPI</span>
+                <button type="button" id="btn-close-youpi" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;">✕ Close</button>
+            </div>
+            <h3 style="margin: 4px 0 4px; font-size: 1.35rem; font-weight: 800;">Scan &amp; Pay via Any UPI App</h3>
+            <p id="youpi-mode-caption" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                GPay • PhonePe • Paytm • BHIM
+            </p>
+
+            <div class="youpi-amount-banner">
+                <span>Payable Amount</span>
+                <strong id="youpi-amount-display">₹0</strong>
+            </div>
+
+            <div id="youpi-qr-container" class="youpi-qr-frame">
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Generating UPI QR...</span>
+            </div>
+
+            <div class="youpi-meta-row">
+                <span>VPA: <strong id="youpi-vpa-display">-</strong></span>
+                <span>Ref: <strong id="youpi-ref-display">-</strong></span>
+            </div>
+
+            <a id="youpi-intent-link" href="#" class="btn btn-secondary" style="width: 100%; margin: 10px 0; display: inline-block; text-align: center;">
+                📱 Open Installed UPI App
+            </a>
+
+            <div style="text-align: left; margin-top: 10px;">
+                <button type="button" id="btn-youpi-confirm-paid" class="btn btn-primary" style="width: 100%; padding: 12px; margin-bottom: 10px; font-size: 0.94rem;">
+                    ✓ I Have Paid the Amount →
+                </button>
+                <label for="youpi-utr-input" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">
+                    Optional: Enter UPI UTR / Reference Number
+                </label>
+                <input type="text" id="youpi-utr-input" class="auth-input" placeholder="Optional UTR / Reference Number" maxlength="32" style="margin-bottom: 8px; text-align: center; letter-spacing: 1px; font-weight: 700;">
+                <div id="youpi-error-msg" style="display: none; color: #ef4444; font-size: 0.8rem; margin-bottom: 8px;"></div>
+                <button type="button" id="btn-verify-youpi-utr" class="btn btn-secondary" style="width: 100%; padding: 11px;">
+                    ✓ Confirm Payment &amp; Reserve →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury Rentique Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration: none; margin-bottom: 12px; display: inline-flex;">
+                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 48px; border-radius: 8px;">
+                    <div class="logo-text-group">
+                        <span class="brand-title">Rentique</span>
+                        <span class="brand-tagline">THE CURATED SHARING NETWORK</span>
+                    </div>
+                </a>
+                <p style="margin-top: 10px;">
+                    The curated peer-to-peer and partner rental network. Make more of what you have — access premium equipment for every milestone.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="products.html">All Rentals</a></li>
+                    <li><a href="categories.html">16 Categories</a></li>
+                    <li><a href="occasions.html">15 Occasions</a></li>
+                    <li><a href="list-item.html">List Your Item (AI)</a></li>
+                    <li><a href="pricing.html">Pricing Matrix</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Smart Features</h4>
+                <ul>
+                    <li><a href="basket-builder.html">AI Shopping Bag</a></li>
+                    <li><a href="demand-radar.html">AI Demand Radar</a></li>
+                    <li><a href="checklist.html">Smart Event Checklist</a></li>
+                    <li><a href="group-planner.html">Group Rental Planner</a></li>
+                    <li><a href="reminders.html">Occasion Reminders</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Account & Trust</h4>
+                <ul>
+                    <li><a href="my-rentals.html">My Rentals</a></li>
+                    <li><a href="wishlist.html">Saved Wishlist</a></li>
+                    <li><a href="notifications.html">Notifications</a></li>
+                    <li><a href="checkout.html">Rental Agreement & Checkout</a></li>
+                    <li><a href="admin.html">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Core Script for Auth Modal & Theme Toggle -->
+<!-- Checkout Page Script -->
+
+
+
+    <script src="/js/catalog-data.js"></script>
+    <script src="/js/catalog-storage.js"></script>
+    <script src="/js/catalog-filters.js"></script>
+    <script src="/js/rentflow-catalog.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/checkout.js"></script>
+    <script src="/js/ai-copilot.js"></script>
+</body>
+</html>

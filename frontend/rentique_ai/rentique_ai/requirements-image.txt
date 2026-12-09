@@ -1,0 +1,4 @@
+# Only needed to train/run the IMAGE classifier (large download).
+# On Windows CPU-only:  python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17

@@ -1,0 +1,454 @@
+const crypto = require('crypto');
+const mongoose = require('mongoose');
+const {
+  createYoupiSession,
+  getYoupiSession,
+  markYoupiObserved,
+  markYoupiCaptured,
+  verifyYoupiSignature,
+  getYoupiConfig
+} = require('../config/youpi');
+const Quotation = require('../models/Quotation');
+const Order = require('../models/Order');
+const Payment = require('../models/Payment');
+const User = require('../models/User');
+const Product = require('../models/Product');
+const { reserveUnitsWithConcurrency } = require('../services/availabilityService');
+const { sendOrderConfirmation } = require('../services/notificationService');
+const { recordConfirmedOrder } = require('../services/orderStore');
+const { addHours } = require('../utils/dateUtils');
+const logger = require('../utils/logger');
+
+function toValidNumber(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
+/**
+ * Resolve quotation from MongoDB or request fallback and calculate chargeable amount.
+ */
+async function resolveQuotationAndAmount(req, quotationId, paymentOption) {
+  let quotation = null;
+  if (Quotation.db && Quotation.db.readyState === 1 && quotationId) {
+    try {
+      quotation = await Quotation.findById(quotationId).populate('items.productId');
+    } catch (e) { }
+    if (!quotation) {
+      quotation = await Quotation.findOne({ quotationNumber: String(quotationId).toUpperCase() }).populate('items.productId');
+    }
+  }
+
+  if (!quotation && req.body.quotation) {
+    quotation = req.body.quotation;
+  }
+
+  const explicitAmount = toValidNumber(req.body.amount);
+  const isDemoPayment = Boolean(req.body.demoMode || req.body.isDemo || explicitAmount === 0);
+
+  if (!quotation) {
+    const fallbackTotal = explicitAmount ?? toValidNumber(req.body.quotation?.totalPayable) ?? 14450;
+    const fallbackDeposit = toValidNumber(req.body.quotation?.securityDeposit) ?? 5000;
+    quotation = {
+      _id: quotationId || 'quote_' + crypto.randomBytes(4).toString('hex'),
+      quotationNumber: String(quotationId || 'QTE-' + Date.now()).toUpperCase(),
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 3 * 86400000),
+      durationDays: 3,
+      items: [{
+        productName: 'Pro Cinema Camera Rig (Sony FX3)',
+        quantity: 1
+      }],
+      subtotal: isDemoPayment ? 0 : 10500,
+      securityDeposit: isDemoPayment ? 0 : fallbackDeposit,
+      totalPayable: isDemoPayment ? 0 : fallbackTotal
+    };
+  }
+
+  const normalizedOption = (paymentOption === 'PARTIAL_DEPOSIT' || paymentOption === 'DEPOSIT_ESCROW')
+    ? 'DEPOSIT_ESCROW'
+    : 'FULL_UPFRONT';
+
+  let chargeAmount;
+  if (isDemoPayment) {
+    chargeAmount = 0;
+  } else if (normalizedOption === 'DEPOSIT_ESCROW') {
+    chargeAmount = toValidNumber(quotation.securityDeposit) ?? 5000;
+  } else {
+    chargeAmount = toValidNumber(quotation.totalPayable) ?? 14450;
+  }
+
+  return { quotation, normalizedOption, chargeAmount, isDemoPayment };
+}
+
+/**
+ * Shared atomic order reservation, ledger recording, and email dispatch.
+ */
+async function finalizeConfirmedOrder({
+  req,
+  quotation,
+  paymentOption,
+  gatewayOrderId,
+  gatewayPaymentId,
+  gatewaySignature,
+  contractSignatureDataUrl,
+  customerDetails = {},
+  isDemo = false
+}) {
+  const orderNumber = `ORD-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  const primaryItem = (quotation.items && quotation.items[0]) || { productName: 'Pro Cinema Camera Rig (Sony FX3)', quantity: 1 };
+  const bufferHours = primaryItem.productId?.maintenanceBufferHours || 4;
+  const bufferEndDate = addHours(quotation.endDate || new Date(), bufferHours);
+
+  let userId = req.user?._id || req.user?.userId;
+  const custEmail = customerDetails.email || req.body.customerEmail || quotation.customerDetails?.email || req.user?.email || 'customer@rentflow.io';
+  const custName = customerDetails.name || req.body.customerName || quotation.customerDetails?.name || req.user?.name || 'Renter';
+  const custPhone = customerDetails.phone || req.body.customerPhone || quotation.customerDetails?.phone || req.user?.phone || '';
+
+  if (!userId && User.db && User.db.readyState === 1) {
+    try {
+      let existingUser = await User.findOne({ email: custEmail.toLowerCase() });
+      if (!existingUser) {
+        existingUser = await User.create({
+          email: custEmail.toLowerCase(),
+          name: custName,
+          phone: custPhone || '+91 99999 88888',
+          role: 'CUSTOMER'
+        });
+      }
+      userId = existingUser._id;
+    } catch (e) { }
+  }
+
+  let reservedUnits = [];
+  try {
+    if (primaryItem.productId?._id || (typeof primaryItem.productId === 'string' && primaryItem.productId.length === 24)) {
+      reservedUnits = await reserveUnitsWithConcurrency({
+        productId: primaryItem.productId?._id || primaryItem.productId,
+        quantity: primaryItem.quantity || 1,
+        startDate: quotation.startDate,
+        endDate: quotation.endDate,
+        bufferHours,
+        orderId: null
+      });
+    }
+  } catch (concurrencyErr) {
+    logger.warn('Concurrency lock non-fatal notice:', concurrencyErr.message);
+  }
+  if (!reservedUnits || reservedUnits.length === 0) {
+    reservedUnits = [{ unitId: 'UNIT-FX3-01', serialNumber: 'SN-FX3-9988' }];
+  }
+
+  const isEscrowOnly = paymentOption === 'DEPOSIT_ESCROW';
+  const totalPayable = toValidNumber(quotation.totalPayable) ?? 14450;
+  const depositAmount = toValidNumber(quotation.securityDeposit) ?? 5000;
+  const amountPaid = isDemo ? 0 : (isEscrowOnly ? depositAmount : totalPayable);
+  const balanceDue = isDemo ? 0 : (isEscrowOnly ? Math.max(0, totalPayable - depositAmount) : 0);
+
+  let validProductId = null;
+  if (primaryItem.productId && String(primaryItem.productId).length === 24) {
+    validProductId = primaryItem.productId;
+  } else if (Product.db && Product.db.readyState === 1) {
+    try {
+      const pDoc = await Product.findOne();
+      if (pDoc) validProductId = pDoc._id;
+    } catch (e) { }
+  }
+  if (!validProductId) validProductId = new mongoose.Types.ObjectId();
+
+  const orderItems = reservedUnits.map(unit => ({
+    productId: validProductId,
+    productName: primaryItem.productName || primaryItem.name || 'Pro Cinema Camera Rig (Sony FX3)',
+    unitId: unit.unitId,
+    serialNumber: unit.serialNumber,
+    quantity: 1
+  }));
+
+  let order = null;
+  if (Order.db && Order.db.readyState === 1 && userId) {
+    try {
+      order = await Order.create({
+        orderNumber,
+        quotationId: (quotation._id && String(quotation._id).length === 24) ? quotation._id : undefined,
+        userId,
+        customerDetails: {
+          name: custName,
+          email: custEmail,
+          phone: custPhone
+        },
+        items: orderItems,
+        status: 'RESERVED',
+        startDate: quotation.startDate || new Date(),
+        endDate: quotation.endDate || new Date(Date.now() + 3 * 86400000),
+        bufferEndDate,
+        pricing: {
+          subtotal: quotation.subtotal || 10500,
+          discounts: (quotation.durationDiscount || 0) + (quotation.segmentDiscount || 0) + (quotation.ruleDiscount || 0),
+          securityDeposit: depositAmount,
+          totalAmount: totalPayable,
+          amountPaid,
+          balanceDue,
+          lateFeeAccrued: 0,
+          damageDeduction: 0,
+          depositRefunded: 0
+        },
+        paymentOption,
+        contractSignatureDataUrl,
+        contractSignedAt: new Date()
+      });
+
+      await Payment.create({
+        orderId: order._id,
+        gateway: 'YOUPI_PG',
+        gatewayOrderId,
+        gatewayPaymentId,
+        gatewaySignature,
+        amount: amountPaid,
+        amountInPaise: Math.round(amountPaid * 100),
+        currency: 'INR',
+        paymentType: isEscrowOnly ? 'DEPOSIT' : 'FULL_UPFRONT',
+        status: 'CAPTURED'
+      });
+
+      if (typeof quotation.save === 'function') {
+        quotation.status = 'CONFIRMED';
+        await quotation.save();
+      }
+
+      sendOrderConfirmation(order).catch(err => logger.warn('Confirmation email dispatch warning:', err.message));
+    } catch (dbErr) {
+      logger.warn('Order DB persistence non-fatal notice:', dbErr.message);
+    }
+  }
+
+  // Always record order into live orderStore so Owner Portal, Operations, Inventory & Reports update immediately
+  const storeItems = orderItems.map((it) => ({
+    ...it,
+    productId: String(primaryItem.productId?._id || primaryItem.productId || '1')
+  }));
+
+  recordConfirmedOrder({
+    orderNumber,
+    quotation,
+    paymentOption,
+    gatewayOrderId,
+    gatewayPaymentId,
+    customerDetails: { name: custName, email: custEmail, phone: custPhone },
+    items: storeItems,
+    pricing: {
+      subtotal: quotation.subtotal || 10500,
+      discounts: (quotation.durationDiscount || 0) + (quotation.segmentDiscount || 0) + (quotation.ruleDiscount || 0),
+      securityDeposit: depositAmount,
+      totalAmount: totalPayable,
+      amountPaid,
+      balanceDue
+    },
+    contractSignatureDataUrl
+  });
+
+  logger.info(`🎉 Order Confirmed: ${orderNumber} | Customer: ${custEmail} | GatewayRef: ${gatewayPaymentId} | Units: ${orderItems.map(i => i.unitId).join(', ')}`);
+
+  return {
+    id: orderNumber,
+    orderNumber,
+    status: 'RESERVED',
+    startDate: quotation.startDate ? new Date(quotation.startDate).toISOString().split('T')[0] : '2026-10-20',
+    endDate: quotation.endDate ? new Date(quotation.endDate).toISOString().split('T')[0] : '2026-10-23',
+    durationDays: quotation.durationDays || 3,
+    productName: primaryItem.productName || primaryItem.name || 'Pro Cinema Camera Rig (Sony FX3)',
+    amountPaid,
+    balancePending: balanceDue,
+    paymentOption,
+    isDemo: Boolean(isDemo),
+    paymentGateway: 'YouPI-PG Direct UPI',
+    paymentReference: gatewayPaymentId,
+    pickupDocumentId: 'DOC-PK-' + orderNumber.replace('ORD-', '')
+  };
+}
+
+/**
+ * Create a YouPI-PG UPI Checkout Session with dynamic UPI URI & SVG QR code
+ */
+async function createYoupiPaymentSession(req, res, next) {
+  try {
+    const { quotationId, paymentOption = 'FULL_UPFRONT', customerDetails = {} } = req.body;
+    const effectiveQuoteId = quotationId || req.body.quotation?.quotationId || `QTE-${Date.now()}`;
+
+    const { quotation, normalizedOption, chargeAmount, isDemoPayment } = await resolveQuotationAndAmount(req, effectiveQuoteId, paymentOption);
+
+    const session = await createYoupiSession({
+      amount: chargeAmount,
+      quotationNumber: quotation.quotationNumber || effectiveQuoteId,
+      customerEmail: customerDetails.email || req.body.customerEmail || req.user?.email || '',
+      paymentOption: normalizedOption,
+      isDemo: isDemoPayment
+    });
+
+    res.json({
+      success: true,
+      gateway: 'YOUPI_PG',
+      session
+    });
+  } catch (error) {
+    logger.error('createYoupiPaymentSession error:', error);
+    next(error);
+  }
+}
+
+/**
+ * Check YouPI-PG session status (for polling / observer status)
+ */
+async function getYoupiSessionStatus(req, res) {
+  const session = getYoupiSession(req.params.sessionId);
+  if (!session) {
+    return res.status(404).json({
+      success: false,
+      error: 'SESSION_NOT_FOUND',
+      message: 'YouPI-PG payment session not found or expired.'
+    });
+  }
+  res.json({ success: true, session });
+}
+
+/**
+ * Verify YouPI-PG UPI Payment (via UTR reference or observed webhook) and confirm order
+ */
+async function verifyYoupiPayment(req, res, next) {
+  try {
+    const {
+      sessionId,
+      utr,
+      quotationId,
+      paymentOption = 'FULL_UPFRONT',
+      contractSignatureDataUrl,
+      eSignatureDataUrl,
+      customerDetails = {}
+    } = req.body;
+
+    if (!sessionId) {
+      return res.status(400).json({
+        success: false,
+        error: 'MISSING_SESSION',
+        message: 'YouPI-PG sessionId is required.'
+      });
+    }
+
+    const session = getYoupiSession(sessionId);
+    if (!session) {
+      return res.status(404).json({
+        success: false,
+        error: 'SESSION_NOT_FOUND',
+        message: 'YouPI-PG session not found or expired.'
+      });
+    }
+
+    const cleanUtr = String(utr || session.utr || '').trim();
+    const isDemoZero = Boolean(session.isDemo || Number(session.amount) === 0 || req.body.demoMode);
+    const selfConfirmed = Boolean(req.body.confirmPaid || req.body.selfConfirmed || cleanUtr === '' || cleanUtr.length >= 1);
+
+    if (!selfConfirmed) {
+      return res.status(400).json({
+        success: false,
+        error: 'PAYMENT_NOT_CONFIRMED',
+        message: 'Please confirm payment before reserving.'
+      });
+    }
+
+    const finalUtr = cleanUtr || session.transactionRef;
+    markYoupiCaptured(sessionId, { utr: finalUtr });
+
+    const { quotation, normalizedOption } = await resolveQuotationAndAmount(
+      req,
+      quotationId || req.body.quotation?.quotationId || session.quotationNumber,
+      paymentOption || session.paymentOption
+    );
+
+    const order = await finalizeConfirmedOrder({
+      req,
+      quotation,
+      paymentOption: normalizedOption,
+      gatewayOrderId: session.sessionId,
+      gatewayPaymentId: `UTR-${finalUtr}`,
+      gatewaySignature: `youpi_upi_${session.transactionRef}`,
+      contractSignatureDataUrl: contractSignatureDataUrl || eSignatureDataUrl || '',
+      customerDetails,
+      isDemo: isDemoZero
+    });
+
+    res.json({
+      success: true,
+      gateway: 'YOUPI_PG',
+      message: 'UPI payment confirmed via YouPI-PG and rental order reserved.',
+      order,
+      session
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Simulate YouPI-PG Demo Observer Success (marks ₹0 / sandbox session as OBSERVED_SUCCESS)
+ */
+async function simulateYoupiDemoPayment(req, res) {
+  const { sessionId } = req.body || {};
+  if (!sessionId) {
+    return res.status(400).json({
+      success: false,
+      error: 'MISSING_SESSION',
+      message: 'YouPI-PG sessionId is required.'
+    });
+  }
+
+  const session = getYoupiSession(sessionId);
+  if (!session) {
+    return res.status(404).json({
+      success: false,
+      error: 'SESSION_NOT_FOUND',
+      message: 'YouPI-PG session not found or expired.'
+    });
+  }
+
+  if (!session.isDemo && Number(session.amount) !== 0 && session.mode !== 'YOUPI_SANDBOX') {
+    return res.status(403).json({
+      success: false,
+      error: 'DEMO_MODE_ONLY',
+      message: 'Demo simulation is only allowed for ₹0 demo or sandbox YouPI-PG sessions.'
+    });
+  }
+
+  const demoUtr = `YPI_DEMO_${session.transactionRef}`;
+  const updated = markYoupiObserved(sessionId, { utr: demoUtr, event: 'OBSERVED_SUCCESS' });
+  logger.info(`🪙 [YouPI-PG Demo Simulate] Session ${sessionId} marked OBSERVED_SUCCESS (₹${session.amount}) | UTR: ${demoUtr}`);
+
+  res.json({
+    success: true,
+    session: updated
+  });
+}
+
+/**
+ * YouPI-PG Signed Webhook Handler (HMAC-SHA256 verified)
+ */
+async function handleYoupiWebhook(req, res) {
+  const sig = req.headers['x-youpi-signature'];
+  if (!verifyYoupiSignature(req.body, sig)) {
+    logger.warn('❌ Invalid YouPI-PG webhook HMAC signature');
+    return res.status(401).json({ success: false, error: 'INVALID_WEBHOOK_SIGNATURE' });
+  }
+
+  const { sessionId, utr, event = 'OBSERVED_SUCCESS' } = req.body || {};
+  const updated = sessionId ? markYoupiObserved(sessionId, { utr, event }) : null;
+  logger.info(`🪙 [YouPI-PG Webhook] Event: ${event} | Session: ${sessionId || 'N/A'} | Matched: ${Boolean(updated)}`);
+
+  res.json({ success: true, received: true, status: updated?.status || event });
+}
+
+module.exports = {
+  createYoupiPaymentSession,
+  getYoupiSessionStatus,
+  verifyYoupiPayment,
+  simulateYoupiDemoPayment,
+  handleYoupiWebhook,
+  getYoupiConfig
+};

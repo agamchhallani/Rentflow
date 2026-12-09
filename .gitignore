@@ -1,0 +1,55 @@
+# =============================================================================
+# RentFlow - Git Ignore Configuration
+# =============================================================================
+# This repository is configured to NEVER expose private secrets or dependencies.
+# =============================================================================
+
+# 1. Environment & Secrets (CRITICAL)
+.env
+.env.*
+*.env
+!.env.example
+API_KEYS_VAULT/
+rentflow-secrets/
+secrets/
+*.pem
+*.key
+*.cert
+
+# 2. Dependencies
+node_modules/
+*/node_modules/
+.pnp
+.pnp.js
+
+# 3. Next.js & Frontend Build Outputs
+.next/
+*/.next/
+out/
+dist/
+build/
+.vercel
+
+# 4. Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# 5. OS & IDE Metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 6. Temporary & Backup Archives
+scratch/
+temp/
+tmp/
+uploads/
+*.zip
+*.tar.gz
+*.bak

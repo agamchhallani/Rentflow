@@ -1,0 +1,248 @@
+const { calculateDurationInDays, calculateDurationInHours } = require('../utils/dateUtils');
+const Pricelist = require('../models/Pricelist');
+const DiscountRule = require('../models/DiscountRule');
+const logger = require('../utils/logger');
+
+/**
+ * RentFlow Core Pricing Engine
+ */
+
+// Default duration tier curves if no specific pricelist overrides
+const DEFAULT_DURATION_TIERS = [
+  { minDays: 1, maxDays: 2, discountPercent: 0, label: 'Standard Daily Rate' },
+  { minDays: 3, maxDays: 6, discountPercent: 10, label: '3-6 Days Tier (10% Off)' },
+  { minDays: 7, maxDays: 13, discountPercent: 18, label: 'Weekly Saver Tier (18% Off)' },
+  { minDays: 14, maxDays: 9999, discountPercent: 25, label: 'Extended Expedition Tier (25% Off)' }
+];
+
+// Customer segment base discounts
+const SEGMENT_DISCOUNTS = {
+  Standard: 0,
+  VIP: 10,       // 10% VIP Member markdown
+  Corporate: 15  // 15% Corporate fleet rate sheet
+};
+
+/**
+ * Calculates optimal base rental price using multi-unit time rates
+ */
+function calculateBaseRental(product, durationDays, durationHours) {
+  const dailyRate = Number(product.dailyRate) || 0;
+  const hourlyRate = Number(product.hourlyRate) || Math.round(dailyRate / 7);
+  const weeklyRate = Number(product.weeklyRate) || dailyRate * 5.5;
+  const monthlyRate = Number(product.monthlyRate) || dailyRate * 20;
+
+  // 1. Less than 24 hours: hourly or daily, whichever is cheaper
+  if (durationHours && durationHours < 24) {
+    const hourlyTotal = durationHours * hourlyRate;
+    return Math.min(hourlyTotal, dailyRate);
+  }
+
+  // 2. Monthly lease: 30+ days
+  if (durationDays >= 30) {
+    const fullMonths = Math.floor(durationDays / 30);
+    const remainingDays = durationDays % 30;
+    const proratedDaily = monthlyRate / 30;
+    return Math.round(fullMonths * monthlyRate + remainingDays * proratedDaily);
+  }
+
+  // 3. Weekly saver: 7-29 days
+  if (durationDays >= 7) {
+    const fullWeeks = Math.floor(durationDays / 7);
+    const remainingDays = durationDays % 7;
+    const weeklyCombo = fullWeeks * weeklyRate + remainingDays * dailyRate;
+    const dailyTotal = durationDays * dailyRate;
+    return Math.min(weeklyCombo, dailyTotal);
+  }
+
+  // 4. Standard daily
+  return durationDays * dailyRate;
+}
+
+/**
+ * Evaluates duration tier markdown percentage
+ */
+function getDurationTierDiscount(durationDays, customRules = null) {
+  const tiers = (customRules && customRules.length > 0) ? customRules : DEFAULT_DURATION_TIERS;
+  for (const tier of tiers) {
+    if (durationDays >= tier.minDays && durationDays <= tier.maxDays) {
+      return {
+        percent: tier.discountPercent,
+        label: tier.label
+      };
+    }
+  }
+  return { percent: 0, label: 'Standard Rate' };
+}
+
+/**
+ * Main pricing calculation method
+ * @param {Object} params
+ * @param {Object} params.product - Product document or object
+ * @param {Date|string} params.startDate
+ * @param {Date|string} params.endDate
+ * @param {number} [params.quantity=1]
+ * @param {string} [params.customerSegment='Standard']
+ * @param {Array} [params.selectedAccessories=[]]
+ * @param {string} [params.promoCode=null]
+ */
+async function calculatePrice({
+  product,
+  startDate,
+  endDate,
+  quantity = 1,
+  customerSegment = 'Standard',
+  selectedAccessories = [],
+  promoCode = null
+}) {
+  const durationDays = calculateDurationInDays(startDate, endDate);
+  const durationHours = calculateDurationInHours(startDate, endDate);
+  const qty = Math.max(1, Number(quantity) || 1);
+
+  // 1. Base Rental
+  const singleBaseRental = calculateBaseRental(product, durationDays, durationHours);
+  const grossRental = singleBaseRental * qty;
+
+  // 2. Accessories Total
+  let accessoriesTotal = 0;
+  const accessoryItems = [];
+  if (selectedAccessories && Array.isArray(selectedAccessories)) {
+    for (const acc of selectedAccessories) {
+      const dailyPrice = Number(acc.dailyPrice) || 0;
+      const lineCost = dailyPrice * durationDays * qty;
+      accessoriesTotal += lineCost;
+      accessoryItems.push({
+        id: acc.id,
+        name: acc.name,
+        dailyPrice,
+        total: lineCost
+      });
+    }
+  }
+
+  const subtotalBeforeDiscounts = grossRental + accessoriesTotal;
+
+  // 3. Duration Tier Discount
+  const durationTier = getDurationTierDiscount(durationDays);
+  const durationDiscountAmount = Math.round((grossRental * durationTier.percent) / 100);
+  const rentalAfterDuration = Math.max(0, grossRental - durationDiscountAmount);
+
+  // 4. Customer Segment Discount
+  let segmentPercent = SEGMENT_DISCOUNTS[customerSegment] || 0;
+
+  // Check if active Pricelist overrides segment
+  try {
+    if (Pricelist.db && Pricelist.db.readyState === 1) {
+      const activePricelist = await Pricelist.findOne({
+        isActive: true,
+        segment: { $in: [customerSegment, 'ALL'] },
+        validFrom: { $lte: new Date() },
+        validTo: { $gte: new Date() }
+      }).sort({ discountPercent: -1 });
+
+      if (activePricelist && activePricelist.discountPercent > segmentPercent) {
+        segmentPercent = activePricelist.discountPercent;
+      }
+    }
+  } catch (err) {
+    logger.warn('Could not query dynamic pricelist:', err.message);
+  }
+
+  const segmentDiscountAmount = Math.round((rentalAfterDuration * segmentPercent) / 100);
+  const rentalAfterSegment = Math.max(0, rentalAfterDuration - segmentDiscountAmount);
+
+  // 5. Promotional Discount Rules
+  let ruleDiscountAmount = 0;
+  let matchedRuleName = null;
+
+  try {
+    if (DiscountRule.db && DiscountRule.db.readyState === 1) {
+      const rules = await DiscountRule.find({
+        isActive: true,
+        targetSegment: { $in: [customerSegment, 'ALL'] },
+        minDurationDays: { $lte: durationDays },
+        startDate: { $lte: new Date() },
+        endDate: { $gte: new Date() }
+      });
+
+      for (const rule of rules) {
+        if (rule.targetCategory !== 'ALL' && rule.targetCategory !== product.category) {
+          continue;
+        }
+
+        let discountVal = 0;
+        if (rule.type === 'PERCENTAGE') {
+          discountVal = Math.round((rentalAfterSegment * rule.value) / 100);
+        } else if (rule.type === 'FIXED') {
+          discountVal = Math.min(rule.value, rentalAfterSegment);
+        }
+
+        if (discountVal > ruleDiscountAmount) {
+          ruleDiscountAmount = discountVal;
+          matchedRuleName = rule.name;
+        }
+      }
+    }
+  } catch (err) {
+    logger.warn('Could not query discount rules:', err.message);
+  }
+
+  // 6. Non-stacking Safeguard & 40% Maximum Markdown Cap
+  const totalDiscounts = durationDiscountAmount + segmentDiscountAmount + ruleDiscountAmount;
+  const maxAllowedDiscount = Math.round(subtotalBeforeDiscounts * 0.40); // 40% cap
+  const cappedDiscounts = Math.min(totalDiscounts, maxAllowedDiscount);
+
+  const netRentalFee = Math.max(0, subtotalBeforeDiscounts - cappedDiscounts);
+
+  // 7. Security Deposit (Held in escrow, refundable)
+  // Corporate segments with master agreements may have waived security deposits
+  let securityDepositPerUnit = Number(product.securityDeposit) || 0;
+  if (customerSegment === 'Corporate') {
+    securityDepositPerUnit = 0; // Corporate MSA waiver
+  }
+  const totalSecurityDeposit = securityDepositPerUnit * qty;
+
+  const totalPayable = netRentalFee + totalSecurityDeposit;
+
+  return {
+    productId: product._id || product.id,
+    productName: product.name,
+    quantity: qty,
+    durationDays,
+    durationHours,
+    dailyRate: Number(product.dailyRate) || 0,
+    grossRental,
+    accessoriesTotal,
+    subtotal: subtotalBeforeDiscounts,
+    durationTier: {
+      percent: durationTier.percent,
+      label: durationTier.label,
+      discount: durationDiscountAmount
+    },
+    segment: {
+      name: customerSegment,
+      percent: segmentPercent,
+      discount: segmentDiscountAmount
+    },
+    promotionalRule: matchedRuleName ? {
+      name: matchedRuleName,
+      discount: ruleDiscountAmount
+    } : null,
+    totalDiscounts: cappedDiscounts,
+    netRentalFee,
+    securityDeposit: totalSecurityDeposit,
+    totalPayable,
+    options: {
+      fullUpfront: totalPayable,
+      depositEscrowNow: totalSecurityDeposit,
+      balanceDueAtPickup: netRentalFee
+    }
+  };
+}
+
+module.exports = {
+  calculatePrice,
+  calculateBaseRental,
+  getDurationTierDiscount,
+  DEFAULT_DURATION_TIERS,
+  SEGMENT_DISCOUNTS
+};

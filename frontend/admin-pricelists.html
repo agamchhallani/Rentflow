@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Pricelists & Rules Engine • Rentique Staff Portal</title>
+    <link rel="icon" type="image/jpeg" href="/images/rentique-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin-pricelists.css">
+</head>
+<body>
+
+    <!-- Admin Navigation (Reusable Master Component) -->
+    <nav class="navbar">
+        <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
+            <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+            <h1>Rentique <span>STAFF</span></h1>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="/admin/inventory">Inventory & Calendar</a></li>
+            <li><a href="/admin/pricelists" class="active">Pricelists & Rules</a></li>
+            <li><a href="/admin/operations">Dispatch & Returns</a></li>
+            <li><a href="/admin/reports">Reports & Analytics</a></li>
+            <li class="nav-owner-only"><a href="/demand-radar.html" style="color: var(--gold-600); font-weight: 700;">📡 Demand Radar</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <a href="/products.html" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Preview customer storefront">
+                Storefront ↗
+            </a>
+            <a href="/my-rentals" class="btn btn-secondary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;" title="Switch to customer rental portal">
+                Customer Portal ↗
+            </a>
+            <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle Theme">☀️</button>
+            <div class="admin-nav-badge" style="margin-bottom: 0;">
+                <span>✦</span> Revenue & Pricing Engine
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="admin-page-container">
+
+        <!-- Top Header & Primary Actions -->
+        <div class="admin-header-flex">
+            <div>
+                <span class="admin-nav-badge">REVENUE ARCHITECTURE • PAGE 6</span>
+                <h1 class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Pricelist & Rules Engine</h1>
+                <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 760px;">
+                    Configure customer segment rate sheets, duration tier markdown curves, and seasonal promotional rules.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="openCreatePricelistModal()">
+                    <span>+</span> Create Pricelist
+                </button>
+                <button class="btn btn-secondary" onclick="openCreateRuleModal()">
+                    <span>🏷️</span> Add Discount Rule
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 Summary Overview Cards (Live Calculated) -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Total Pricelists</span>
+                    <span>📑</span>
+                </div>
+                <div class="summary-card-val" id="stat-total-pricelists">...</div>
+                <div class="summary-card-sub">Configured rate policies</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Active Pricelists</span>
+                    <span style="color: #10b981;">●</span>
+                </div>
+                <div class="summary-card-val" id="stat-active-pricelists" style="color: #10b981; -webkit-text-fill-color: #10b981;">...</div>
+                <div class="summary-card-sub">Live in rental calculator</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Scheduled Pricelists</span>
+                    <span style="color: #f59e0b;">⏳</span>
+                </div>
+                <div class="summary-card-val" id="stat-scheduled-pricelists" style="color: #f59e0b; -webkit-text-fill-color: #f59e0b;">...</div>
+                <div class="summary-card-sub">Future date validity</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-label">
+                    <span>Active Discount Rules</span>
+                    <span>🏷️</span>
+                </div>
+                <div class="summary-card-val" id="stat-active-rules">...</div>
+                <div class="summary-card-sub">Rebates & volume incentives</div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 1: CUSTOMER SEGMENT PRICELISTS -->
+        <!-- ============================================================== -->
+        <section class="admin-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>👥</span> Customer Segment Rate Policies
+                    </h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
+                        Segment-specific rate schedules applied automatically to verified Standard, VIP, and Corporate clients.
+                    </p>
+                </div>
+
+                <!-- Segment Filter Tabs -->
+                <div class="segment-tabs">
+                    <button class="segment-tab-btn active" onclick="filterPricelistsBySegment('ALL', this)">All Segments</button>
+                    <button class="segment-tab-btn" onclick="filterPricelistsBySegment('Standard', this)">Standard</button>
+                    <button class="segment-tab-btn" onclick="filterPricelistsBySegment('VIP', this)">VIP</button>
+                    <button class="segment-tab-btn" onclick="filterPricelistsBySegment('Corporate', this)">Corporate</button>
+                </div>
+            </div>
+
+            <!-- Pricelists Grid -->
+            <div class="pricelists-grid" id="pricelists-cards-container">
+                <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+                    Loading pricelists...
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 2: TIME-DEPENDENT PRICING MATRIX -->
+        <!-- ============================================================== -->
+        <section class="admin-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>⏳</span> Time-Dependent Duration Pricing Matrix
+                    </h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
+                        Dynamic rate markdown curves across Hourly, Daily, Weekly, and Monthly rental billing horizons.
+                    </p>
+                </div>
+                <span class="product-tag">Currency: INR (₹)</span>
+            </div>
+
+            <!-- Matrix Visualization -->
+            <div class="matrix-grid" id="pricing-matrix-container">
+                <div class="matrix-tier-card">
+                    <div class="tier-header">
+                        <strong style="color: var(--gold-700);">Hourly Tier</strong>
+                        <span class="product-tag" style="font-size: 0.65rem;">&lt; 24h</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">Minimum 4 hours required for depot check-out.</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">1.00x Base</div>
+                    <div style="font-size: 0.74rem; color: #10b981; font-weight: 600; margin-top: 4px;">Zero markdown applied</div>
+                </div>
+
+                <div class="matrix-tier-card">
+                    <div class="tier-header">
+                        <strong style="color: var(--gold-700);">Daily Tier</strong>
+                        <span class="product-tag" style="font-size: 0.65rem;">1 – 6 Days</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">Standard catalog published rental rate.</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">1.00x Base</div>
+                    <div style="font-size: 0.74rem; color: #10b981; font-weight: 600; margin-top: 4px;">Full security deposit required</div>
+                </div>
+
+                <div class="matrix-tier-card" style="border-color: var(--gold-500); background: var(--gold-gradient-soft);">
+                    <div class="tier-header">
+                        <strong style="color: var(--gold-700);">Weekly Tier (Featured)</strong>
+                        <span class="product-tag" style="font-size: 0.65rem; background: var(--gold-gradient); color: #1a1612;">7 – 29 Days</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">Automatic duration discount for multi-day expeditions.</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">0.82x Base Rate</div>
+                    <div style="font-size: 0.74rem; color: #10b981; font-weight: 700; margin-top: 4px;">18% System Markdown</div>
+                </div>
+
+                <div class="matrix-tier-card">
+                    <div class="tier-header">
+                        <strong style="color: var(--gold-700);">Monthly Lease Tier</strong>
+                        <span class="product-tag" style="font-size: 0.65rem;">30+ Days</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">Commercial shoot residency & long-term expedition.</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">0.65x Base Rate</div>
+                    <div style="font-size: 0.74rem; color: #10b981; font-weight: 700; margin-top: 4px;">35% Enterprise Markdown</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 3: DISCOUNT RULES & SEASONAL PROMOTIONS -->
+        <!-- ============================================================== -->
+        <section class="admin-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>🏷️</span> Active Discount Rules & Incentives
+                    </h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
+                        Percentage, fixed-amount, category, product, and segment rules. Highest single discount applied to prevent unauthorized stacking.
+                    </p>
+                </div>
+                <button class="btn btn-secondary" onclick="openCreateRuleModal()">
+                    + Add New Rule
+                </button>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="rules-table">
+                    <thead>
+                        <tr>
+                            <th>Rule Name</th>
+                            <th>Discount Value</th>
+                            <th>Target Segment</th>
+                            <th>Category / Scope</th>
+                            <th>Duration Threshold</th>
+                            <th>Validity Period</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="discount-rules-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">Loading discount rules...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 4: REAL-TIME PRICING PREVIEW & OPTIMIZER -->
+        <!-- ============================================================== -->
+        <section class="admin-panel" style="background: var(--bg-surface-elevated); border: 2px solid var(--border-color);">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">
+                        <span>🧮</span> Real-Time Pricing Preview & Tier Optimizer
+                    </h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
+                        Simulate real customer checkout totals, test discount rule interactions, and review duration optimization recommendations.
+                    </p>
+                </div>
+                <span class="product-tag" style="background: #10b981; color: white; border: none;">Deterministic Engine Active</span>
+            </div>
+
+            <div class="calculator-layout">
+                <!-- Inputs Box -->
+                <div class="calc-form-box">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 14px;">Simulation Parameters</h3>
+
+                    <div class="form-group">
+                        <label class="form-label">Rental Equipment Model</label>
+                        <select id="calc-product" class="filter-select" style="width: 100%; padding: 10px;" onchange="runPricingPreview()">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label class="form-label">Customer Segment</label>
+                            <select id="calc-segment" class="filter-select" style="width: 100%; padding: 10px;" onchange="runPricingPreview()">
+                                <option value="Standard">Standard Retail</option>
+                                <option value="VIP">VIP Luxe Member</option>
+                                <option value="Corporate">Corporate Fleet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Booked Quantity</label>
+                            <input type="number" id="calc-qty" value="1" min="1" max="10" class="auth-input" style="padding: 9px;" onchange="runPricingPreview()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Duration: <span id="calc-duration-display" style="color: var(--gold-700); font-weight: 800;">6 Days</span></label>
+                        <input type="range" id="calc-duration" min="1" max="45" value="6" style="width: 100%; accent-color: var(--gold-500); cursor: pointer;" oninput="updateDurationSlider(this.value)">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">
+                            <span>1 Day (Daily)</span>
+                            <span>7 Days (Weekly -18%)</span>
+                            <span>30 Days (Monthly -35%)</span>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px;">
+                        ✦ Calculations reflect exact discount policies, segment rates, and security deposit terms.
+                    </div>
+                </div>
+
+                <!-- Calculation Receipt & Optimization Box -->
+                <div class="calc-receipt-box">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between;">
+                        <span>Itemized Calculation</span>
+                        <span id="calc-tier-badge" class="product-tag">Daily Tier</span>
+                    </h3>
+
+                    <div class="receipt-row">
+                        <span>Selected Equipment:</span>
+                        <strong id="receipt-prod-name">...</strong>
+                    </div>
+
+                    <div class="receipt-row">
+                        <span>Daily Published Rate:</span>
+                        <span id="receipt-daily-rate">₹... / day</span>
+                    </div>
+
+                    <div class="receipt-row">
+                        <span>Gross Base Rental (<span id="receipt-days-label">6</span> days):</span>
+                        <span id="receipt-gross-amount">₹...</span>
+                    </div>
+
+                    <div class="receipt-row" id="row-segment-discount" style="color: #10b981;">
+                        <span>Segment Member Markdown:</span>
+                        <span id="receipt-segment-discount">- ₹0</span>
+                    </div>
+
+                    <div class="receipt-row" id="row-rule-discount" style="color: #10b981;">
+                        <span id="receipt-rule-name">Promotional Rule:</span>
+                        <span id="receipt-rule-discount">- ₹0</span>
+                    </div>
+
+                    <div class="receipt-row total-row">
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.1rem;">Net Rental Total:</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">Damage protection included</div>
+                        </div>
+                        <strong id="receipt-net-total">₹0</strong>
+                    </div>
+
+                    <div class="receipt-row" style="margin-top: 10px; border-bottom: none; background: var(--bg-muted); padding: 8px 12px; border-radius: var(--radius-sm);">
+                        <div>
+                            <span style="font-weight: 600;">Security Deposit:</span>
+                            <div id="receipt-deposit-note" style="font-size: 0.72rem; color: var(--text-muted);">Standard Escrow Hold</div>
+                        </div>
+                        <strong id="receipt-deposit-amount" style="font-size: 1.05rem; color: var(--text-main);">₹0</strong>
+                    </div>
+
+                    <!-- Rule-Based Smart Recommendation Banner (Requirement 8) -->
+                    <div id="recommendation-box" class="recommendation-banner" style="display: none;">
+                        <div class="recommendation-icon">💡</div>
+                        <div style="flex: 1;">
+                            <strong style="display: block; font-size: 0.88rem; color: var(--gold-800); margin-bottom: 3px;">
+                                Duration Optimization Recommendation
+                            </strong>
+                            <p id="recommendation-text" style="font-size: 0.82rem; color: var(--text-main); margin: 0; line-height: 1.45;">
+                                ...
+                            </p>
+                            <button id="btn-apply-recommendation" class="btn btn-primary" style="margin-top: 8px; padding: 4px 12px; font-size: 0.76rem;" onclick="applyOptimalDuration()">
+                                Switch to Optimal Plan ↗
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: CREATE / EDIT PRICELIST -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-pricelist">
+        <div class="auth-modal" style="max-width: 580px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.3rem; font-weight: 800;" id="modal-pl-title">Create New Pricelist</h3>
+                <button onclick="closeModal('modal-pricelist')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <form id="form-pricelist" onsubmit="handleSavePricelist(event)">
+                <input type="hidden" id="pl-edit-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Pricelist Name *</label>
+                    <input type="text" id="pl-name" required class="auth-input" placeholder="e.g. VIP Creator Club Rate">
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Customer Segment *</label>
+                        <select id="pl-segment" required class="auth-input">
+                            <option value="Standard">Standard Retail</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Corporate">Corporate</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Segment Markdown (% Discount)</label>
+                        <input type="number" id="pl-discount" min="0" max="90" value="0" class="auth-input">
+                    </div>
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Valid From Date</label>
+                        <input type="date" id="pl-valid-from" value="2026-01-01" class="auth-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valid Until Date</label>
+                        <input type="date" id="pl-valid-to" value="2026-12-31" class="auth-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description / Commercial Terms</label>
+                    <textarea id="pl-desc" class="auth-input" style="height: 60px;" placeholder="Contractual terms and customer eligibility..."></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-pricelist')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-pl">Save Pricelist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: CREATE / EDIT DISCOUNT RULE -->
+    <!-- ============================================================== -->
+    <div class="modal-overlay" id="modal-rule">
+        <div class="auth-modal" style="max-width: 580px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 1.3rem; font-weight: 800;" id="modal-rule-title">Configure Discount Rule</h3>
+                <button onclick="closeModal('modal-rule')" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+
+            <form id="form-rule" onsubmit="handleSaveDiscountRule(event)">
+                <input type="hidden" id="rule-edit-id">
+
+                <div class="form-group">
+                    <label class="form-label">Rule / Promotion Name *</label>
+                    <input type="text" id="rule-name" required class="auth-input" placeholder="e.g. Extended Expedition Rebate">
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Discount Type *</label>
+                        <select id="rule-type" class="auth-input">
+                            <option value="PERCENTAGE">Percentage (%) Off</option>
+                            <option value="FIXED">Fixed Amount (₹) Off</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Discount Value *</label>
+                        <input type="number" id="rule-value" min="1" required class="auth-input" placeholder="18">
+                    </div>
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Target Segment</label>
+                        <select id="rule-segment" class="auth-input">
+                            <option value="ALL">All Segments</option>
+                            <option value="Standard">Standard</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Corporate">Corporate</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Min Rental Days Required</label>
+                        <input type="number" id="rule-min-days" min="1" value="7" class="auth-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Applicable Category</label>
+                    <select id="rule-category" class="auth-input">
+                        <option value="All Categories">All Categories</option>
+                        <option value="Cinema & Video">Cinema & Video</option>
+                        <option value="Tents & Glamping">Tents & Glamping</option>
+                        <option value="Outdoor Cooking">Outdoor Cooking</option>
+                        <option value="Water Sports">Water Sports</option>
+                        <option value="Wellness & Spa">Wellness & Spa</option>
+                    </select>
+                </div>
+
+                <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" id="rule-start" value="2026-01-01" class="auth-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" id="rule-end" value="2026-12-31" class="auth-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Rule Description</label>
+                    <textarea id="rule-desc" class="auth-input" style="height: 50px;" placeholder="Customer qualification notes..."></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-rule')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Discount Rule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Luxury Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="display: flex; align-items: center; gap: 8px;">
+                    <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
+                    <h2>Rentique</h2>
+                </div>
+                <p>Curated Rental Sharing Network & Operations Engine. Precision pricing rules, multi-tier duration curves, and verified segment discounting.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Fleet Operations</h4>
+                <ul>
+                    <li><a href="/admin/inventory">Inventory & Fleet</a></li>
+                    <li><a href="/admin/pricelists">Pricelist Rules</a></li>
+                    <li><a href="/admin/operations">Return Inspection</a></li>
+                    <li><a href="/admin/reports">Ledger Reports</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer & Partner Portals</h4>
+                <ul>
+                    <li><a href="/">Landing Page</a></li>
+                    <li><a href="/products.html">Storefront Catalog</a></li>
+                    <li><a href="/my-rentals">My Rentals</a></li>
+                    <li><a href="/dashboard.html">Owner Dashboard</a></li>
+                    <li><a href="/list-item.html">List an Item (AI)</a></li>
+                    <li><a href="/admin.html">Admin Hub</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Rentique Technologies Inc. • THE CURATED SHARING NETWORK. All rights reserved.</span>
+            <span>Staff Portal • Warm Ivory & Champagne Gold Design System</span>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+
+    <script src="/js/common.js"></script>
+    <script src="/js/admin-pricelists.js"></script>
+</body>
+</html>
