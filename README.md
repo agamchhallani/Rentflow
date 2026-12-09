@@ -93,10 +93,3 @@ If you want to run static hosting independently:
 cd frontend
 npx serve -l 3000
 ```
-
----
-
-## 🔒 Security Notice
-- **Zero Secrets Policy**: No real API keys or credentials are stored in this directory.
-- All secrets are safely stored separately in your `API_KEYS_VAULT` folder.
-- Always keep `.env` files gitignored.
