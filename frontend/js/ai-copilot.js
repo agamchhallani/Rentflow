@@ -20,129 +20,837 @@
     window.RentFlowCopilotInitialized = true;
 
     // =========================================================================
-    // 1. CENTRALIZED MOCK PRODUCT CATALOG
+    // 1. CENTRALIZED PRODUCT CATALOG & MORE DATA (Managed by more_data.py)
     // =========================================================================
+    // <MORE_DATA_START>
     const MOCK_CATALOG = [
         {
-            id: '1',
-            name: 'Pro Cinema Camera Rig (Sony FX3)',
-            category: 'Cinema & Video',
-            dailyRate: 3500,
-            securityDeposit: 5000,
-            stockCount: 4,
-            availableUnits: 3,
-            imageUrl: 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg',
-            shortDesc: 'Full-frame 4K 120p cinema camera with XLR audio handle, Tilta cage & V-mount power.',
-            productUrl: '/product/1',
-            accessories: [
-                'Dual 160GB CFexpress Type A High-Speed Cards',
-                'Hollyland Mars 400S Wireless HDMI Video Transmitter',
-                'Tilta Mirage Matte Box with Variable ND Filters',
-                'Sennheiser MKH-416 Shotgun Microphone Kit'
-            ]
+                "id": "1",
+                "name": "Pro Cinema Camera Rig (Sony FX3)",
+                "category": "Electronics",
+                "categoryId": "electronics",
+                "dailyRate": 3500,
+                "securityDeposit": 5000,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "maintenanceBufferHours": 4,
+                "imageUrl": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Full-frame cinema line with 24-70mm f/2.8 GM lens, dual XLR audio handle, Tilta cage, and 4 V-mount batteries. Calibrated for 4K 120fps recording with active cooling.",
+                "productUrl": "/product.html?id=1"
         },
         {
-            id: '2',
-            name: 'Luxury 4-Person Glamping Canvas Yurt',
-            category: 'Tents & Glamping',
-            dailyRate: 4800,
-            securityDeposit: 3000,
-            stockCount: 3,
-            availableUnits: 2,
-            imageUrl: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
-            shortDesc: '5-meter all-weather waterproof treated canvas yurt with stove flue jack & groundsheet.',
-            productUrl: '/product/2',
-            accessories: [
-                'Portable Cast-Iron Wood Burning Tent Stove',
-                'Warm Solar Ambient Fairy String Lighting Pack',
-                'Dual Inflatable Luxury Queen Camp Mattresses',
-                'Heavy-Duty Anodized Ground Stakes & Guy Ropes'
-            ]
+                "id": "2",
+                "name": "Luxury 4-Person Glamping Canvas Yurt",
+                "category": "Travel Essentials",
+                "categoryId": "travel-essentials",
+                "dailyRate": 4800,
+                "securityDeposit": 3000,
+                "stockCount": 8,
+                "availableUnits": 7,
+                "maintenanceBufferHours": 6,
+                "imageUrl": "https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Double-walled weatherproof treated canvas yurt with heated memory-foam mattress support, stargazing canopy window, and stove flue jack. Built for 4-season alpine and forest luxury escapes.",
+                "productUrl": "/product.html?id=2"
         },
         {
-            id: '3',
-            name: 'Artisanal Campfire Feast Cooking Kit',
-            category: 'Outdoor Cooking',
-            dailyRate: 2200,
-            securityDeposit: 1500,
-            stockCount: 6,
-            availableUnits: 5,
-            imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
-            shortDesc: 'Pre-seasoned cast iron dutch oven, tripod hanging grill & chef campfire knives.',
-            productUrl: '/product/3',
-            accessories: [
-                'Hardwood Lump Charcoal & Fire Starter Pack',
-                'Heavy-Duty 45L Roto-Molded Ice Cooler',
-                'Enamelware Camping Coffee Percolator'
-            ]
+                "id": "FURN-01",
+                "name": "Chesterfield Tufted Top-Grain Leather 3-Seater Sofa",
+                "category": "Furniture",
+                "categoryId": "furniture",
+                "dailyRate": 1800,
+                "securityDeposit": 3000,
+                "stockCount": 4,
+                "availableUnits": 3,
+                "maintenanceBufferHours": 4,
+                "imageUrl": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Deep button-tufted cognac leather Chesterfield sofa with solid mahogany turned legs and high-density foam cushioning. Elegant centerpiece for luxury events, executive lounges, and photo productions.",
+                "productUrl": "/product.html?id=FURN-01"
         },
         {
-            id: '4',
-            name: 'Twin Cedar Lakeside Canoes Package',
-            category: 'Water Sports',
-            dailyRate: 5600,
-            securityDeposit: 4000,
-            stockCount: 2,
-            availableUnits: 1,
-            imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
-            shortDesc: 'Pair of hand-crafted 16ft cedar strip canoes with ash paddles, vests & vehicle rack.',
-            productUrl: '/product/4',
-            accessories: [
-                'Waterproof 30L Submersible Dry Bag Backpacks',
-                'Vehicle Universal Roof Rack Cushion Pads',
-                'Action Camera Swivel Gunwale Mounts'
-            ]
+                "id": "FURN-02",
+                "name": "Royal Carved Teakwood & Brass Jhula Swing with Silk Cushions",
+                "category": "Furniture",
+                "categoryId": "furniture",
+                "dailyRate": 3200,
+                "securityDeposit": 5000,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 5,
+                "imageUrl": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Hand-carved Sheesham & Teak wood traditional Indian jhula with polished brass peacock chains, velvet bolster pillows, and yellow silk seating. Essential for Haldi, Mehendi, and traditional ceremonies.",
+                "productUrl": "/product.html?id=FURN-02"
         },
         {
-            id: '5',
-            name: 'Alpine Mountain Sauna & Cedar Soak',
-            category: 'Wellness & Spa',
-            dailyRate: 6400,
-            securityDeposit: 6000,
-            stockCount: 2,
-            availableUnits: 1,
-            imageUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
-            shortDesc: 'Mobile wood-fired red cedar barrel sauna with Harvia stove, volcanic stones & plunge tub.',
-            productUrl: '/product/5',
-            accessories: [
-                'Nordic Pine & Eucalyptus Essential Sauna Oils',
-                'Traditional Carved Cedar Ladle & Bucket',
-                'Brass Precision Thermo-Hygrometer Gauge'
-            ]
+                "id": "APP-01",
+                "name": "Dyson Purifier Hot+Cool Formaldehyde HP09 Air Purifier",
+                "category": "Home Appliances",
+                "categoryId": "home-appliances",
+                "dailyRate": 850,
+                "securityDeposit": 2500,
+                "stockCount": 6,
+                "availableUnits": 5,
+                "maintenanceBufferHours": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "HEPA H13 sealed air purifier, heater, and cooling fan. Captures 99.95% of ultrafine particles, allergens, and smoke while regulating luxury venue climate silently.",
+                "productUrl": "/product.html?id=APP-01"
         },
         {
-            id: 'PRJ-01',
-            name: 'Laser Cinema 4K Venue Projector (Optoma CinemaX)',
-            category: 'Event AV Logistics',
-            dailyRate: 4200,
-            securityDeposit: 6000,
-            stockCount: 3,
-            availableUnits: 2,
-            imageUrl: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=80',
-            shortDesc: 'Ultra Short Throw 4K UHD laser projector with 3,000 ANSI lumens & NuForce soundbar.',
-            productUrl: '/products.html?q=projector',
-            lumens: '3,000 ANSI Lumens',
-            resolution: '4K UHD (3840 x 2160)',
-            throwRatio: 'Ultra Short Throw (0.25:1)',
-            bestFor: 'College Fests, Audits, Bright Indoor Auditoriums'
+                "id": "EVT-01",
+                "name": "Waterproof Royal Mandap & Hexagonal Trussing Setup",
+                "category": "Event & Wedding Items",
+                "categoryId": "event-wedding",
+                "dailyRate": 8500,
+                "securityDeposit": 10000,
+                "stockCount": 4,
+                "availableUnits": 3,
+                "maintenanceBufferHours": 8,
+                "imageUrl": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "24ft x 24ft heavy-duty aircraft aluminum truss structure with fire-retardant ivory draping, crystal chandeliers, floral pillars, and sacred fire havan pit insulation.",
+                "productUrl": "/product.html?id=EVT-01"
         },
         {
-            id: 'PRJ-02',
-            name: 'Pro Portable Cinema Beam Projector (Anker Nebula Cosmos)',
-            category: 'Event AV Logistics',
-            dailyRate: 2400,
-            securityDeposit: 3000,
-            stockCount: 5,
-            availableUnits: 4,
-            imageUrl: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=80',
-            shortDesc: 'Compact 1080p smart projector with 900 ANSI lumens, autofocus & built-in speakers.',
-            productUrl: '/products.html?q=projector',
-            lumens: '900 ANSI Lumens',
-            resolution: 'Full HD 1080p',
-            throwRatio: 'Standard Throw (1.2:1)',
-            bestFor: 'Outdoor Glamping Nights, Student Hostels, Evening Film Screenings'
+                "id": "EVT-02",
+                "name": "Bose L1 Pro32 Line Array Sound System with Sub2 Bass Module",
+                "category": "Event & Wedding Items",
+                "categoryId": "event-wedding",
+                "dailyRate": 4200,
+                "securityDeposit": 6000,
+                "stockCount": 4,
+                "availableUnits": 3,
+                "maintenanceBufferHours": 4,
+                "imageUrl": "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "32 articulated neodymium drivers providing 180-degree horizontal coverage and deep bass down to 37 Hz. Powers crisp speech and dance music for audiences up to 350 guests.",
+                "productUrl": "/product.html?id=EVT-02"
+        },
+        {
+                "id": "BIKE-01",
+                "name": "Royal Enfield Hunter 350 Retro Urban Cruiser",
+                "category": "Bikes, Scooters & Cycles",
+                "categoryId": "bikes-scooters-cycles",
+                "dailyRate": 1200,
+                "securityDeposit": 3000,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "349cc single-cylinder J-series engine motorcycle in Dapper Grey. Includes dual-channel ABS, retro exhaust note, luggage rack, and sanitized DOT-certified helmets.",
+                "productUrl": "/product.html?id=BIKE-01"
+        },
+        {
+                "id": "PRTY-01",
+                "name": "Automatic 360-Degree Video Spin Booth with RGB Ring Light",
+                "category": "Party Items",
+                "categoryId": "party-items",
+                "dailyRate": 4800,
+                "securityDeposit": 5000,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 4,
+                "imageUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "100cm motorized tempered glass revolving platform supporting 3-4 persons. Captures instant slow-motion videos with automatic AirDrop/QR download and custom overlay graphics.",
+                "productUrl": "/product.html?id=PRTY-01"
+        },
+        {
+                "id": "GRDN-01",
+                "name": "Husqvarna Automower 415X Smart Robotic Lawn Mower",
+                "category": "Home & Garden Equipment",
+                "categoryId": "home-garden",
+                "dailyRate": 950,
+                "securityDeposit": 2500,
+                "stockCount": 3,
+                "availableUnits": 3,
+                "maintenanceBufferHours": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1592417817098-8f3d6910985b?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "GPS-assisted robotic mower designed for precision manicuring of estates up to 1500 sq meters. Features whisper-quiet operation and obstacle avoidance sensors.",
+                "productUrl": "/product.html?id=GRDN-01"
+        },
+        {
+                "id": "BOOK-01",
+                "name": "Comprehensive UPSC Civil Services Complete Master Reference Library",
+                "category": "Books & Study Material",
+                "categoryId": "books-study",
+                "dailyRate": 250,
+                "securityDeposit": 1000,
+                "stockCount": 10,
+                "availableUnits": 8,
+                "maintenanceBufferHours": 1,
+                "imageUrl": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Complete 24-volume master collection including Laxmikanth Polity, Ramesh Singh Economy, Spectrum Modern History, GC Leong Geography, and 10 years of solved question papers.",
+                "productUrl": "/product.html?id=BOOK-01"
+        },
+        {
+                "id": "MUS-01",
+                "name": "Yamaha Clavinova CLP-745 Weighted 88-Key Digital Grand Piano",
+                "category": "Musical Instruments",
+                "categoryId": "musical-instruments",
+                "dailyRate": 2500,
+                "securityDeposit": 4500,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 4,
+                "imageUrl": "https://images.unsplash.com/photo-1520523839898-507121c172a7?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "GrandTouch-S wooden keyboard mechanism with binaural CFX and Bösendorfer Imperial concert grand acoustic samples. Finished in polished ebony for opulent gala and wedding performances.",
+                "productUrl": "/product.html?id=MUS-01"
+        },
+        {
+                "id": "BTY-01",
+                "name": "Dyson Airwrap Multi-Styler Complete Long Special Edition",
+                "category": "Beauty & Personal Styling",
+                "categoryId": "beauty-styling",
+                "dailyRate": 850,
+                "securityDeposit": 2500,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Coanda airflow styling barrels without extreme heat damage. Includes 30mm/40mm long barrels, smoothing dryer, firm smoothing brush, and Prussian blue velvet storage presentation case.",
+                "productUrl": "/product.html?id=BTY-01"
+        },
+        {
+                "id": "JWL-01",
+                "name": "Royal Heritage Kundan Polki Choker Set with Emerald Drops & Matha Patti",
+                "category": "Jewellery & Accessories",
+                "categoryId": "jewellery-accessories",
+                "dailyRate": 3200,
+                "securityDeposit": 6000,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 6,
+                "imageUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "22K gold-plated handcrafted Jadau Kundan choker necklace adorned with Columbian emerald beads, accompanied by matching chandelier jhumkas, a maang tikka, and a bridal matha patti.",
+                "productUrl": "/product.html?id=JWL-01"
+        },
+        {
+                "id": "DEC-01",
+                "name": "Handcrafted Antique Brass Urli & Carved Floral Backdrop Fountain Kit",
+                "category": "Decoration & Aesthetic",
+                "categoryId": "decoration-aesthetic",
+                "dailyRate": 1800,
+                "securityDeposit": 2500,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "36-inch hand-hammered pure brass urli vessel with lotus floating candles, recirculating water pump fountain, brass diyas, and a 10ft yellow marigold backdrop curtain.",
+                "productUrl": "/product.html?id=DEC-01"
+        },
+        {
+                "id": "CLTH-01",
+                "name": "Crimson Velvet Zardozi Embroidered Royal Bridal Lehenga Set",
+                "category": "Occasion-Based Clothing",
+                "categoryId": "occasion-clothing",
+                "dailyRate": 5500,
+                "securityDeposit": 8000,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 8,
+                "imageUrl": "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Heritage micro-velvet kalidar lehenga featuring intricate dabka, zardozi, and resham floral embroidery. Includes matching blouse and dual dupattas (organza veil + velvet shoulder drape).",
+                "productUrl": "/product.html?id=CLTH-01"
+        },
+        {
+                "id": "KTCH-01",
+                "name": "Stainless Steel Roll-Top Chafing Dish & Buffet Food Warmer Set (6 Units)",
+                "category": "Kitchen & Household Equipment",
+                "categoryId": "kitchen-household",
+                "dailyRate": 1800,
+                "securityDeposit": 3000,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Commercial 9-liter food-grade stainless steel roll-top buffet warmers with glass windows, fuel can holders, water pans, and serving tongs. Keeps banquet cuisines hot and fresh.",
+                "productUrl": "/product.html?id=KTCH-01"
+        },
+        {
+                "id": "OTHR-01",
+                "name": "Ultra-Lightweight Aircraft Aluminum Transport Wheelchair",
+                "category": "Others",
+                "categoryId": "others",
+                "dailyRate": 350,
+                "securityDeposit": 1000,
+                "stockCount": 6,
+                "availableUnits": 5,
+                "maintenanceBufferHours": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Foldable 11kg compact transport chair with puncture-proof composite wheels, attendant handbrakes, and memory foam cushioned seat for family celebrations and accessible travel.",
+                "productUrl": "/product.html?id=OTHR-01"
+        },
+        {
+                "id": "ELEC-02",
+                "name": "Apple MacBook Pro 16\" M3 Max Studio Rig (64GB RAM, 2TB SSD)",
+                "category": "Electronics",
+                "categoryId": "electronics",
+                "dailyRate": 2400,
+                "securityDeposit": 6000,
+                "stockCount": 4,
+                "availableUnits": 3,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Top-spec Apple Silicon M3 Max 16-Core CPU with 40-Core GPU, Liquid Retina XDR display, and Final Cut Pro / Adobe Suite installed. Ideal for on-set 4K video editing, color grading, and heavy rendering.",
+                "productUrl": "/product.html?id=ELEC-02"
+        },
+        {
+                "id": "APP-02",
+                "name": "Samsung 324L Double-Door Smart Inverter Frost-Free Refrigerator",
+                "category": "Home Appliances",
+                "categoryId": "home-appliances",
+                "dailyRate": 650,
+                "securityDeposit": 2000,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "324-liter 5-in-1 convertible frost-free refrigerator with digital inverter cooling and twin cooling plus system. Cleaned and pre-chilled for housewarmings and family functions.",
+                "productUrl": "/product.html?id=APP-02"
+        },
+        {
+                "id": "BIKE-02",
+                "name": "Ather 450X Gen 3 High-Performance Electric Smart Scooter",
+                "category": "Bikes, Scooters & Cycles",
+                "categoryId": "bikes-scooters-cycles",
+                "dailyRate": 750,
+                "securityDeposit": 2000,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "maintenanceBufferHours": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Warp-mode enabled high-speed electric scooter with 3.7 kWh battery (146 km TrueRange). Features Google Maps dashboard navigation, fast portable charger, and 2 sanitized helmets.",
+                "productUrl": "/product.html?id=BIKE-02"
+        },
+        {
+                "id": "TRV-02",
+                "name": "Delsey Paris Helium Aero 3-Piece Hardside Polycarbonate Trolley Set",
+                "category": "Travel Essentials",
+                "categoryId": "travel-essentials",
+                "dailyRate": 550,
+                "securityDeposit": 1500,
+                "stockCount": 6,
+                "availableUnits": 5,
+                "maintenanceBufferHours": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Durable 100% virgin polycarbonate hard shells in titanium metallic finish. Includes Cabin (21\"), Medium (25\"), and Large (29\") cases with double-spinner wheels and TSA combination locks.",
+                "productUrl": "/product.html?id=TRV-02"
+        },
+        {
+                "id": "MUS-02",
+                "name": "Fender American Ultra Stratocaster with Fender Mustang GTX Amp",
+                "category": "Musical Instruments",
+                "categoryId": "musical-instruments",
+                "dailyRate": 1800,
+                "securityDeposit": 3500,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "maintenanceBufferHours": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "USA-crafted American Ultra Stratocaster in Cobra Blue with Ultra Noiseless pickups, S-1 switch, and 50W Mustang GTX modeling amplifier with 200 built-in effects and footswitch.",
+                "productUrl": "/product.html?id=MUS-02"
+        },
+        {
+                "id": "CLTH-02",
+                "name": "Ivory Hand-Embroidered Raw Silk Groom Sherwani with Silk Safa & Stole",
+                "category": "Occasion-Based Clothing",
+                "categoryId": "occasion-clothing",
+                "dailyRate": 3800,
+                "securityDeposit": 5000,
+                "stockCount": 4,
+                "availableUnits": 3,
+                "maintenanceBufferHours": 6,
+                "imageUrl": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Ivory pure raw silk royal groom sherwani adorned with micro-pearls and subtle zardozi work along the mandarin collar. Complete with churidar, embroidered zari stole, and ruby kalgi turban.",
+                "productUrl": "/product.html?id=CLTH-02"
+        },
+        {
+                "id": "3",
+                "name": "Artisanal Campfire Feast Cooking Kit",
+                "category": "Kitchen & Household Equipment",
+                "dailyRate": 2200,
+                "securityDeposit": 1500,
+                "stockCount": 6,
+                "availableUnits": 5,
+                "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Pre-seasoned cast iron dutch oven, tripod hanging grill & chef campfire knives.",
+                "productUrl": "/product.html?id=3"
+        },
+        {
+                "id": "4",
+                "name": "Twin Cedar Lakeside Canoes Package",
+                "category": "Travel Essentials",
+                "dailyRate": 5600,
+                "securityDeposit": 4000,
+                "stockCount": 2,
+                "availableUnits": 1,
+                "imageUrl": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Pair of hand-crafted 16ft cedar strip canoes with ash paddles, vests & vehicle rack.",
+                "productUrl": "/product.html?id=4"
+        },
+        {
+                "id": "5",
+                "name": "Alpine Mountain Sauna & Cedar Soak",
+                "category": "Home & Garden Equipment",
+                "dailyRate": 6400,
+                "securityDeposit": 6000,
+                "stockCount": 2,
+                "availableUnits": 1,
+                "imageUrl": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Mobile wood-fired red cedar barrel sauna with Harvia stove, volcanic stones & plunge tub.",
+                "productUrl": "/product.html?id=5"
+        },
+        {
+                "id": "PRJ-01",
+                "name": "Laser Cinema 4K Venue Projector (Optoma CinemaX)",
+                "category": "Event & Wedding Items",
+                "dailyRate": 4200,
+                "securityDeposit": 6000,
+                "stockCount": 3,
+                "availableUnits": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Ultra Short Throw 4K UHD laser projector with 3,000 ANSI lumens & NuForce soundbar.",
+                "productUrl": "/products.html?q=projector",
+                "lumens": "3,000 ANSI Lumens",
+                "resolution": "4K UHD (3840 x 2160)",
+                "bestFor": "College Fests, Auditorium Screenings, Corporate Keynotes"
+        },
+        {
+                "id": "PRJ-02",
+                "name": "Pro Portable Cinema Beam Projector (Anker Nebula Cosmos)",
+                "category": "Party Items",
+                "dailyRate": 2400,
+                "securityDeposit": 3000,
+                "stockCount": 5,
+                "availableUnits": 4,
+                "imageUrl": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Compact 1080p smart projector with 900 ANSI lumens, autofocus & built-in speakers.",
+                "productUrl": "/products.html?q=projector",
+                "lumens": "900 ANSI Lumens",
+                "resolution": "Full HD 1080p",
+                "bestFor": "Outdoor Glamping Nights, Student Hostels, Evening Screenings"
+        },
+        {
+                "id": "COMP-01",
+                "name": "ASUS ProArt StudioBook 16 i9-14900HX RTX 4090 Workstation",
+                "category": "Electronics",
+                "dailyRate": 3200,
+                "securityDeposit": 5000,
+                "stockCount": 4,
+                "availableUnits": 3,
+                "imageUrl": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "24-Core i9, RTX 4090 16GB, 64GB DDR5 & Calman-verified 4K OLED for AI, 3D & video editing.",
+                "productUrl": "/products.html?category=electronics"
+        },
+        {
+                "id": "VEH-01",
+                "name": "Chauffeured Executive Electric Luxury Wedding Sedan",
+                "category": "Bikes, Scooters & Cycles",
+                "dailyRate": 7500,
+                "securityDeposit": 8000,
+                "stockCount": 2,
+                "availableUnits": 2,
+                "imageUrl": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+                "shortDesc": "Executive VIP arrival sedan with floral ribbon trim options for weddings & red-carpet shoots.",
+                "productUrl": "/products.html?category=bikes-scooters-cycles"
         }
-    ];
+];
+    const COPILOT_CATEGORIES = [
+        {
+                "id": "furniture",
+                "name": "Furniture",
+                "icon": "🛋️",
+                "description": "Beds, study tables, dining tables, sofas, recliners, ergonomic chairs, wardrobes & swings"
+        },
+        {
+                "id": "home-appliances",
+                "name": "Home Appliances",
+                "icon": "❄️",
+                "description": "Refrigerators, washing machines, ACs, air fryers, water purifiers, microwaves & inverters"
+        },
+        {
+                "id": "event-wedding",
+                "name": "Event & Wedding Items",
+                "icon": "🎉",
+                "description": "Tents, mandaps, stage setups, sound systems, DJ sets, LED screens, backdrops & catering utensils"
+        },
+        {
+                "id": "bikes-scooters-cycles",
+                "name": "Bikes, Scooters & Cycles",
+                "icon": "🚴",
+                "description": "Geared bikes, electric scooters, e-bikes, mountain bicycles, cars, tempos & riding gear"
+        },
+        {
+                "id": "electronics",
+                "name": "Electronics",
+                "icon": "⚡",
+                "description": "Laptops, tablets, 4K cameras, lenses, gaming consoles, VR headsets, monitors & podcast mics"
+        },
+        {
+                "id": "party-items",
+                "name": "Party Items",
+                "icon": "🎈",
+                "description": "Costumes, props, balloon arch kits, birthday decor, photo booths, karaoke sets & disco lights"
+        },
+        {
+                "id": "home-garden",
+                "name": "Home & Garden Equipment",
+                "icon": "🌱",
+                "description": "Planters, garden tools, vertical garden stands, shade nets, compost bins & lawn mowers"
+        },
+        {
+                "id": "books-study",
+                "name": "Books & Study Material",
+                "icon": "📚",
+                "description": "Textbooks, UPSC/GATE/NEET guides, college books, novels, scientific calculators & study tools"
+        },
+        {
+                "id": "travel-essentials",
+                "name": "Travel Essentials",
+                "icon": "🧳",
+                "description": "Suitcases, rucksacks, camping tents, trekking gear, sleeping bags, winter wear & GPS devices"
+        },
+        {
+                "id": "musical-instruments",
+                "name": "Musical Instruments",
+                "icon": "🎸",
+                "description": "Acoustic/electric guitars, keyboards, harmoniums, tablas, drums, flutes, violins & DJ controllers"
+        },
+        {
+                "id": "beauty-styling",
+                "name": "Beauty & Personal Styling",
+                "icon": "💄",
+                "description": "Illuminated mirrors, hair straighteners, curlers, face steamers, bridal vanity boxes & ring lights"
+        },
+        {
+                "id": "jewellery-accessories",
+                "name": "Jewellery & Accessories",
+                "icon": "💎",
+                "description": "Bridal sets, chokers, kundan, polki, rani haar, jhumkas, maang tikkas, kadas & silver jewellery"
+        },
+        {
+                "id": "decoration-aesthetic",
+                "name": "Decoration & Aesthetic",
+                "icon": "✨",
+                "description": "Neon signs, aesthetic mirrors, tapestries, fairy lights, rugs, floor lamps, vases & festival decor"
+        },
+        {
+                "id": "occasion-clothing",
+                "name": "Occasion-Based Clothing",
+                "icon": "👗",
+                "description": "Bridal lehengas, sherwanis, designer silk sarees, tuxedos, blazer sets & photoshoot couture"
+        },
+        {
+                "id": "kitchen-household",
+                "name": "Kitchen & Household Equipment",
+                "icon": "🍳",
+                "description": "Cookware sets, pressure cookers, large serving vessels, dining sets, dispensers & cleaning tools"
+        },
+        {
+                "id": "others",
+                "name": "Others",
+                "icon": "⚡",
+                "description": "Fitness treadmills, dumbbells, wheelchairs, oxygen concentrators, pet carriers & power tools"
+        }
+];
+    const COPILOT_OCCASIONS = [
+        {
+                "id": "birthday-party",
+                "name": "Birthday Party",
+                "icon": "🎂"
+        },
+        {
+                "id": "anniversary",
+                "name": "Anniversary",
+                "icon": "🥂"
+        },
+        {
+                "id": "engagement",
+                "name": "Engagement",
+                "icon": "💍"
+        },
+        {
+                "id": "wedding",
+                "name": "Wedding",
+                "icon": "💒"
+        },
+        {
+                "id": "haldi",
+                "name": "Haldi",
+                "icon": "🌼"
+        },
+        {
+                "id": "mehendi",
+                "name": "Mehendi",
+                "icon": "🌿"
+        },
+        {
+                "id": "sangeet",
+                "name": "Sangeet",
+                "icon": "🎶"
+        },
+        {
+                "id": "baby-shower",
+                "name": "Baby Shower",
+                "icon": "🍼"
+        },
+        {
+                "id": "college-party",
+                "name": "College Party",
+                "icon": "🎉"
+        },
+        {
+                "id": "college-farewell",
+                "name": "College Farewell",
+                "icon": "🎓"
+        },
+        {
+                "id": "photoshoot",
+                "name": "Photoshoot",
+                "icon": "📸"
+        },
+        {
+                "id": "pre-wedding-shoot",
+                "name": "Pre-Wedding Shoot",
+                "icon": "✨"
+        },
+        {
+                "id": "housewarming",
+                "name": "Housewarming",
+                "icon": "🏡"
+        },
+        {
+                "id": "festivals",
+                "name": "Festivals",
+                "icon": "🪔"
+        },
+        {
+                "id": "special-celebrations",
+                "name": "Special Celebrations",
+                "icon": "🌟"
+        }
+];
+    const COPILOT_POLICIES = {
+        "platformName": "TechMinds Rental Management Platform (Rentique)",
+        "effectiveDate": "22 October 2026",
+        "currency": "INR",
+        "durationDiscounts": {
+                "1_to_2_days": "0% (Standard Daily Rate)",
+                "3_to_6_days": "10% Multi-Day Discount",
+                "7_to_13_days": "18% Weekly Saver Discount (Weekly option appears for >7 days)",
+                "14_plus_days": "25% Extended Lease Discount"
+        },
+        "turnaroundBufferHours": 4,
+        "lateReturnPenalty": "15% of applicable daily rental rate per overdue day",
+        "cleaningFeeExample": "Up to ₹500 proposed example for excessive cleaning where justified & disclosed",
+        "paymentGateway": "YouPI-PG Direct UPI (Full Rental + Deposit, Deposit Escrow Only, or ₹0 Confirm)",
+        "loginRequirement": "Customer account login is required before booking or paying.",
+        "ownerPortalSync": "Confirmed orders sync in real time to Owner Operations, Inventory, Stats, and Reports.",
+        "legalAndGrievance": {
+                "digitalContracts": "Section 10A of the Information Technology Act, 2000",
+                "privacy": "Digital Personal Data Protection Act, 2023",
+                "grievanceSla": "Acknowledgement within 48 hours; redressal within 1 month (Consumer Protection E-Commerce Rules, 2020)"
+        }
+};
+    const COPILOT_KNOWLEDGE_FAQS = [
+        {
+                "id": "faq-youpi-payment",
+                "keywords": [
+                        "upi",
+                        "youpi",
+                        "razorpay",
+                        "pay online",
+                        "qr code",
+                        "utr",
+                        "zero pay",
+                        "0 rupee"
+                ],
+                "answer": "**YouPI-PG Direct UPI Payments**:\nRentique accepts direct UPI via **YouPI-PG** (GPay, PhonePe, Paytm, BHIM) with three flexible options:\n• **Full Rental + Security Deposit**: Settled upfront with zero pickup balance.\n• **Security Deposit Escrow Only**: Pay the refundable deposit online and rental charges at pickup.\n• **₹0 Direct UPI Confirm**: Waive payable during testing/zero-pay mode and confirm immediately.\n• **Login Required**: You must be signed in before creating a UPI session or confirming payment."
+        },
+        {
+                "id": "faq-direct-booking",
+                "keywords": [
+                        "direct book",
+                        "book directly",
+                        "book inside",
+                        "how to book",
+                        "instant book"
+                ],
+                "productIds": [
+                        "1",
+                        "FURN-01"
+                ],
+                "expandBooking": true,
+                "answer": "**Direct Booking Inside AI Copilot**:\nYou can reserve equipment right here without leaving the page:\n1. Click **Book Directly** on any card below.\n2. Choose your **Start & End dates** (live availability checks automatically).\n3. Select your payment mode, accept the **TechMinds Terms**, and confirm via **YouPI UPI**."
+        },
+        {
+                "id": "faq-discounts-billing",
+                "keywords": [
+                        "discount",
+                        "weekly",
+                        "monthly",
+                        "10%",
+                        "18%",
+                        "25%",
+                        "price breakdown",
+                        "tier"
+                ],
+                "answer": "**Transparent Duration Discounts & Billing Rules**:\n• **1–2 Days**: Standard Daily Rate (`Daily` billing shown).\n• **3–6 Days**: **10% Multi-Day Discount** automatically applied.\n• **7+ Days**: **Weekly** option unlocks with **18% Weekly Saver Discount**.\n• **14+ Days**: **25% Extended Lease Discount** applied to eligible base rental charges.\n*Note: Switching Daily/Weekly billing keeps your chosen booking dates unchanged.*"
+        },
+        {
+                "id": "faq-late-cleaning-buffer",
+                "keywords": [
+                        "late fee",
+                        "overdue",
+                        "15%",
+                        "buffer",
+                        "turnaround",
+                        "cleaning",
+                        "damage",
+                        "500"
+                ],
+                "answer": "**Turnaround Buffer, Inspection & Late Policy (TechMinds Terms)**:\n• **4-Hour Buffer**: Every booking includes a mandatory 4-hour turnaround buffer between rentals for sanitization & diagnostics.\n• **Late Returns**: Overdue items accrue **15% of the daily rental rate per overdue day**.\n• **Return Grading**: Pristine (no charge), Minor Wear / Excess Cleaning (proposed ₹500 example where disclosed), or Evidenced Damage.\n• **Formula**: `Net Refund = Security Deposit − Valid Late Fees − Valid Cleaning Fees − Valid Damage`."
+        },
+        {
+                "id": "faq-legal-terms",
+                "keywords": [
+                        "terms",
+                        "conditions",
+                        "legal",
+                        "privacy",
+                        "dpdp",
+                        "grievance",
+                        "complaint",
+                        "section 10a",
+                        "signature"
+                ],
+                "answer": "**TechMinds Legal, Privacy & Consumer Protections**:\n• **Digital Contracts**: Electronic acceptance is recognised under Section 10A of the IT Act, 2000.\n• **Privacy**: Personal data is handled under the Digital Personal Data Protection Act, 2023.\n• **Grievance SLA**: Consumer complaints are acknowledged within **48 hours** and addressed within **1 month** under the Consumer Protection (E-Commerce) Rules, 2020.\nFull 21-clause terms are displayed at `/terms.html` and inside Checkout's Digital Rental Agreement."
+        },
+        {
+                "id": "faq-bikes-ev",
+                "keywords": [
+                        "bike",
+                        "scooter",
+                        "ather",
+                        "royal enfield",
+                        "hunter",
+                        "two wheeler",
+                        "ev scooter",
+                        "ride"
+                ],
+                "productIds": [
+                        "BIKE-01",
+                        "BIKE-02"
+                ],
+                "answer": "**Two-Wheelers, Scooters & EV Rentals**:\nWe offer both petrol cruisers and smart electric scooters with helmets and GPS tracking:\n• **Royal Enfield Hunter 350** (`BIKE-01`): ₹1,200/day • 349cc city cruiser.\n• **Ather 450X Gen 3 EV Scooter** (`BIKE-02`): ₹750/day • Smart touchscreen dashboard & fast charging."
+        },
+        {
+                "id": "faq-bridal-jewellery",
+                "keywords": [
+                        "lehenga",
+                        "sherwani",
+                        "bridal",
+                        "groom",
+                        "jewellery",
+                        "jewelry",
+                        "kundan",
+                        "polki",
+                        "choker",
+                        "outfit",
+                        "clothing"
+                ],
+                "productIds": [
+                        "CLTH-01",
+                        "CLTH-02",
+                        "JWL-01"
+                ],
+                "answer": "**Bridal Couture, Groom Sherwanis & Heritage Jewellery**:\n• **Crimson Zardozi Bridal Lehenga** (`CLTH-01`): ₹5,500/day • Custom fitting & dry-clean included.\n• **Ivory Raw Silk Groom Sherwani** (`CLTH-02`): ₹3,800/day • Includes silk safa & stole.\n• **Kundan Polki Choker & Matha Patti** (`JWL-01`): ₹3,200/day • Handcrafted heritage bridal set."
+        },
+        {
+                "id": "faq-music-instruments",
+                "keywords": [
+                        "piano",
+                        "yamaha",
+                        "guitar",
+                        "fender",
+                        "musical",
+                        "instrument",
+                        "band"
+                ],
+                "productIds": [
+                        "MUS-01",
+                        "MUS-02"
+                ],
+                "answer": "**Musical Instruments & Studio Gear**:\n• **Yamaha Clavinova CLP-745 Digital Grand Piano** (`MUS-01`): ₹2,500/day • 88-key GrandTouch weighted keys.\n• **Fender American Ultra Stratocaster + GTX Amp** (`MUS-02`): ₹1,800/day • Ready for live stage or studio."
+        },
+        {
+                "id": "faq-books-study",
+                "keywords": [
+                        "book",
+                        "upsc",
+                        "study",
+                        "exam",
+                        "textbook",
+                        "library",
+                        "notes"
+                ],
+                "productIds": [
+                        "BOOK-01",
+                        "ELEC-02"
+                ],
+                "answer": "**Books & Study Material**:\n• **UPSC Civil Services Complete Master Reference Library** (`BOOK-01`): Only **₹250/day** (25% off on 14+ day study leases!).\nPair it with an ergonomic chair or MacBook Pro workstation (`ELEC-02`) for exam prep."
+        },
+        {
+                "id": "faq-beauty-decor",
+                "keywords": [
+                        "beauty",
+                        "dyson",
+                        "airwrap",
+                        "hair",
+                        "styling",
+                        "decor",
+                        "urli",
+                        "brass",
+                        "fountain"
+                ],
+                "productIds": [
+                        "BTY-01",
+                        "DEC-01"
+                ],
+                "answer": "**Beauty Styling & Event Aesthetics**:\n• **Dyson Airwrap Multi-Styler Complete Long** (`BTY-01`): ₹850/day • Ideal for weddings & shoots.\n• **Antique Brass Urli & Floral Backdrop Kit** (`DEC-01`): ₹1,800/day • Instant festive entrance focal piece."
+        },
+        {
+                "id": "faq-garden-kitchen-care",
+                "keywords": [
+                        "garden",
+                        "lawn",
+                        "mower",
+                        "wheelchair",
+                        "medical",
+                        "chafing",
+                        "buffet",
+                        "catering",
+                        "fridge",
+                        "refrigerator"
+                ],
+                "productIds": [
+                        "GRDN-01",
+                        "OTHR-01",
+                        "KTCH-01",
+                        "APP-02"
+                ],
+                "answer": "**Home, Garden, Catering & Assistive Rentals**:\n• **Husqvarna Automower 415X Lawn Mower** (`GRDN-01`): ₹950/day\n• **Buffet Roll-Top Chafing Dish Set (6 Units)** (`KTCH-01`): ₹1,800/day\n• **Lightweight Aluminum Transport Wheelchair** (`OTHR-01`): ₹350/day\n• **Samsung 324L Smart Inverter Refrigerator** (`APP-02`): ₹650/day"
+        },
+        {
+                "id": "faq-owner-portal",
+                "keywords": [
+                        "owner",
+                        "admin",
+                        "portal",
+                        "gantt",
+                        "dispatch",
+                        "inventory sync"
+                ],
+                "answer": "**Owner Portal & Live Inventory Synchronization**:\nWhenever a logged-in customer completes a booking via Checkout or AI Copilot **Direct Booking**, unit custody, revenue KPIs, Operations Dispatch queues, and Inventory Gantt slots update immediately across `/dashboard.html`, `/admin-operations.html`, `/admin-inventory.html`, and `/admin-reports.html`."
+        }
+];
+    // <MORE_DATA_END>
 
     // =========================================================================
     // 2. STYLESHEET INJECTION (Scoped strictly to .copilot-* to preserve UI)
@@ -911,12 +1619,14 @@
         }
     }
 
-    // Helper to get active catalog
+    // Helper to get active catalog (merges live RentFlowCatalog with enriched MOCK_CATALOG)
     function getActiveCatalog() {
+        const merged = new Map();
+        MOCK_CATALOG.forEach(p => merged.set(String(p.id), p));
         if (window.RentFlowCatalog && Array.isArray(window.RentFlowCatalog.rawProducts)) {
-            return window.RentFlowCatalog.rawProducts;
+            window.RentFlowCatalog.rawProducts.forEach(p => merged.set(String(p.id), { ...(merged.get(String(p.id)) || {}), ...p }));
         }
-        return MOCK_CATALOG;
+        return Array.from(merged.values());
     }
 
     function getDefaultDates(days = 3) {
@@ -1275,6 +1985,23 @@
 
 Try selecting one of the suggested prompts below, or type your equipment needs!`
             };
+        }
+
+        // Match extended Python-generated Knowledge FAQs & Sector Guides
+        if (Array.isArray(COPILOT_KNOWLEDGE_FAQS) && COPILOT_KNOWLEDGE_FAQS.length > 0) {
+            for (const faq of COPILOT_KNOWLEDGE_FAQS) {
+                const hit = Array.isArray(faq.keywords) && faq.keywords.some(kw => q.includes(kw));
+                if (hit) {
+                    const faqProds = Array.isArray(faq.productIds) && faq.productIds.length > 0
+                        ? faq.productIds.map(id => catalog.find(p => String(p.id) === String(id))).filter(Boolean)
+                        : [];
+                    return {
+                        text: faq.answer,
+                        products: faqProds.length > 0 ? faqProds.slice(0, 2) : undefined,
+                        expandBooking: Boolean(faq.expandBooking)
+                    };
+                }
+            }
         }
 
         // Dynamic Heuristic Response based on User Query & Catalog Matching
