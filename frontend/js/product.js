@@ -101,11 +101,15 @@ async function initProductPage() {
                 });
             });
 
-            // Multi-Unit Schedule Display
-            document.getElementById('rate-hourly').innerText = `₹${(product.hourlyRate || 500).toLocaleString()}`;
-            document.getElementById('rate-daily').innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
-            document.getElementById('rate-weekly').innerText = `₹${(product.weeklyRate || 18000).toLocaleString()}`;
-            document.getElementById('rate-monthly').innerText = `₹${(product.monthlyRate || 65000).toLocaleString()}`;
+            // Multi-Unit Schedule Display (guarded)
+            const hourlyEl = document.getElementById('rate-hourly');
+            const dailyEl = document.getElementById('rate-daily');
+            const weeklyEl = document.getElementById('rate-weekly');
+            const monthlyEl = document.getElementById('rate-monthly');
+            if (hourlyEl) hourlyEl.innerText = `₹${(product.hourlyRate || 500).toLocaleString()}`;
+            if (dailyEl) dailyEl.innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
+            if (weeklyEl) weeklyEl.innerText = `₹${(product.weeklyRate || 18000).toLocaleString()}`;
+            if (monthlyEl) monthlyEl.innerText = `₹${(product.monthlyRate || 65000).toLocaleString()}`;
             document.getElementById('sidebar-unit-rate').innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
 
             // Technical Specifications Render
@@ -364,9 +368,27 @@ async function initProductPage() {
             // -----------------------------------------------------------------
             // 6. Billing Period Selection & Interactive Multi-Unit Schedule Sync
             // -----------------------------------------------------------------
-            function selectBillingPeriod(period, updateDates = true) {
-                if (!['hourly', 'daily', 'weekly', 'monthly'].includes(period)) return;
+            function updateBillingPeriodVisibility(curDays) {
+                const showWeekly = curDays > 7;
+                const weeklyBtn = document.querySelector('.billing-period-btn[data-period="weekly"]');
+                const weeklyCard = document.getElementById('tier-weekly-card');
+                if (weeklyBtn) weeklyBtn.style.display = showWeekly ? '' : 'none';
+                if (weeklyCard) weeklyCard.style.display = showWeekly ? '' : 'none';
+
+                if (!showWeekly && currentBillingPeriod !== 'daily') {
+                    currentBillingPeriod = 'daily';
+                }
+            }
+
+            function selectBillingPeriod(period, triggerRecalc = true) {
+                const curDays = getDaysBetween(startDateInput.value, endDateInput.value);
+                if (period === 'weekly' && curDays <= 7) {
+                    period = 'daily';
+                }
+                if (!['daily', 'weekly'].includes(period)) period = 'daily';
                 currentBillingPeriod = period;
+
+                updateBillingPeriodVisibility(curDays);
 
                 // 1. Sync right-side billing period buttons
                 const billingButtons = document.querySelectorAll('.billing-period-btn');
@@ -381,18 +403,12 @@ async function initProductPage() {
                 const targetCard = document.getElementById(`tier-${period}-card`);
                 if (targetCard) targetCard.classList.add('active');
 
-                // 3. Update sidebar unit rate and billing unit text
+                // 3. Update sidebar unit rate and billing unit text (never alter user's booking dates)
                 let rate = (product && product.dailyRate) ? product.dailyRate : 3500;
                 let sub = 'per day';
-                if (period === 'hourly') {
-                    rate = (product && product.hourlyRate) ? product.hourlyRate : 500;
-                    sub = 'per hour';
-                } else if (period === 'weekly') {
+                if (period === 'weekly') {
                     rate = (product && product.weeklyRate) ? product.weeklyRate : 18000;
                     sub = 'per week';
-                } else if (period === 'monthly') {
-                    rate = (product && product.monthlyRate) ? product.monthlyRate : 65000;
-                    sub = 'per month';
                 }
 
                 const sidebarRateEl = document.getElementById('sidebar-unit-rate');
@@ -400,59 +416,42 @@ async function initProductPage() {
                 if (sidebarRateEl) sidebarRateEl.innerText = `₹${rate.toLocaleString()}`;
                 if (sidebarSubEl) sidebarSubEl.innerText = sub;
 
-                // 4. Intelligently sync rental duration to match the chosen plan if updateDates is true
-                if (updateDates) {
-                    if (period === 'monthly' && selectedDurationDays < 30) {
-                        setDesiredDuration(30);
-                    } else if (period === 'weekly' && (selectedDurationDays < 7 || selectedDurationDays >= 30)) {
-                        setDesiredDuration(7);
-                    } else if (period === 'daily' && (selectedDurationDays < 1 || selectedDurationDays >= 7)) {
-                        setDesiredDuration(4);
-                    } else if (period === 'hourly' && selectedDurationDays > 1) {
-                        setDesiredDuration(1);
-                    } else {
-                        recalculateEstimate();
-                    }
-                } else {
+                if (triggerRecalc) {
                     recalculateEstimate();
                 }
             }
 
             function syncPeriodFromDuration(curDays) {
-                if (currentBillingPeriod === 'hourly' && curDays <= 1) return;
-                let target = 'daily';
-                if (curDays >= 30) target = 'monthly';
-                else if (curDays >= 7) target = 'weekly';
+                updateBillingPeriodVisibility(curDays);
+                const target = (curDays > 7 && currentBillingPeriod === 'weekly') ? 'weekly' : 'daily';
                 selectBillingPeriod(target, false);
             }
 
-            // Bind click listeners on the right sidebar billing buttons
+            // Bind click listeners on the right sidebar billing buttons (keeps dates unchanged)
             const billingButtons = document.querySelectorAll('.billing-period-btn');
             billingButtons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     const period = btn.getAttribute('data-period');
-                    selectBillingPeriod(period, true);
+                    selectBillingPeriod(period);
                 });
             });
 
-            // Bind click and keyboard listeners on the 4 Multi-Unit Pricing Schedule cards
+            // Bind click and keyboard listeners on the Daily & Weekly schedule cards
             const tierCardMap = [
-                { id: 'tier-hourly-card', period: 'hourly' },
                 { id: 'tier-daily-card', period: 'daily' },
-                { id: 'tier-weekly-card', period: 'weekly' },
-                { id: 'tier-monthly-card', period: 'monthly' }
+                { id: 'tier-weekly-card', period: 'weekly' }
             ];
 
             tierCardMap.forEach(item => {
                 const el = document.getElementById(item.id);
                 if (el) {
                     el.addEventListener('click', () => {
-                        selectBillingPeriod(item.period, true);
+                        selectBillingPeriod(item.period);
                     });
                     el.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            selectBillingPeriod(item.period, true);
+                            selectBillingPeriod(item.period);
                         }
                     });
                 }
@@ -548,14 +547,9 @@ async function initProductPage() {
                 let discountPercent = 0;
                 let discountName = '';
 
-                if (currentBillingPeriod === 'hourly') {
-                    baseRental = (product.hourlyRate || 500) * diffHours * selectedQuantity;
-                } else if (currentBillingPeriod === 'weekly') {
+                if (currentBillingPeriod === 'weekly') {
                     const weeks = Math.max(1, Math.ceil(diffDays / 7));
                     baseRental = (product.weeklyRate || 18000) * weeks * selectedQuantity;
-                } else if (currentBillingPeriod === 'monthly') {
-                    const months = Math.max(1, Math.ceil(diffDays / 30));
-                    baseRental = (product.monthlyRate || 65000) * months * selectedQuantity;
                 } else {
                     // Daily with duration tier discounts (from MAIN_PLAN.md)
                     baseRental = (product.dailyRate || 3500) * diffDays * selectedQuantity;

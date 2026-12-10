@@ -134,26 +134,16 @@
                                     👆 Click any tier to select
                                 </span>
                             </div>
-                            <div class="price-matrix-grid">
-                                <div class="price-matrix-card" id="tier-hourly-card" role="button" tabindex="0" title="Click to select Hourly schedule (Short Shoot)">
-                                    <div class="price-matrix-title">Hourly</div>
-                                    <div class="price-matrix-val" id="rate-hourly">₹500</div>
-                                    <span style="font-size: 0.72rem; color: var(--text-muted);">Short Shoot</span>
-                                </div>
+                            <div class="price-matrix-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
                                 <div class="price-matrix-card active" id="tier-daily-card" role="button" tabindex="0" title="Click to select Daily schedule (Standard)">
                                     <div class="price-matrix-title">Daily</div>
                                     <div class="price-matrix-val" id="rate-daily">₹3,500</div>
                                     <span style="font-size: 0.72rem; color: var(--gold-600); font-weight: 700;">Standard</span>
                                 </div>
-                                <div class="price-matrix-card" id="tier-weekly-card" role="button" tabindex="0" title="Click to select Weekly schedule (18% Saver)">
+                                <div class="price-matrix-card" id="tier-weekly-card" role="button" tabindex="0" style="display: none;" title="Click to select Weekly schedule (Available for 8+ days)">
                                     <div class="price-matrix-title">Weekly</div>
                                     <div class="price-matrix-val" id="rate-weekly">₹18,000</div>
-                                    <span style="font-size: 0.72rem; color: #10b981; font-weight: 700;">18% Saver</span>
-                                </div>
-                                <div class="price-matrix-card" id="tier-monthly-card" role="button" tabindex="0" title="Click to select Monthly schedule (25% Saver)">
-                                    <div class="price-matrix-title">Monthly</div>
-                                    <div class="price-matrix-val" id="rate-monthly">₹65,000</div>
-                                    <span style="font-size: 0.72rem; color: #10b981; font-weight: 700;">25% Saver</span>
+                                    <span style="font-size: 0.72rem; color: #10b981; font-weight: 700;">8+ Days Saver</span>
                                 </div>
                             </div>
                         </div>
@@ -330,11 +320,9 @@
                             <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
                                 2. Billing Period
                             </label>
-                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px;">
-                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="hourly" style="padding: 6px 4px; font-size: 0.8rem;">Hourly</button>
-                                <button type="button" class="btn btn-primary billing-period-btn" data-period="daily" style="padding: 6px 4px; font-size: 0.8rem;">Daily</button>
-                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="weekly" style="padding: 6px 4px; font-size: 0.8rem;">Weekly</button>
-                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="monthly" style="padding: 6px 4px; font-size: 0.8rem;">Monthly</button>
+                            <div id="billing-period-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 6px;">
+                                <button type="button" class="btn btn-primary billing-period-btn" data-period="daily" style="padding: 8px 6px; font-size: 0.85rem;">Daily</button>
+                                <button type="button" class="btn btn-secondary billing-period-btn" data-period="weekly" style="padding: 8px 6px; font-size: 0.85rem; display: none;">Weekly</button>
                             </div>
                         </div>
 
