@@ -528,6 +528,108 @@
             line-height: 1.35;
         }
 
+        .copilot-btn-direct-book {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .copilot-btn-direct-book:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+        }
+        .copilot-btn-direct-book:disabled { opacity: 0.6; cursor: wait; }
+
+        .copilot-book-box {
+            display: none;
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            font-size: 0.74rem;
+        }
+        body.dark-theme .copilot-book-box {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .copilot-book-box.open { display: block; }
+
+        .copilot-book-summary {
+            background: var(--bg-surface, #ffffff);
+            border: 1px solid var(--border-color, #e7e5e4);
+            border-radius: 8px;
+            padding: 7px 9px;
+            margin: 6px 0;
+            font-size: 0.72rem;
+            line-height: 1.45;
+        }
+        body.dark-theme .copilot-book-summary {
+            background: #14120e;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .copilot-book-select, .copilot-book-utr {
+            width: 100%;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color, #d6d3d1);
+            background: var(--bg-surface, #ffffff);
+            color: var(--text-main, #1c1917);
+            font-size: 0.73rem;
+            font-family: inherit;
+            margin: 5px 0;
+        }
+        body.dark-theme .copilot-book-select, body.dark-theme .copilot-book-utr {
+            background: #14120e;
+            color: #f5f5f4;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .copilot-book-youpi-step {
+            display: none;
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--bg-surface, #ffffff);
+            border: 1px dashed rgba(212, 175, 55, 0.5);
+            text-align: center;
+        }
+        body.dark-theme .copilot-book-youpi-step {
+            background: #14120e;
+        }
+        .copilot-book-youpi-step.open { display: block; }
+
+        .copilot-book-qr svg {
+            width: 118px;
+            height: 118px;
+            margin: 4px auto;
+            display: block;
+            background: #ffffff;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .copilot-book-receipt {
+            display: none;
+            margin-top: 8px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            font-size: 0.74rem;
+            line-height: 1.45;
+        }
+        .copilot-book-receipt.open { display: block; }
+
         .copilot-card-compare-btn {
             background: var(--bg-muted, #f7f5f0);
             color: var(--text-main, #1c1917);
@@ -797,6 +899,7 @@
                 badge: '✦ AI Rental Concierge',
                 defaultGreeting: `Welcome to Rentique. I can recommend camera kits, event setups, student essentials, and calculate duration discounts. What can I help you find today?`,
                 chips: [
+                    'Direct book Sony FX3 right here.',
                     'Check availability & buy Sony FX3.',
                     'Find a professional camera for a weekend.',
                     'I need furniture for a student hostel.',
@@ -854,10 +957,17 @@
         };
     }
 
-    async function buyProductDirectly(product, opts = {}) {
-        const authToken = localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token');
-        const authUser = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
+    function getCopilotAuth() {
+        const authToken = localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token') || '';
+        const authUserRaw = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user') || '';
+        let authUser = null;
+        if (authUserRaw) {
+            try { authUser = JSON.parse(authUserRaw); } catch (e) { authUser = { email: 'customer@rentique.com', name: 'Customer' }; }
+        }
+        return { authToken, authUser, isLoggedIn: Boolean(authToken && authUser) };
+    }
 
+    function computeBookingPricing(product, opts = {}) {
         const defaults = getDefaultDates(3);
         const startDate = opts.startDate || defaults.startDate;
         const endDate = opts.endDate || defaults.endDate;
@@ -884,15 +994,45 @@
             }
         }
 
+        const payMode = opts.paymentMode || 'FULL_UPFRONT';
+        const isZeroDemo = payMode === 'ZERO_DEMO';
+        const apiOption = payMode === 'DEPOSIT_ESCROW' ? 'DEPOSIT_ESCROW' : 'FULL_UPFRONT';
+        const chargeAmount = isZeroDemo ? 0 : (apiOption === 'DEPOSIT_ESCROW' ? deposit : totalPayable);
+
+        return {
+            startDate,
+            endDate,
+            diffDays,
+            dailyRate,
+            subtotal,
+            discount,
+            deposit,
+            totalPayable,
+            payMode,
+            apiOption,
+            isZeroDemo,
+            chargeAmount
+        };
+    }
+
+    async function createCopilotQuotation(product, pricing) {
         let quoteId = `QTE-AI-${Date.now().toString(36).toUpperCase()}`;
+        let subtotal = pricing.subtotal;
+        let discount = pricing.discount;
+        let totalPayable = pricing.totalPayable;
+
         try {
+            const { authToken } = getCopilotAuth();
             const res = await fetch('/api/quotations', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+                },
                 body: JSON.stringify({
                     productId: String(product.id || product._id),
-                    startDate,
-                    endDate,
+                    startDate: pricing.startDate,
+                    endDate: pricing.endDate,
                     quantity: 1
                 })
             });
@@ -907,28 +1047,41 @@
             }
         } catch (e) { }
 
+        const quotationObj = {
+            quotationId: quoteId,
+            quotationNumber: quoteId,
+            productId: product.id || product._id,
+            productName: product.name,
+            category: product.category || 'Rental Fleet',
+            startDate: pricing.startDate,
+            endDate: pricing.endDate,
+            durationDays: pricing.diffDays,
+            quantity: 1,
+            items: [{ productId: product.id || product._id, productName: product.name, quantity: 1 }],
+            subtotal,
+            segmentDiscount: discount,
+            securityDeposit: pricing.deposit,
+            totalPayable
+        };
+
         try {
-            sessionStorage.setItem('rentflow_active_quotation', JSON.stringify({
-                quotationId: quoteId,
-                productId: product.id || product._id,
-                productName: product.name,
-                category: product.category || 'Rental Fleet',
-                startDate,
-                endDate,
-                durationDays: diffDays,
-                quantity: 1,
-                subtotal,
-                segmentDiscount: discount,
-                securityDeposit: deposit,
-                totalPayable
-            }));
+            sessionStorage.setItem('rentflow_active_quotation', JSON.stringify(quotationObj));
         } catch (e) { }
+
+        return quotationObj;
+    }
+
+    async function buyProductDirectly(product, opts = {}) {
+        const { isLoggedIn } = getCopilotAuth();
+        const pricing = computeBookingPricing(product, opts);
+        const quotationObj = await createCopilotQuotation(product, pricing);
+        const quoteId = quotationObj.quotationId;
 
         const checkoutBase = window.location.pathname.endsWith('.html')
             ? `/checkout.html?quoteId=${encodeURIComponent(quoteId)}`
             : `/checkout/${encodeURIComponent(quoteId)}`;
 
-        if (!authToken || !authUser) {
+        if (!isLoggedIn) {
             alert('Please log in first to buy this product.');
             window.location.href = `/login.html?redirect=${encodeURIComponent(checkoutBase)}`;
             return;
@@ -946,18 +1099,22 @@
 
         const findProd = (id) => catalog.find(p => p.id === String(id)) || catalog[0];
 
-        // Availability & Direct Buy Queries
-        if (q.includes('availab') || q.includes('in stock') || q.includes('buy ') || q.includes('book ')) {
-            const words = q.split(/\s+/).filter(w => w.length > 2 && !['check', 'availability', 'available', 'buy', 'book', 'now', 'for', 'the', 'and', 'can'].includes(w));
+        // Availability, Direct Booking & Direct Buy Queries
+        if (q.includes('availab') || q.includes('in stock') || q.includes('buy ') || q.includes('book') || q.includes('reserve')) {
+            const words = q.split(/\s+/).filter(w => w.length > 2 && !['check', 'availability', 'available', 'direct', 'directly', 'buy', 'book', 'booking', 'reserve', 'right', 'here', 'now', 'for', 'the', 'and', 'can'].includes(w));
             const matched = catalog.filter(p => {
                 const text = `${p.name || ''} ${p.category || ''} ${p.shortDesc || ''}`.toLowerCase();
                 return words.some(w => text.includes(w));
             });
             const picks = (matched.length > 0 ? matched : [catalog[0]]).slice(0, 2);
+            const isDirectBook = /direct|book|reserve/i.test(q);
             return {
-                text: `You can check live dates and buy directly right here! Use **Check Availability** on the card below to verify stock for your dates, or click **Buy Now →** to jump straight to checkout.`,
+                text: isDirectBook
+                    ? `You can **book directly inside this chat**! Select your dates, payment option, and confirm via YouPI UPI below — or click **Checkout →** for full-page contract signing.`
+                    : `You can check live dates, **Book Directly** inside this chat, or click **Checkout →** to jump straight to checkout.`,
                 products: picks,
-                expandAvailability: true
+                expandBooking: isDirectBook,
+                expandAvailability: !isDirectBook
             };
         }
 
@@ -1356,11 +1513,13 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                         return words.some(w => n.includes(w) || c.includes(w));
                     }).slice(0, 2);
 
-                    const isAvailIntent = /availab|in stock|check dates|\bbuy\b|\bbook\b/i.test(text);
+                    const isDirectBookIntent = /\bdirect(ly)?\s*book\b|\bbook\b|\breserve\b/i.test(text);
+                    const isAvailIntent = /availab|in stock|check dates|\bbuy\b|\bbook\b|\breserve\b/i.test(text);
                     appendAiResponse({
                         text: data.reply,
                         products: matchedProds.length > 0 ? matchedProds : (isAvailIntent ? [catalog[0]] : null),
-                        expandAvailability: isAvailIntent,
+                        expandBooking: isDirectBookIntent,
+                        expandAvailability: isAvailIntent && !isDirectBookIntent,
                         source: data.source || 'gemini-3.5-flash-lite'
                     });
                 } else {
@@ -1398,12 +1557,15 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                     ${formatMarkdownText(resp.text)}
             `;
 
-            // If products are recommended, render product cards with Direct Buy + Live Availability Checker
+            // If products are recommended, render product cards with Direct Booking + Checkout + Availability Checker
             if (resp.products && resp.products.length > 0) {
                 const defDates = getDefaultDates(3);
+                const authState = getCopilotAuth();
                 resp.products.forEach((p, idx) => {
                     const cardUid = `cp-card-${Date.now()}-${idx}`;
-                    const openAvail = Boolean(resp.expandAvailability && idx === 0);
+                    const openBook = Boolean(resp.expandBooking && idx === 0);
+                    const openAvail = Boolean(!openBook && resp.expandAvailability && idx === 0);
+                    const initPricing = computeBookingPricing(p, { startDate: defDates.startDate, endDate: defDates.endDate });
                     html += `
                         <div class="copilot-product-card" id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
                             <img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" class="copilot-card-img" onerror="this.src='https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'">
@@ -1420,12 +1582,55 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                                     <a href="${getProductDetailUrl(p)}" class="copilot-card-view-btn">Details</a>
                                 </div>
                                 <div class="copilot-card-actions">
-                                    <button type="button" class="copilot-card-action-btn copilot-btn-buy" data-product-id="${escapeHtml(String(p.id))}">
-                                        ⚡ Buy Now →
+                                    <button type="button" class="copilot-btn-direct-book" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
+                                        🗓️ Book Directly
+                                    </button>
+                                    <button type="button" class="copilot-card-action-btn copilot-btn-buy" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
+                                        ⚡ Checkout →
                                     </button>
                                     <button type="button" class="copilot-card-avail-btn copilot-btn-avail" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
-                                        📅 Check Availability
+                                        📅 Availability
                                     </button>
+                                </div>
+                                <div class="copilot-book-box${openBook ? ' open' : ''}" id="${cardUid}-book">
+                                    <div style="font-weight: 700; color: var(--text-main); display: flex; justify-content: space-between; align-items: center;">
+                                        <span>✦ Direct Instant Booking</span>
+                                        <span class="copilot-book-stock-badge" style="font-size: 0.68rem; color: #059669;">Checking stock...</span>
+                                    </div>
+                                    <div class="copilot-avail-dates">
+                                        <input type="date" class="copilot-book-start" min="${defDates.today}" value="${defDates.startDate}" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
+                                        <input type="date" class="copilot-book-end" min="${defDates.today}" value="${defDates.endDate}" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
+                                    </div>
+                                    <select class="copilot-book-paymode" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
+                                        <option value="FULL_UPFRONT">Full Rental + Deposit (₹${initPricing.totalPayable.toLocaleString()})</option>
+                                        <option value="DEPOSIT_ESCROW">Security Deposit Only (₹${initPricing.deposit.toLocaleString()})</option>
+                                        <option value="ZERO_DEMO">₹0 Direct UPI Confirm (Waived Payable)</option>
+                                    </select>
+                                    <div class="copilot-book-summary" id="${cardUid}-book-summary">
+                                        <div><strong>${initPricing.diffDays} day(s)</strong> • Rental: ₹${initPricing.subtotal.toLocaleString()}${initPricing.discount > 0 ? ` (-₹${initPricing.discount.toLocaleString()} disc.)` : ''} + Deposit: ₹${initPricing.deposit.toLocaleString()}</div>
+                                        <div style="font-weight: 800; color: var(--gold-700, #93751c); margin-top: 2px;">Due Now: ₹${initPricing.chargeAmount.toLocaleString()}</div>
+                                    </div>
+                                    <label style="display: flex; align-items: flex-start; gap: 6px; margin: 6px 0; cursor: pointer; font-size: 0.7rem; color: var(--text-main);">
+                                        <input type="checkbox" class="copilot-book-terms-chk" style="margin-top: 2px; accent-color: #10b981;">
+                                        <span>I accept the <a href="/terms.html" target="_blank" style="color: #059669; text-decoration: underline;">TechMinds Terms &amp; Escrow Rules</a></span>
+                                    </label>
+                                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                        <button type="button" class="copilot-btn-direct-book copilot-btn-start-booking" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
+                                            ${authState.isLoggedIn ? 'Proceed to Book & Pay →' : '🔒 Log In to Book →'}
+                                        </button>
+                                    </div>
+                                    <div class="copilot-book-youpi-step" id="${cardUid}-youpi">
+                                        <div style="font-weight: 800; color: var(--text-main); font-size: 0.76rem;">YouPI-PG • Direct UPI (<span class="copilot-youpi-amt">₹0</span>)</div>
+                                        <div style="font-size: 0.68rem; color: var(--text-muted);">VPA: <strong class="copilot-youpi-vpa">-</strong> • Ref: <span class="copilot-youpi-ref">-</span></div>
+                                        <div class="copilot-book-qr"></div>
+                                        <a href="#" class="copilot-youpi-link" style="display: inline-block; font-size: 0.7rem; color: #059669; font-weight: 700; margin-bottom: 5px; text-decoration: underline;">Open in UPI App ↗</a>
+                                        <input type="text" class="copilot-book-utr" placeholder="Optional UTR / Ref (or click I Have Paid below)">
+                                        <button type="button" class="copilot-btn-direct-book copilot-btn-confirm-booking" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}" style="width: 100%; justify-content: center;">
+                                            ✓ I Have Paid &amp; Confirm Booking →
+                                        </button>
+                                    </div>
+                                    <div class="copilot-book-receipt" id="${cardUid}-receipt"></div>
+                                    <div class="copilot-avail-result" id="${cardUid}-book-msg"></div>
                                 </div>
                                 <div class="copilot-avail-box${openAvail ? ' open' : ''}" id="${cardUid}-avail">
                                     <div style="font-weight: 700; color: var(--text-main);">Select dates to check live stock:</div>
@@ -1438,7 +1643,7 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                                             Check Dates
                                         </button>
                                         <button type="button" class="copilot-card-action-btn copilot-btn-buy" data-card-id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
-                                            Buy for Dates →
+                                            Checkout →
                                         </button>
                                     </div>
                                     <div class="copilot-avail-result" id="${cardUid}-result"></div>
@@ -1495,14 +1700,304 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             body.insertBefore(row, document.getElementById('copilot-typing'));
             body.scrollTop = body.scrollHeight;
 
-            if (resp.expandAvailability) {
+            if (resp.expandBooking) {
+                const openBookBox = row.querySelector('.copilot-book-box.open');
+                if (openBookBox) {
+                    const cardEl = openBookBox.closest('.copilot-product-card');
+                    if (cardEl) syncDirectBookingCard(cardEl);
+                }
+            } else if (resp.expandAvailability) {
                 const autoRunBtn = row.querySelector('.copilot-btn-run-avail');
                 if (autoRunBtn) autoRunBtn.click();
             }
         }
 
-        // Delegated Click Handlers for Direct Buy & Live Availability Checks inside AI Cards
+        const activeCardSessions = new Map();
+
+        async function syncDirectBookingCard(cardEl) {
+            if (!cardEl) return;
+            const prodId = cardEl.getAttribute('data-product-id');
+            const catalog = getActiveCatalog();
+            const product = catalog.find(p => String(p.id) === String(prodId)) || catalog[0];
+            if (!product) return;
+
+            const startDate = cardEl.querySelector('.copilot-book-start')?.value;
+            const endDate = cardEl.querySelector('.copilot-book-end')?.value;
+            const payMode = cardEl.querySelector('.copilot-book-paymode')?.value || 'FULL_UPFRONT';
+            const summaryEl = cardEl.querySelector('.copilot-book-summary');
+            const stockBadge = cardEl.querySelector('.copilot-book-stock-badge');
+            const msgEl = cardEl.querySelector(`#${cardEl.id}-book-msg`);
+            const pricing = computeBookingPricing(product, { startDate, endDate, paymentMode: payMode });
+
+            const selectEl = cardEl.querySelector('.copilot-book-paymode');
+            if (selectEl && selectEl.options.length >= 2) {
+                selectEl.options[0].text = `Full Rental + Deposit (₹${pricing.totalPayable.toLocaleString()})`;
+                selectEl.options[1].text = `Security Deposit Only (₹${pricing.deposit.toLocaleString()})`;
+            }
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <div><strong>${pricing.diffDays} day(s)</strong> • Rental: ₹${pricing.subtotal.toLocaleString()}${pricing.discount > 0 ? ` (-₹${pricing.discount.toLocaleString()} disc.)` : ''} + Deposit: ₹${pricing.deposit.toLocaleString()}</div>
+                    <div style="font-weight: 800; color: var(--gold-700, #93751c); margin-top: 2px;">Due Now: ₹${pricing.chargeAmount.toLocaleString()}</div>
+                `;
+            }
+
+            if (!startDate || !endDate) return;
+            const todayStr = getDefaultDates(1).today;
+            if (startDate < todayStr || endDate < startDate) {
+                if (stockBadge) {
+                    stockBadge.style.color = '#ef4444';
+                    stockBadge.innerText = '⚠ Invalid dates';
+                }
+                if (msgEl) {
+                    msgEl.style.color = '#ef4444';
+                    msgEl.innerText = startDate < todayStr ? `⚠ Start date cannot be before today (${todayStr}).` : '⚠ End date must be on or after start date.';
+                }
+                return;
+            }
+
+            if (msgEl) msgEl.innerText = '';
+            if (stockBadge) {
+                stockBadge.style.color = 'var(--text-muted)';
+                stockBadge.innerText = 'Checking stock...';
+            }
+            const avail = await checkProductAvailability(product, startDate, endDate);
+            if (stockBadge) {
+                stockBadge.style.color = avail.available ? '#059669' : '#ef4444';
+                stockBadge.innerText = avail.available ? `✓ ${avail.availableCount} unit(s) available` : '✕ Unavailable for dates';
+            }
+        }
+
+        // Update Direct Booking calculations & availability when dates/payment mode change
+        body.addEventListener('change', (e) => {
+            const target = e.target;
+            if (target.matches('.copilot-book-start, .copilot-book-end, .copilot-book-paymode')) {
+                const cardEl = target.closest('.copilot-product-card');
+                syncDirectBookingCard(cardEl);
+            }
+        });
+
+        // Delegated Click Handlers for Direct Booking, Direct Checkout Redirect & Availability Checks inside AI Cards
         body.addEventListener('click', async (e) => {
+            const toggleDirectBtn = e.target.closest('.copilot-btn-direct-book:not(.copilot-btn-start-booking):not(.copilot-btn-confirm-booking)');
+            if (toggleDirectBtn) {
+                const cardId = toggleDirectBtn.getAttribute('data-card-id');
+                const bookBox = document.getElementById(`${cardId}-book`);
+                const availBox = document.getElementById(`${cardId}-avail`);
+                if (availBox) availBox.classList.remove('open');
+                if (bookBox) {
+                    bookBox.classList.toggle('open');
+                    if (bookBox.classList.contains('open')) {
+                        syncDirectBookingCard(document.getElementById(cardId));
+                    }
+                }
+                return;
+            }
+
+            const startBookBtn = e.target.closest('.copilot-btn-start-booking');
+            if (startBookBtn) {
+                const cardId = startBookBtn.getAttribute('data-card-id');
+                const prodId = startBookBtn.getAttribute('data-product-id');
+                const cardEl = document.getElementById(cardId);
+                const msgEl = document.getElementById(`${cardId}-book-msg`);
+                const youpiStep = document.getElementById(`${cardId}-youpi`);
+                const catalog = getActiveCatalog();
+                const product = catalog.find(p => String(p.id) === String(prodId)) || catalog[0];
+                if (!cardEl || !product) return;
+
+                const startDate = cardEl.querySelector('.copilot-book-start')?.value;
+                const endDate = cardEl.querySelector('.copilot-book-end')?.value;
+                const paymentMode = cardEl.querySelector('.copilot-book-paymode')?.value || 'FULL_UPFRONT';
+                const termsChk = cardEl.querySelector('.copilot-book-terms-chk');
+                const todayStr = getDefaultDates(1).today;
+
+                if (!startDate || !endDate || startDate < todayStr || endDate < startDate) {
+                    if (msgEl) {
+                        msgEl.style.color = '#ef4444';
+                        msgEl.innerText = '⚠ Please select valid booking dates (today or later).';
+                    }
+                    return;
+                }
+
+                const auth = getCopilotAuth();
+                const pricing = computeBookingPricing(product, { startDate, endDate, paymentMode });
+                const quotationObj = await createCopilotQuotation(product, pricing);
+
+                if (!auth.isLoggedIn) {
+                    if (msgEl) {
+                        msgEl.style.color = '#d97706';
+                        msgEl.innerText = 'Please log in first to book this product.';
+                    }
+                    window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                    return;
+                }
+
+                if (termsChk && !termsChk.checked) {
+                    if (msgEl) {
+                        msgEl.style.color = '#ef4444';
+                        msgEl.innerText = '⚠ Please accept the TechMinds Terms & Escrow Rules first.';
+                    }
+                    termsChk.focus();
+                    return;
+                }
+
+                startBookBtn.disabled = true;
+                startBookBtn.innerText = 'Checking stock & opening YouPI...';
+                if (msgEl) msgEl.innerText = '';
+
+                try {
+                    const avail = await checkProductAvailability(product, startDate, endDate);
+                    if (!avail.available) {
+                        if (msgEl) {
+                            msgEl.style.color = '#ef4444';
+                            msgEl.innerText = '✕ Sorry, this item is unavailable for the selected dates.';
+                        }
+                        return;
+                    }
+
+                    const sessRes = await fetch('/api/payments/youpi/create-session', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${auth.authToken}`
+                        },
+                        body: JSON.stringify({
+                            amount: pricing.chargeAmount,
+                            demoMode: pricing.isZeroDemo,
+                            quotationId: quotationObj.quotationId,
+                            quotation: quotationObj,
+                            paymentOption: pricing.apiOption,
+                            customerDetails: {
+                                name: auth.authUser.name || 'Customer',
+                                email: auth.authUser.email || '',
+                                phone: auth.authUser.phone || ''
+                            }
+                        })
+                    });
+                    const sessData = await sessRes.json();
+                    if (sessRes.status === 401) {
+                        window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                        return;
+                    }
+                    if (!sessRes.ok || !sessData.success || !sessData.session) {
+                        throw new Error(sessData.message || 'Could not initialize payment session.');
+                    }
+
+                    activeCardSessions.set(cardId, {
+                        session: sessData.session,
+                        quotation: quotationObj,
+                        pricing
+                    });
+
+                    if (youpiStep) {
+                        youpiStep.querySelector('.copilot-youpi-amt').innerText = `₹${Number(sessData.session.amount).toLocaleString()}`;
+                        youpiStep.querySelector('.copilot-youpi-vpa').innerText = sessData.session.vpa;
+                        youpiStep.querySelector('.copilot-youpi-ref').innerText = sessData.session.transactionRef;
+                        const qrBox = youpiStep.querySelector('.copilot-book-qr');
+                        if (qrBox) qrBox.innerHTML = sessData.session.qrSvg || '';
+                        const linkEl = youpiStep.querySelector('.copilot-youpi-link');
+                        if (linkEl) linkEl.href = sessData.session.upiUri || '#';
+                        const confirmBtn = youpiStep.querySelector('.copilot-btn-confirm-booking');
+                        if (confirmBtn) confirmBtn.innerText = `✓ I Have Paid ₹${Number(sessData.session.amount).toLocaleString()} & Book →`;
+                        youpiStep.classList.add('open');
+                        body.scrollTop = body.scrollHeight;
+                    }
+                } catch (err) {
+                    if (msgEl) {
+                        msgEl.style.color = '#ef4444';
+                        msgEl.innerText = err.message || 'Unable to start direct booking.';
+                    }
+                } finally {
+                    startBookBtn.disabled = false;
+                    startBookBtn.innerText = 'Proceed to Book & Pay →';
+                }
+                return;
+            }
+
+            const confirmBookBtn = e.target.closest('.copilot-btn-confirm-booking');
+            if (confirmBookBtn) {
+                const cardId = confirmBookBtn.getAttribute('data-card-id');
+                const cardEl = document.getElementById(cardId);
+                const msgEl = document.getElementById(`${cardId}-book-msg`);
+                const youpiStep = document.getElementById(`${cardId}-youpi`);
+                const receiptEl = document.getElementById(`${cardId}-receipt`);
+                const ctxData = activeCardSessions.get(cardId);
+                if (!ctxData) return;
+
+                const auth = getCopilotAuth();
+                if (!auth.isLoggedIn) {
+                    window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                    return;
+                }
+
+                const utrVal = (cardEl?.querySelector('.copilot-book-utr')?.value || '').trim() || ctxData.session.transactionRef;
+                confirmBookBtn.disabled = true;
+                confirmBookBtn.innerText = 'Confirming Reservation...';
+                if (msgEl) msgEl.innerText = '';
+
+                try {
+                    const verRes = await fetch('/api/payments/youpi/verify', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${auth.authToken}`
+                        },
+                        body: JSON.stringify({
+                            sessionId: ctxData.session.sessionId,
+                            utr: utrVal,
+                            confirmPaid: true,
+                            demoMode: Boolean(ctxData.session.isDemo || Number(ctxData.session.amount) === 0 || ctxData.pricing.isZeroDemo),
+                            quotationId: ctxData.quotation.quotationId,
+                            quotation: ctxData.quotation,
+                            customerName: auth.authUser.name || 'Customer',
+                            customerEmail: auth.authUser.email || '',
+                            customerPhone: auth.authUser.phone || '',
+                            paymentOption: ctxData.pricing.apiOption
+                        })
+                    });
+                    const verData = await verRes.json();
+                    if (verRes.status === 401) {
+                        window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                        return;
+                    }
+                    if (!verRes.ok || !verData.success || !verData.order) {
+                        throw new Error(verData.message || 'Booking confirmation failed.');
+                    }
+
+                    try {
+                        localStorage.setItem('rentique_owner_sync', JSON.stringify({ orderId: verData.order.id, ts: Date.now() }));
+                        if (typeof BroadcastChannel !== 'undefined') {
+                            const ch = new BroadcastChannel('rentique_orders');
+                            ch.postMessage({ type: 'ORDER_CREATED', order: verData.order });
+                            ch.close();
+                        }
+                    } catch (syncErr) { }
+
+                    if (youpiStep) youpiStep.classList.remove('open');
+                    if (receiptEl) {
+                        const myRentalsUrl = window.location.pathname.endsWith('.html') ? '/my-rentals.html' : '/my-rentals';
+                        receiptEl.innerHTML = `
+                            <div style="font-weight: 800; color: #059669; margin-bottom: 4px;">✅ Direct Booking Confirmed!</div>
+                            <div><strong>Order:</strong> ${escapeHtml(verData.order.orderNumber)} • <strong>Dates:</strong> ${escapeHtml(ctxData.pricing.startDate)} → ${escapeHtml(ctxData.pricing.endDate)}</div>
+                            <div><strong>Paid:</strong> ₹${Number(verData.order.amountPaid || 0).toLocaleString()} • <strong>Pass:</strong> ${escapeHtml(verData.order.pickupDocumentId || '')}</div>
+                            <div style="margin-top: 6px;">
+                                <a href="${myRentalsUrl}" style="color: #059669; font-weight: 700; text-decoration: underline;">View My Rentals →</a>
+                            </div>
+                        `;
+                        receiptEl.classList.add('open');
+                        body.scrollTop = body.scrollHeight;
+                    }
+                } catch (err) {
+                    if (msgEl) {
+                        msgEl.style.color = '#ef4444';
+                        msgEl.innerText = err.message || 'Could not confirm booking.';
+                    }
+                    confirmBookBtn.disabled = false;
+                    confirmBookBtn.innerText = '✓ I Have Paid & Confirm Booking →';
+                }
+                return;
+            }
+
             const buyBtn = e.target.closest('.copilot-btn-buy');
             if (buyBtn) {
                 const prodId = buyBtn.getAttribute('data-product-id');
@@ -1515,14 +2010,19 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 let endDate = null;
                 if (cardId) {
                     const cardEl = document.getElementById(cardId);
-                    const sInput = cardEl?.querySelector('.copilot-avail-start');
-                    const eInput = cardEl?.querySelector('.copilot-avail-end');
+                    const boxScope = buyBtn.closest('.copilot-avail-box, .copilot-book-box');
+                    const sInput = boxScope
+                        ? (boxScope.querySelector('.copilot-avail-start') || boxScope.querySelector('.copilot-book-start'))
+                        : (cardEl?.querySelector('.copilot-book-box.open .copilot-book-start') || cardEl?.querySelector('.copilot-avail-box.open .copilot-avail-start') || cardEl?.querySelector('.copilot-avail-start'));
+                    const eInput = boxScope
+                        ? (boxScope.querySelector('.copilot-avail-end') || boxScope.querySelector('.copilot-book-end'))
+                        : (cardEl?.querySelector('.copilot-book-box.open .copilot-book-end') || cardEl?.querySelector('.copilot-avail-box.open .copilot-avail-end') || cardEl?.querySelector('.copilot-avail-end'));
                     if (sInput?.value) startDate = sInput.value;
                     if (eInput?.value) endDate = eInput.value;
                 }
 
                 buyBtn.disabled = true;
-                buyBtn.innerText = 'Opening Buy Page...';
+                buyBtn.innerText = 'Opening Checkout...';
                 await buyProductDirectly(product, { startDate, endDate });
                 return;
             }
@@ -1531,6 +2031,8 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             if (toggleAvailBtn) {
                 const cardId = toggleAvailBtn.getAttribute('data-card-id');
                 const availBox = document.getElementById(`${cardId}-avail`);
+                const bookBox = document.getElementById(`${cardId}-book`);
+                if (bookBox) bookBox.classList.remove('open');
                 if (availBox) {
                     availBox.classList.toggle('open');
                     if (availBox.classList.contains('open')) {
