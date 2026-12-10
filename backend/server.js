@@ -32,6 +32,7 @@ const reportRoutes = require('./routes/reportRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const createPageRoutes = require('./routes/pageRoutes');
 const { buildSitemapXml } = require('./services/seoService');
+const { buildMinifiedAssets } = require('./services/assetMinifier');
 
 process.on('uncaughtException', (err) => {
   logger.error('Uncaught Exception caught:', err.message);
@@ -92,11 +93,16 @@ app.get('/sitemap.xml', async (req, res) => {
   }
 });
 
+const minAssets = buildMinifiedAssets({ frontendPath });
+logger.info(`⚡ Production Minified Assets Ready: ${minAssets.cssCount} CSS + ${minAssets.jsCount} JS (${minAssets.savedPct}% smaller)`);
+
+app.use('/css', express.static(minAssets.distCssDir, { maxAge: '1d' }));
+app.use('/js', express.static(minAssets.distJsDir, { maxAge: '1d' }));
 app.use(express.static(frontendPath));
 app.use('/admin', express.static(frontendPath));
-app.use('/css', express.static(path.join(frontendPath, 'css')));
-app.use('/js', express.static(path.join(frontendPath, 'js')));
-app.use('/images', express.static(path.join(frontendPath, 'images')));
+app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: '1d' }));
+app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: '1d' }));
+app.use('/images', express.static(path.join(frontendPath, 'images'), { maxAge: '7d' }));
 app.use('/', createPageRoutes(frontendPath));
 
 app.all('/api/*', notFoundHandler);

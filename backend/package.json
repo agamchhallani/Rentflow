@@ -4,6 +4,8 @@
   "description": "Production REST API backend for RentFlow Luxury Equipment Rental Management",
   "main": "server.js",
   "scripts": {
+    "build": "node scripts/minify-assets.js",
+    "prestart": "node scripts/minify-assets.js",
     "start": "node server.js",
     "dev": "node server.js",
     "seed": "node seed/seedData.js"
