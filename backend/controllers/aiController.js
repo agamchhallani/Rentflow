@@ -1,8 +1,61 @@
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
 const { buildBasketWithAI, chatWithAssistant } = require('../services/geminiService');
 const Product = require('../models/Product');
 const InventoryUnit = require('../models/InventoryUnit');
 const Order = require('../models/Order');
+const orderStore = require('../services/orderStore');
+const { SEED_PRODUCTS } = require('../seed/seedData');
 const logger = require('../utils/logger');
+
+function loadMergedCatalogForAnalytics() {
+  try {
+    const moreDataPath = path.resolve(__dirname, '../data/more_data.json');
+    if (fs.existsSync(moreDataPath)) {
+      const parsed = JSON.parse(fs.readFileSync(moreDataPath, 'utf8'));
+      if (Array.isArray(parsed.catalog) && parsed.catalog.length > 0) {
+        return parsed.catalog;
+      }
+    }
+  } catch (_) {}
+  return Array.isArray(SEED_PRODUCTS) ? SEED_PRODUCTS : [];
+}
+
+function runPythonDemandEngine(payload) {
+  return new Promise((resolve, reject) => {
+    const scriptPath = path.resolve(__dirname, '../python/demand_radar_engine.py');
+    const pyCmd = process.platform === 'win32' ? 'python' : 'python3';
+    const child = spawn(pyCmd, [scriptPath], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error('Python demand engine timed out'));
+    }, 4000);
+
+    child.stdout.on('data', (d) => { stdout += d.toString(); });
+    child.stderr.on('data', (d) => { stderr += d.toString(); });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code !== 0) {
+        return reject(new Error(stderr || `Python exited with code ${code}`));
+      }
+      try {
+        resolve(JSON.parse(stdout));
+      } catch (parseErr) {
+        reject(parseErr);
+      }
+    });
+
+    child.stdin.write(JSON.stringify(payload));
+    child.stdin.end();
+  });
+}
 
 /**
  * Conversational AI Assistant
@@ -65,12 +118,37 @@ async function handleBasketBuilder(req, res, next) {
  */
 async function getDemandRadar(req, res, next) {
   try {
-    // Calculate live category utilization and scarcity
     let products = [];
-    let units = [];
+    let orders = [...orderStore.getOrders()];
+
     if (Product.db && Product.db.readyState === 1) {
       products = await Product.find().lean();
-      units = await InventoryUnit.find().lean();
+      if (Order.db && Order.db.readyState === 1) {
+        const dbOrders = await Order.find().select('items status').lean();
+        orders = [...orders, ...dbOrders];
+      }
+    }
+
+    if (!products || products.length === 0) {
+      products = loadMergedCatalogForAnalytics();
+    }
+
+    try {
+      const pyResult = await runPythonDemandEngine({
+        products,
+        orders,
+        unmetRequests: unmetDemandRequests
+      });
+
+      return res.json({
+        success: true,
+        source: 'python_demand_engine',
+        telemetry: pyResult.telemetry,
+        categoryGaps: pyResult.categoryGaps,
+        topOpportunities: pyResult.topOpportunities
+      });
+    } catch (pyErr) {
+      logger.warn('Python demand engine fallback to static dataset:', pyErr.message);
     }
 
     const categoryGaps = [
@@ -106,6 +184,7 @@ async function getDemandRadar(req, res, next) {
 
     res.json({
       success: true,
+      source: 'js_fallback',
       telemetry: {
         totalWeeklySearches: 4250,
         unmetBookingRequests: 96,
