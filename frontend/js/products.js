@@ -229,15 +229,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                     filtered = (allProducts || []).filter(p => {
                         // Category filter
                         if (currentCategory && currentCategory !== 'all') {
-                            const cat = currentCategory.toLowerCase();
-                            const pCatId = (p.categoryId || '').toLowerCase();
-                            const pCatName = (p.category || '').toLowerCase();
-                            const pSub = (p.subcategory || '').toLowerCase();
-                            const match = pCatId === cat ||
-                                          pCatName === cat ||
-                                          pCatName.replace(/[^a-z0-9]/g, '-').includes(cat) ||
-                                          cat.replace(/[^a-z0-9]/g, '-').includes(pCatId) ||
-                                          pSub.includes(cat);
+                            const normalizeSlug = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                            const catSlug = normalizeSlug(currentCategory);
+                            const pCatId = normalizeSlug(p.categoryId);
+                            const pCatName = String(p.category || p.categoryName || '').toLowerCase().trim();
+                            const pSlug = pCatId || normalizeSlug(pCatName);
+                            const pSub = String(p.subcategory || '').toLowerCase();
+                            const match = (pSlug && pSlug === catSlug) ||
+                                          (pCatName && pCatName === currentCategory.toLowerCase()) ||
+                                          (catSlug.length >= 3 && pSub && pSub.includes(catSlug));
                             if (!match) return false;
                         }
                         // Query search filter

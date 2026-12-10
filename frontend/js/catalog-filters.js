@@ -70,18 +70,30 @@
             }
         }
 
-        // 2. Category Filter (With fallback if search query was provided)
+        // 2. Category Filter (Guarded strict slug/ID + legacy category mapping; never match empty pCatId)
         const cat = (filters.category || '').toLowerCase().trim();
         if (cat && cat !== 'all' && cat !== 'All') {
+            const LEGACY_CATEGORY_MAP = {
+                'cinema & video': 'electronics',
+                'glamping & outdoors': 'travel-essentials',
+                'water sports': 'travel-essentials',
+                'outdoor cooking': 'kitchen-household',
+                'wellness & spa': 'home-garden'
+            };
+            const normalizeSlug = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const targetSlug = normalizeSlug(cat);
+
             const catMatches = products.filter(p => {
-                const pCatId = (p.categoryId || '').toLowerCase();
-                const pCatName = (p.category || '').toLowerCase();
-                const pSub = (p.subcategory || '').toLowerCase();
-                return pCatId === cat ||
-                       pCatName === cat ||
-                       pCatName.replace(/[^a-z0-9]/g, '-').includes(cat) ||
-                       cat.replace(/[^a-z0-9]/g, '-').includes(pCatId) ||
-                       pSub.includes(cat);
+                const pCatId = normalizeSlug(p.categoryId);
+                const pCatName = String(p.category || p.categoryName || '').toLowerCase().trim();
+                const mappedLegacyId = LEGACY_CATEGORY_MAP[pCatName] || '';
+                const effectiveSlug = pCatId || mappedLegacyId || normalizeSlug(pCatName);
+                const pSub = String(p.subcategory || '').toLowerCase();
+
+                if (effectiveSlug && effectiveSlug === targetSlug) return true;
+                if (pCatName && pCatName === cat) return true;
+                if (targetSlug.length >= 3 && pSub && pSub.includes(targetSlug)) return true;
+                return false;
             });
 
             // If a text search is active and category filter gives 0 results, keep search matches

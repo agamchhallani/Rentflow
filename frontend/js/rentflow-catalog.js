@@ -100,15 +100,30 @@
                 if (Array.isArray(data) && data.length > 0) {
                     const masterMap = new Map();
                     PRODUCTS.forEach(p => masterMap.set(String(p.id), p));
+                    const legacyToOfficial = {
+                        'cinema & video': 'electronics',
+                        'glamping & outdoors': 'travel-essentials',
+                        'water sports': 'travel-essentials',
+                        'outdoor cooking': 'kitchen-household',
+                        'wellness & spa': 'home-garden'
+                    };
                     data.forEach(item => {
                         const id = String(item.id || item._id);
+                        const rawCatLower = String(item.category || '').toLowerCase().trim();
+                        const catObj = CATEGORIES.find(
+                            c => c.name.toLowerCase() === rawCatLower || c.id === (item.categoryId || '') || c.id === legacyToOfficial[rawCatLower]
+                        );
+                        if (catObj && !item.categoryId) item.categoryId = catObj.id;
+
                         if (masterMap.has(id)) {
-                            masterMap.set(id, { ...masterMap.get(id), ...item });
+                            const existing = masterMap.get(id);
+                            masterMap.set(id, {
+                                ...existing,
+                                ...item,
+                                categoryId: existing.categoryId || item.categoryId,
+                                category: existing.category || item.category
+                            });
                         } else {
-                            const catObj = CATEGORIES.find(
-                                c => c.name.toLowerCase() === (item.category || '').toLowerCase() || c.id === (item.categoryId || '')
-                            );
-                            if (catObj && !item.categoryId) item.categoryId = catObj.id;
                             masterMap.set(id, item);
                         }
                     });
