@@ -42,7 +42,7 @@
                     </div>
                     <div style="display: flex; gap: 6px;">
                         <a href="${prodUrl}" class="btn btn-secondary" style="padding: 0.55rem 0.85rem; font-size: 0.82rem;">Configure</a>
-                        <button type="button" class="btn btn-primary" onclick="window.handleAddToCart('${p.id}')" style="padding: 0.55rem 0.95rem;">
+                        <button type="button" class="btn btn-primary" onclick="window.handleAddToCart('${p.id}', event)" style="padding: 0.55rem 0.95rem;">
                             Add +
                         </button>
                     </div>

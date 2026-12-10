@@ -13,22 +13,12 @@
         BASE_DATE.setHours(0, 0, 0, 0);
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const todayBtnLabel = document.getElementById('gantt-today-btn-label');
+            if (todayBtnLabel) {
+                todayBtnLabel.innerText = `Today (${BASE_DATE.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+            }
             await fetchInventoryData();
             await fetchCalendarData();
-            const refreshAll = async () => {
-                await fetchInventoryData();
-                await fetchCalendarData();
-            };
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'rentique_owner_sync') refreshAll();
-            });
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') refreshAll();
-            });
-            if (typeof BroadcastChannel !== 'undefined') {
-                const ch = new BroadcastChannel('rentique_orders');
-                ch.onmessage = () => refreshAll();
-            }
         });
 
         // Fetch Main Inventory

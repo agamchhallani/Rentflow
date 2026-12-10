@@ -298,9 +298,84 @@ async function completeTurnaround(req, res, next) {
   }
 }
 
+const path = require('path');
+const { SEED_PRODUCTS } = require('../seed/seedData');
+
+function quickDispatchSeedProduct(id) {
+  return (SEED_PRODUCTS || []).find((p, idx) => String(p.id || idx + 1) === String(id)) || (SEED_PRODUCTS && SEED_PRODUCTS[0]) || null;
+}
+
+/**
+ * Quick walk-in dispatch from Operations Hub modal
+ */
+async function quickDispatch(req, res, next) {
+  try {
+    const { customerName, customerPhone, customerEmail, productId, durationDays } = req.body || {};
+    const days = Math.max(1, parseInt(durationDays, 10) || 2);
+    const prod = quickDispatchSeedProduct(productId);
+    const dailyRate = Number(prod?.dailyRate || 2500);
+    const subtotal = dailyRate * days;
+    const securityDeposit = Number(prod?.securityDeposit || 3000);
+    const totalAmount = subtotal + securityDeposit;
+    const now = new Date();
+    const endDate = new Date(now.getTime() + days * 86400000);
+    const orderNumber = `ORD-QD${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    const unitId = prod?.sku ? `${prod.sku.split('-').slice(0, 2).join('-')}-U1` : `UNIT-${productId || 1}-U1`;
+
+    const order = orderStore.recordConfirmedOrder({
+      orderNumber,
+      quotation: {
+        startDate: now.toISOString(),
+        endDate: endDate.toISOString(),
+        durationDays: days
+      },
+      paymentOption: 'FULL_UPFRONT',
+      gatewayOrderId: `qd_${Date.now().toString(36)}`,
+      gatewayPaymentId: `QD-${Date.now().toString(36).toUpperCase()}`,
+      customerDetails: {
+        name: customerName || 'Walk-In Customer',
+        email: customerEmail || 'walkin@rentique.in',
+        phone: customerPhone || ''
+      },
+      items: [{
+        productId: String(productId || '1'),
+        productName: prod?.name || 'Equipment Asset',
+        unitId,
+        serialNumber: `SN-${unitId}`,
+        quantity: 1
+      }],
+      pricing: {
+        subtotal,
+        discounts: 0,
+        securityDeposit,
+        totalAmount,
+        amountPaid: totalAmount,
+        balanceDue: 0
+      }
+    });
+
+    orderStore.updateOrderStage(orderNumber, {
+      status: 'WITH_CUSTOMER',
+      operationalStage: 'WITH_CUSTOMER',
+      pickedUpAt: now.toISOString()
+    });
+    orderStore.setUnitStatus(unitId, 'WITH_CUSTOMER');
+
+    logger.info(`⚡ Quick Dispatch Created: ${orderNumber} | ${order.productName} -> ${order.customerName}`);
+    return res.status(201).json({
+      success: true,
+      message: `Quick dispatch order ${orderNumber} active.`,
+      order
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getOperationsHub,
   confirmPickup,
   processReturn,
-  completeTurnaround
+  completeTurnaround,
+  quickDispatch
 };

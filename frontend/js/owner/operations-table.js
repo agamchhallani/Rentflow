@@ -82,7 +82,31 @@ function getFilteredOrders() {
 
     if (stage !== 'ALL') result = result.filter(o => o.operationalStage === stage);
     if (overdueOnly) result = result.filter(o => o.operationalStage === 'OVERDUE');
-    if (dateF === 'TODAY') result = result.filter(o => o.isStartDateToday || o.isEndDateToday);
+    if (dateF === 'TODAY') {
+        const todayStr = new Date().toDateString();
+        result = result.filter(o =>
+            o.isStartDateToday ||
+            o.isEndDateToday ||
+            new Date(o.startDate).toDateString() === todayStr ||
+            new Date(o.endDate).toDateString() === todayStr
+        );
+    } else if (dateF === 'NEXT_48H') {
+        const nowMs = Date.now();
+        const horizonMs = nowMs + 48 * 60 * 60 * 1000;
+        result = result.filter(o => {
+            const sMs = new Date(o.startDate).getTime();
+            const eMs = new Date(o.endDate).getTime();
+            return (sMs >= nowMs && sMs <= horizonMs) || (eMs >= nowMs && eMs <= horizonMs);
+        });
+    } else if (dateF === 'THIS_WEEK') {
+        const nowMs = Date.now();
+        const weekMs = nowMs + 7 * 24 * 60 * 60 * 1000;
+        result = result.filter(o => {
+            const sMs = new Date(o.startDate).getTime();
+            const eMs = new Date(o.endDate).getTime();
+            return (sMs >= nowMs - 86400000 && sMs <= weekMs) || (eMs >= nowMs && eMs <= weekMs);
+        });
+    }
 
     return result;
 }

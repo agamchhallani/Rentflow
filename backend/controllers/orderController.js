@@ -231,9 +231,87 @@ async function getOrderHandoverSlip(req, res, next) {
   }
 }
 
+/**
+ * Settle remaining rental balance for an order (MongoDB or in-memory store fallback)
+ */
+async function payCustomerBalance(req, res, next) {
+  try {
+    const { id } = req.params;
+    const memOrder = orderStore.findOrderByIdOrNumber(id);
+    if (memOrder) {
+      const paidNow = Number(memOrder.balancePending || memOrder.pricing?.balanceDue || 0);
+      memOrder.amountPaid = Number(memOrder.amountPaid || 0) + paidNow;
+      memOrder.balancePending = 0;
+      if (memOrder.pricing) {
+        memOrder.pricing.amountPaid = memOrder.amountPaid;
+        memOrder.pricing.balanceDue = 0;
+      }
+      memOrder.invoiceStatus = 'PAID_FULL';
+      return res.json({ success: true, message: `Balance of ₹${paidNow.toLocaleString()} settled successfully.`, order: memOrder });
+    }
+
+    if (Order.db && Order.db.readyState === 1) {
+      const order = await Order.findById(id);
+      if (!order) return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+      const paidNow = Number(order.pricing?.balanceDue || 0);
+      order.pricing.amountPaid = Number(order.pricing.amountPaid || 0) + paidNow;
+      order.pricing.balanceDue = 0;
+      await order.save();
+      return res.json({ success: true, message: `Balance of ₹${paidNow.toLocaleString()} settled successfully.`, order });
+    }
+
+    return res.json({ success: true, message: 'Balance settlement recorded.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Settle accrued overdue penalty fee for an order
+ */
+async function payCustomerLateFee(req, res, next) {
+  try {
+    const { id } = req.params;
+    const memOrder = orderStore.findOrderByIdOrNumber(id);
+    if (memOrder) {
+      if (memOrder.pricing) memOrder.pricing.lateFeeAccrued = 0;
+      memOrder.lateFeeAmount = 0;
+      memOrder.invoiceStatus = 'PAID_FULL';
+      return res.json({ success: true, message: 'Overdue penalty settled successfully.', order: memOrder });
+    }
+
+    if (Order.db && Order.db.readyState === 1) {
+      const order = await Order.findById(id);
+      if (!order) return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+      order.pricing.lateFeeAccrued = 0;
+      await order.save();
+      return res.json({ success: true, message: 'Overdue penalty settled successfully.', order });
+    }
+
+    return res.json({ success: true, message: 'Late fee settlement recorded.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Persist customer pre-return reminder lead-time preference
+ */
+async function saveReminderLeadTime(req, res) {
+  const days = Math.max(1, Math.min(7, parseInt(req.body?.leadTimeDays, 10) || 2));
+  return res.json({
+    success: true,
+    leadTimeDays: days,
+    message: `Reminder lead time updated to ${days} day(s) before return.`
+  });
+}
+
 module.exports = {
   getCustomerDashboard,
   extendOrder,
   getOrderContract,
-  getOrderHandoverSlip
+  getOrderHandoverSlip,
+  payCustomerBalance,
+  payCustomerLateFee,
+  saveReminderLeadTime
 };

@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             // 7. Cart & Wishlist Handlers
-            window.handleAddToCart = (id) => {
+            window.handleAddToCart = (id, evt) => {
                 const p = allProducts.find(prod => prod.id === id);
                 if (!p) return;
                 const durationDays = getDurationDays();
@@ -396,14 +396,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
                 updateNavCounts();
 
-                const btn = event.target;
-                const orig = btn.innerText;
-                btn.innerText = 'Added ✓';
-                btn.style.background = '#10b981';
-                setTimeout(() => {
-                    btn.innerText = orig;
-                    btn.style.background = '';
-                }, 1000);
+                const e = evt || (typeof window !== 'undefined' ? window.event : null);
+                const btn = e && (e.currentTarget || e.target);
+                if (btn) {
+                    const orig = btn.innerText;
+                    btn.innerText = 'Added ✓';
+                    btn.style.background = '#10b981';
+                    setTimeout(() => {
+                        btn.innerText = orig;
+                        btn.style.background = '';
+                    }, 1000);
+                }
             };
 
             window.toggleProductWishlist = (e, productId) => {

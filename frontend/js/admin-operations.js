@@ -11,16 +11,6 @@ let operationsState = {
 
         document.addEventListener('DOMContentLoaded', async () => {
             await fetchOperationsData();
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'rentique_owner_sync') fetchOperationsData();
-            });
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') fetchOperationsData();
-            });
-            if (typeof BroadcastChannel !== 'undefined') {
-                const ch = new BroadcastChannel('rentique_orders');
-                ch.onmessage = () => fetchOperationsData();
-            }
         });
 
         // Fetch Operations Data

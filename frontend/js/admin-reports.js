@@ -7,18 +7,17 @@
 
         // Initialize on DOM load
         document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const weekAgo = new Date(today);
+            weekAgo.setDate(today.getDate() - 7);
+            const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const startInput = document.getElementById('custom-start-date');
+            const endInput = document.getElementById('custom-end-date');
+            if (startInput) startInput.value = fmt(weekAgo);
+            if (endInput) endInput.value = fmt(today);
+
             initThemeToggle();
             fetchReports();
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'rentique_owner_sync') fetchReports();
-            });
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') fetchReports();
-            });
-            if (typeof BroadcastChannel !== 'undefined') {
-                const ch = new BroadcastChannel('rentique_orders');
-                ch.onmessage = () => fetchReports();
-            }
         });
 
         // Theme Toggle Support
