@@ -8,7 +8,9 @@
     "prestart": "node scripts/minify-assets.js",
     "start": "node server.js",
     "dev": "node server.js",
-    "seed": "node seed/seedData.js"
+    "seed": "node seed/seedData.js",
+    "sync-terms": "python python/sync_terms.py",
+    "audit": "python python/repo_audit.py"
   },
   "keywords": [
     "rentflow",
