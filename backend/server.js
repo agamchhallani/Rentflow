@@ -96,12 +96,18 @@ app.get('/sitemap.xml', async (req, res) => {
 const minAssets = buildMinifiedAssets({ frontendPath });
 logger.info(`⚡ Production Minified Assets Ready: ${minAssets.cssCount} CSS + ${minAssets.jsCount} JS (${minAssets.savedPct}% smaller)`);
 
-app.use('/css', express.static(minAssets.distCssDir, { maxAge: 0 }));
-app.use('/js', express.static(minAssets.distJsDir, { maxAge: 0 }));
-app.use(express.static(frontendPath));
-app.use('/admin', express.static(frontendPath));
-app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0 }));
-app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: 0 }));
+const noStoreHeaders = (res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+};
+
+app.use('/css', express.static(minAssets.distCssDir, { maxAge: 0, setHeaders: noStoreHeaders }));
+app.use('/js', express.static(minAssets.distJsDir, { maxAge: 0, setHeaders: noStoreHeaders }));
+app.use(express.static(frontendPath, { setHeaders: noStoreHeaders }));
+app.use('/admin', express.static(frontendPath, { setHeaders: noStoreHeaders }));
+app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0, setHeaders: noStoreHeaders }));
+app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: 0, setHeaders: noStoreHeaders }));
 app.use('/images', express.static(path.join(frontendPath, 'images'), { maxAge: '7d' }));
 app.use('/', createPageRoutes(frontendPath));
 
