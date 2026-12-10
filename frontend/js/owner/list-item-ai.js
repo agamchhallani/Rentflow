@@ -31,7 +31,8 @@
             }
         }
 
-        function applySuggestedCategory(catName) {
+        function applySuggestedCategory(catName, suggestedRate, suggestedDeposit) {
+            if (!catName || !catSelect) return;
             if (!catName || !catSelect) return;
             let matchedOpt = null;
             for (let i = 0; i < catSelect.options.length; i++) {
@@ -47,14 +48,24 @@
             if (matchedOpt) {
                 catSelect.value = matchedOpt.value;
                 if (typeof updateSubcategories === 'function') updateSubcategories();
+                let rateAppliedNote = '';
+                const rateInput = document.getElementById('item-daily-rate');
+                const depInput = document.getElementById('item-deposit');
+                if (suggestedRate && rateInput && (!rateInput.value || Number(rateInput.value) === 0)) {
+                    rateInput.value = suggestedRate;
+                    rateAppliedNote += ` Suggested daily rate ₹${Number(suggestedRate).toLocaleString()} applied.`;
+                }
+                if (suggestedDeposit && depInput && (!depInput.value || Number(depInput.value) === 0)) {
+                    depInput.value = suggestedDeposit;
+                }
                 if (aiBox) {
                     aiBox.innerHTML = `
                         <div class="ai-card ai-card-success">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                                 <div>
-                                    <span style="font-weight: 700; color: #059669;">✅ Confirmed:</span> Category set to <strong>${escapeHtml(catName)}</strong>.
+                                    <span style="font-weight: 700; color: #059669;">✅ Confirmed:</span> Category set to <strong>${escapeHtml(catName)}</strong>.${escapeHtml(rateAppliedNote)}
                                     <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
-                                        You can still change the category manually at any time if you prefer.
+                                        You can still change the category or daily rate manually at any time if you prefer.
                                     </div>
                                 </div>
                                 <button type="button" class="ai-btn-sm ai-btn-dismiss" onclick="window.dismissAiSuggestion()">✕ Close</button>
@@ -142,12 +153,15 @@
                     return;
                 }
 
-                const { sourceLabel, rentiqueCategory, score, alternatives, manualReviewRecommended } = resData.data;
+                const { sourceLabel, rentiqueCategory, score, alternatives, manualReviewRecommended, suggestedDailyRate, suggestedDeposit } = resData.data;
 
                 if (rentiqueCategory) {
                     const scorePct = Math.round((Number(score) || 0) * 100);
                     const altsHtml = (alternatives && alternatives.length)
                         ? alternatives.map(a => `<span class="ai-badge">${escapeHtml(a.label)} (${Math.round((a.score || 0) * 100)}%)</span>`).join('')
+                        : '';
+                    const priceEstimateHtml = suggestedDailyRate
+                        ? `<div style="font-size: 0.82rem; color: var(--text-main); margin-top: 4px;">💰 Suggested Rate: <strong>₹${Number(suggestedDailyRate).toLocaleString()}/day</strong>${suggestedDeposit ? ` • Deposit: <strong>₹${Number(suggestedDeposit).toLocaleString()}</strong>` : ''}</div>`
                         : '';
 
                     if (aiBox) {
@@ -163,6 +177,7 @@
                                         </div>
                                         <div style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 6px;">
                                             Model identified retail pattern <strong>${escapeHtml(sourceLabel)}</strong> (score: ${scorePct}% · uncalibrated).
+                                            ${priceEstimateHtml}
                                             ${altsHtml ? `<div style="margin-top: 4px;">Other signals: ${altsHtml}</div>` : ''}
                                         </div>
                                         ${manualReviewRecommended ? `
@@ -172,7 +187,7 @@
                                         ` : ''}
                                     </div>
                                     <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
-                                        <button type="button" class="ai-btn-sm ai-btn-apply" onclick="window.applySuggestedCategory('${escapeHtml(rentiqueCategory)}')">
+                                        <button type="button" class="ai-btn-sm ai-btn-apply" onclick="window.applySuggestedCategory('${escapeHtml(rentiqueCategory)}', ${Number(suggestedDailyRate) || 0}, ${Number(suggestedDeposit) || 0})">
                                             ✓ Apply Suggestion
                                         </button>
                                         <button type="button" class="ai-btn-sm ai-btn-dismiss" onclick="window.dismissAiSuggestion()">

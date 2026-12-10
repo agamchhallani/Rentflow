@@ -22,17 +22,17 @@ function loadMergedCatalogForAnalytics() {
   return Array.isArray(SEED_PRODUCTS) ? SEED_PRODUCTS : [];
 }
 
-function runPythonDemandEngine(payload) {
+function runPythonScript(scriptName, payload, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
-    const scriptPath = path.resolve(__dirname, '../python/demand_radar_engine.py');
+    const scriptPath = path.resolve(__dirname, '../python', scriptName);
     const pyCmd = process.platform === 'win32' ? 'python' : 'python3';
     const child = spawn(pyCmd, [scriptPath], { stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill();
-      reject(new Error('Python demand engine timed out'));
-    }, 4000);
+      reject(new Error(`Python script ${scriptName} timed out`));
+    }, timeoutMs);
 
     child.stdout.on('data', (d) => { stdout += d.toString(); });
     child.stderr.on('data', (d) => { stderr += d.toString(); });
@@ -134,7 +134,7 @@ async function getDemandRadar(req, res, next) {
     }
 
     try {
-      const pyResult = await runPythonDemandEngine({
+      const pyResult = await runPythonScript('demand_radar_engine.py', {
         products,
         orders,
         unmetRequests: unmetDemandRequests
@@ -325,10 +325,27 @@ async function suggestCategory(req, res, next) {
         });
       }
     } catch (_) {
-      // Python service offline; fallback to Gemini or intelligent heuristic engine
+      // Python HTTP service (8001) offline; try direct on-demand Python predictor next
     }
 
-    // Second attempt: Gemini AI Client if configured
+    // Second attempt: Fast on-demand Python predictor (backend/python/listing_predictor.py)
+    try {
+      const pyPred = await runPythonScript('listing_predictor.py', {
+        title: cleanTitle,
+        description: cleanDesc,
+        top_k: Number(top_k) || 3
+      });
+      if (pyPred && !pyPred.error && pyPred.rentiqueCategory) {
+        return res.json({
+          success: true,
+          data: pyPred
+        });
+      }
+    } catch (pyErr) {
+      logger.warn(`On-demand Python predictor fallback to Gemini/heuristics: ${pyErr.message}`);
+    }
+
+    // Third attempt: Gemini AI Client if configured
     const { generativeModel, hasGeminiKey } = require('../config/gemini');
     if (hasGeminiKey() && generativeModel) {
       try {
