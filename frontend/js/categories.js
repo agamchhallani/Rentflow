@@ -15,23 +15,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     container.innerHTML = `
                         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius);">
                             <p style="color: var(--text-muted); font-size: 1.1rem;">No categories matching "${filterText}".</p>
-                        </div>
+                        </article>
                     `;
                     return;
                 }
 
                 container.innerHTML = matched.map((cat, idx) => `
-                    <div class="category-directory-card">
+                    <article class="category-directory-card">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <span style="font-size: 2.2rem; line-height: 1;">${cat.icon}</span>
                                 <div>
                                     <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0;">${cat.name}</h3>
                                     <span style="font-size: 0.75rem; color: var(--gold-600); font-weight: 700;">Category ${cat.number || idx + 1} of 16</span>
-                                </div>
-                            </div>
+                                </article>
+                            </article>
                             <span class="product-tag" style="font-size: 0.72rem;">${cat.subcategories.length} Subtypes</span>
-                        </div>
+                        </article>
                         <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
                             ${cat.description || 'Verified inventory available for flexible hourly, daily, and monthly rentals.'}
                         </p>
@@ -45,14 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                         ${sub}
                                     </a>
                                 `).join('')}
-                            </div>
-                        </div>
+                            </article>
+                        </article>
                         <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: auto;">
                             <a href="products.html?category=${cat.id}" class="btn btn-primary" style="width: 100%; text-align: center; padding: 10px;">
                                 Browse ${cat.name} Rentals →
                             </a>
-                        </div>
-                    </div>
+                        </article>
+                    </article>
                 `).join('');
             }
 

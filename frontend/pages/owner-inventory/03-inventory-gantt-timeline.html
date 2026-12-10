@@ -1,0 +1,33 @@
+<!-- Admin Inventory Section 3: Serialized Fleet Gantt Timeline -->
+<section id="view-container-calendar" aria-labelledby="inventory-gantt-heading" style="display: none;">
+    <h2 id="inventory-gantt-heading" class="sr-only">Serialized Fleet Availability &amp; Turnaround Gantt Timeline</h2>
+    <div class="calendar-container">
+        <div class="gantt-header-row">
+            <div class="gantt-nav">
+                <button class="btn btn-secondary" onclick="shiftGantt(-3)" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">◀ Prev</button>
+                <span id="gantt-date-label" style="font-weight: 700; font-size: 0.95rem; min-width: 220px; text-align: center;">
+                    Loading timeline...
+                </span>
+                <button class="btn btn-secondary" onclick="shiftGantt(3)" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">Next ▶</button>
+                <button class="btn btn-secondary" onclick="resetGanttToday()" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">Today</button>
+            </div>
+
+            <div class="gantt-legend">
+                <div class="legend-item"><div class="legend-color bar-active"></div> In Field (Picked Up)</div>
+                <div class="legend-item"><div class="legend-color bar-reserved"></div> Reserved</div>
+                <div class="legend-item"><div class="legend-color bar-overdue"></div> Overdue</div>
+                <div class="legend-item"><div class="legend-color bar-buffer"></div> Turnaround Buffer</div>
+                <div class="legend-item"><div class="legend-color bar-maintenance"></div> Workshop</div>
+            </div>
+        </div>
+
+        <div style="background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 1.25rem; font-size: 0.82rem; display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 1.1rem;">⏱️</span>
+            <span>
+                <strong>Automated Buffer Protection:</strong> The hashed blocks indicate mandatory post-return sanitization, charging, and diagnostic buffers. Assets cannot be scheduled for new bookings during this window.
+            </span>
+        </div>
+
+        <div class="gantt-grid" id="gantt-grid-root"></div>
+    </div>
+</section>

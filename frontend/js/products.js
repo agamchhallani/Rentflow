@@ -279,48 +279,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
 
                 grid.innerHTML = filtered.map(p => {
-                    const daily = p.dailyRate || p.price || 0;
-                    const discountedDaily = Math.round(daily * (1 - (discountTier.discountPercent || 0) / 100));
                     const isWish = catalog.isInWishlist ? catalog.isInWishlist(p.id) : false;
-                    const prodUrl = `product.html?id=${p.id}`;
-
-                    return `
-                        <div class="product-card" style="position: relative;">
-                            <button type="button" class="wishlist-toggle-btn ${isWish ? 'active' : ''}" 
-                                onclick="window.toggleProductWishlist(event, '${p.id}')" title="Save to wishlist">
-                                ${isWish ? '❤️' : '🤍'}
-                            </button>
-                            <div class="card-top">
-                                <span class="product-tag">${p.category || p.categoryName || 'Curated'}</span>
-                                <span class="stock-status">${p.availableUnits !== undefined ? p.availableUnits : (p.stock || 1)} In Stock</span>
-                            </div>
-                            <div style="height: 170px; overflow: hidden; border-radius: var(--radius-sm); margin-bottom: 14px; background: var(--bg-surface); cursor: pointer;" onclick="window.location.href='${prodUrl}'">
-                                <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='images/rentique-logo.jpg'">
-                            </div>
-                            <div class="product-info">
-                                <h3 style="cursor: pointer;" onclick="window.location.href='${prodUrl}'">${p.name}</h3>
-                                <p>${p.description ? p.description.slice(0, 95) + '...' : 'Verified & sanitized for milestone rentals.'}</p>
-                                <div style="font-size: 0.76rem; color: var(--gold-700); margin-top: 6px; font-weight: 600;">
-                                    📍 ${p.location || p.city || 'Solapur / Pune'} • ✦ Turnaround Buffer: ${p.maintenanceBufferHours || 4}h
-                                </div>
-                            </div>
-                            <div class="card-bottom">
-                                <div class="price-box">
-                                    <div style="display: flex; align-items: baseline; gap: 6px;">
-                                        <span class="price-val">₹${discountedDaily.toLocaleString()}</span>
-                                        ${(discountTier.discountPercent || 0) > 0 ? `<span style="font-size: 0.75rem; text-decoration: line-through; color: var(--text-dim);">₹${daily.toLocaleString()}</span>` : ''}
-                                    </div>
-                                    <span class="price-sub">per day • ₹${(p.securityDeposit || 0).toLocaleString()} deposit</span>
-                                </div>
-                                <div style="display: flex; gap: 6px;">
-                                    <a href="${prodUrl}" class="btn btn-secondary" style="padding: 0.55rem 0.85rem; font-size: 0.82rem;">Configure</a>
-                                    <button class="btn btn-primary" onclick="window.handleAddToCart('${p.id}')" style="padding: 0.55rem 0.95rem;">
-                                        Add +
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
+                    if (window.RentiqueProductCards) {
+                        return window.RentiqueProductCards.renderCatalogCard(p, {
+                            discountPercent: discountTier.discountPercent || 0,
+                            isWish: isWish
+                        });
+                    }
+                    const daily = p.dailyRate || p.price || 0;
+                    return `<article class="product-card"><h3>${p.name}</h3><span>₹${daily.toLocaleString()}</span></article>`;
                 }).join('');
             }
 
@@ -407,29 +374,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // 6. Synergy Recommendations
             const recItems = allProducts.slice(0, 3);
-            if (recGrid && recItems.length > 0) {
-                recGrid.innerHTML = recItems.map(p => `
-                    <div class="product-card" style="border-color: rgba(197, 161, 90, 0.4);">
-                        <div class="card-top">
-                            <span class="product-tag" style="background: var(--gold-gradient); color: #1a1612;">Top Companion</span>
-                            <span class="stock-status">${p.availableUnits || 3} Ready</span>
-                        </div>
-                        <div style="height: 140px; overflow: hidden; border-radius: var(--radius-sm); margin-bottom: 12px;">
-                            <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='images/rentique-logo.jpg'">
-                        </div>
-                        <div class="product-info">
-                            <h3>${p.name}</h3>
-                            <p style="font-size: 0.82rem;">Saves up to 18% when bundled for 7+ days.</p>
-                        </div>
-                        <div class="card-bottom">
-                            <div class="price-box">
-                                <span class="price-val">₹${(p.dailyRate || p.price).toLocaleString()}</span>
-                                <span class="price-sub">per day</span>
-                            </div>
-                            <a href="product.html?id=${p.id}" class="btn btn-secondary" style="padding: 0.5rem 0.9rem;">Configure ➔</a>
-                        </div>
-                    </div>
-                `).join('');
+            if (recGrid && recItems.length > 0 && window.RentiqueProductCards) {
+                recGrid.innerHTML = recItems.map(p => window.RentiqueProductCards.renderCompanionCard(p)).join('');
             }
 
             // 7. Cart & Wishlist Handlers

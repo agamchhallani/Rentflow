@@ -12,8 +12,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="15 Curated Occasions • Rentique">
     <meta name="twitter:description" content="Discover curated cross-category rental collections for Weddings, Haldi, Birthdays, Photoshoots, College Farewells, and Special Celebrations.">
-    <title>15 Curated Occasions • Rentique</title>
+    <title>Rentals by Occasion &amp; Celebration • 15 Curated Collections • Rentique</title>
     <meta name="description" content="Discover curated cross-category rental collections for Weddings, Haldi, Birthdays, Photoshoots, College Farewells, and Special Celebrations.">
+    <meta name="keywords" content="wedding equipment rental, birthday party decor rental, photoshoot kit hire, haldi celebration rentals, Rentique occasions">
+    <link rel="canonical" href="https://rentique.in/occasions.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Rentals by Occasion & Celebration • Rentique",
+      "url": "https://rentique.in/occasions.html",
+      "description": "15 curated occasion rental bundles across attire, audio, lighting, cameras, and decor."
+    }
+    </script>
     <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,9 +79,12 @@
         </div>
 
         <!-- Occasions Grid -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;" id="occasions-directory-list">
-            <!-- Populated by JS from RentiqueCatalog.occasions -->
-        </div>
+        <section id="occasions-directory" aria-labelledby="occasions-directory-heading">
+            <h2 id="occasions-directory-heading" class="sr-only">Curated Celebration &amp; Event Rental Collections</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;" id="occasions-directory-list">
+                <!-- Populated by JS from RentiqueCatalog.occasions -->
+            </div>
+        </section>
     </main>
 
     <!-- Luxury Rentique Footer -->

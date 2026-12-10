@@ -1,0 +1,49 @@
+<!-- Admin Operations Section 1: Header & Daily Dispatch/Return KPIs -->
+<section id="operations-kpi-overview" aria-labelledby="operations-page-heading">
+    <div class="admin-header-flex">
+        <div>
+            <span class="admin-nav-badge">DEPOT LOGISTICS &amp; FLEET CONTROL</span>
+            <h1 id="operations-page-heading" class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Dispatch, Returns &amp; Delays</h1>
+            <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 760px;">
+                Manage customer pickups, track active field rentals, process post-return check-ins, and resolve overdue orders.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="openQuickDispatchModal()">
+                <span>+</span> Quick Dispatch
+            </button>
+            <button class="btn btn-secondary" onclick="exportOperationsCsv()">
+                <span>📥</span> Export Records (CSV)
+            </button>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Pickups Today</span><span>📦</span></div>
+            <div class="summary-card-val" id="stat-pickups-today">...</div>
+            <div class="summary-card-sub">Scheduled depot handovers</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Returns Today</span><span style="color: #f59e0b;">⏳</span></div>
+            <div class="summary-card-val" id="stat-returns-today" style="color: #f59e0b; -webkit-text-fill-color: #f59e0b;">...</div>
+            <div class="summary-card-sub">Due for depot check-in</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>With Customers</span><span style="color: #3b82f6;">●</span></div>
+            <div class="summary-card-val" id="stat-with-customer" style="color: #3b82f6; -webkit-text-fill-color: #3b82f6;">...</div>
+            <div class="summary-card-sub">Active field deployment</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Overdue Rentals</span><span style="color: #ef4444;">⚠️</span></div>
+            <div class="summary-card-val" id="stat-overdue-rentals" style="color: #ef4444; -webkit-text-fill-color: #ef4444;">...</div>
+            <div class="summary-card-sub">Late fee penalty accruing</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Pending Inspection</span><span>🔍</span></div>
+            <div class="summary-card-val" id="stat-pending-inspection">...</div>
+            <div class="summary-card-sub">Turnaround buffer checks</div>
+        </div>
+    </div>
+</section>

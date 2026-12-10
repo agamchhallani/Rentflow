@@ -12,8 +12,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="16 Curated Categories • Rentique">
     <meta name="twitter:description" content="Explore Rentique's 16 comprehensive rental categories, from luxury furniture and appliances to event sound, designer apparel, and musical instruments.">
-    <title>16 Curated Categories • Rentique</title>
-    <meta name="description" content="Explore Rentique's 16 comprehensive rental categories, from luxury furniture and appliances to event sound, designer apparel, and musical instruments.">
+    <title>16 Official Equipment &amp; Event Rental Categories • Rentique</title>
+    <meta name="description" content="Explore Rentique's 16 comprehensive rental categories, from luxury furniture and appliances to event sound, cameras, designer apparel, and musical instruments.">
+    <meta name="keywords" content="rental categories India, camera rental category, wedding decor rental, party furniture hire, Rentique catalog categories">
+    <link rel="canonical" href="https://rentique.in/categories.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "16 Official Rental Categories • Rentique",
+      "url": "https://rentique.in/categories.html",
+      "description": "Verified equipment and lifestyle categories available for rent on Rentique."
+    }
+    </script>
     <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,18 +78,21 @@
             </p>
         </div>
 
-        <!-- Quick Filter Search for Subcategories -->
-        <div class="search-container" style="max-width: 600px; margin: 0 auto 2.5rem;">
-            <div class="search-bar">
-                <span class="search-icon">🔍</span>
-                <input type="text" id="category-search-input" placeholder="Search a category or subcategory (e.g. Sofa, Mic, Lehenga)...">
+        <!-- Quick Filter Search & Categories Grid -->
+        <section id="categories-directory" aria-labelledby="categories-directory-heading">
+            <h2 id="categories-directory-heading" class="sr-only">Browse All 16 Official Rental Categories</h2>
+            <div class="search-container" style="max-width: 600px; margin: 0 auto 2.5rem;">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="category-search-input" aria-label="Search categories or subcategories" placeholder="Search a category or subcategory (e.g. Sofa, Mic, Lehenga)...">
+                </div>
             </div>
-        </div>
 
-        <!-- Categories Grid -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;" id="categories-directory-list">
-            <!-- Populated by JS -->
-        </div>
+            <!-- Categories Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;" id="categories-directory-list">
+                <!-- Populated by JS -->
+            </div>
+        </section>
     </main>
 
     <!-- Luxury Rentique Footer -->

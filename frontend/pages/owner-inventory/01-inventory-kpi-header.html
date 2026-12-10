@@ -1,0 +1,54 @@
+<!-- Admin Inventory Section 1: Header & Serialized Fleet KPI Overview -->
+<section id="inventory-overview" aria-labelledby="inventory-page-heading">
+    <div class="admin-header-flex">
+        <div>
+            <span class="admin-nav-badge">FLEET ASSET OPERATIONS</span>
+            <h1 id="inventory-page-heading" class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Inventory &amp; Calendar</h1>
+            <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 720px;">
+                Track serialized equipment units, manage availability blocks, and enforce mandatory post-return sanitization buffers.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="openAddProductModal()">
+                <span>+</span> Provision New Asset
+            </button>
+            <button class="btn btn-secondary" onclick="exportLedgerCsv()">
+                <span>📥</span> Export CSV Ledger
+            </button>
+        </div>
+    </div>
+
+    <div class="summary-grid" id="summary-cards-container">
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Total Products</span><span>📦</span></div>
+            <div class="summary-card-val" id="stat-total-products">...</div>
+            <div class="summary-card-sub">Catalog model lines</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Total Physical Units</span><span>🔢</span></div>
+            <div class="summary-card-val" id="stat-total-units">...</div>
+            <div class="summary-card-sub">Serialized fleet assets</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Available Units</span><span style="color: #10b981;">●</span></div>
+            <div class="summary-card-val" id="stat-available-units" style="color: #10b981; -webkit-text-fill-color: #10b981;">...</div>
+            <div class="summary-card-sub">Immediate dispatch ready</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Reserved Units</span><span>🗓️</span></div>
+            <div class="summary-card-val" id="stat-reserved-units">...</div>
+            <div class="summary-card-sub">Upcoming depot pickup</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Units With Customers</span><span>🤝</span></div>
+            <div class="summary-card-val" id="stat-customer-units">...</div>
+            <div class="summary-card-sub">Active field deployment</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-card-label"><span>Overdue Units</span><span style="color: #ef4444;">⚠️</span></div>
+            <div class="summary-card-val" id="stat-overdue-units" style="color: #ef4444; -webkit-text-fill-color: #ef4444;">...</div>
+            <div class="summary-card-sub">Penalty fee accruing</div>
+        </div>
+    </div>
+</section>

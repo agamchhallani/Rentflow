@@ -1,0 +1,48 @@
+<!-- Admin Operations Section 2: 6-Stage Fulfillment Kanban Board -->
+<section id="view-container-kanban" aria-labelledby="operations-kanban-heading">
+    <h2 id="operations-kanban-heading" class="sr-only">Fulfillment Stage Kanban Board</h2>
+    <div class="kanban-board">
+        <div class="kanban-column" id="col-reserved">
+            <div class="kanban-col-header">
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="color: var(--gold-600);">🗓️</span> Reserved</span>
+                <span class="kanban-col-count" id="count-stage-reserved">0</span>
+            </div>
+            <div class="kanban-cards-list" id="list-stage-reserved"></div>
+        </div>
+        <div class="kanban-column" id="col-pickup-scheduled">
+            <div class="kanban-col-header">
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="color: #0284c7;">📦</span> Pickup Scheduled</span>
+                <span class="kanban-col-count" id="count-stage-pickup-scheduled">0</span>
+            </div>
+            <div class="kanban-cards-list" id="list-stage-pickup-scheduled"></div>
+        </div>
+        <div class="kanban-column" id="col-with-customer">
+            <div class="kanban-col-header">
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="color: #3b82f6;">🤝</span> With Customer</span>
+                <span class="kanban-col-count" id="count-stage-with-customer">0</span>
+            </div>
+            <div class="kanban-cards-list" id="list-stage-with-customer"></div>
+        </div>
+        <div class="kanban-column" id="col-return-due">
+            <div class="kanban-col-header">
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="color: #d97706;">⏳</span> Return Due</span>
+                <span class="kanban-col-count" id="count-stage-return-due">0</span>
+            </div>
+            <div class="kanban-cards-list" id="list-stage-return-due"></div>
+        </div>
+        <div class="kanban-column" id="col-returned">
+            <div class="kanban-col-header">
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="color: #10b981;">✅</span> Returned</span>
+                <span class="kanban-col-count" id="count-stage-returned">0</span>
+            </div>
+            <div class="kanban-cards-list" id="list-stage-returned"></div>
+        </div>
+        <div class="kanban-column" id="col-overdue" style="border-color: rgba(239, 68, 68, 0.4);">
+            <div class="kanban-col-header" style="background: rgba(239, 68, 68, 0.08); color: #ef4444;">
+                <span style="display: flex; align-items: center; gap: 6px;"><span>⚠️</span> Overdue</span>
+                <span class="kanban-col-count" id="count-stage-overdue" style="color: #ef4444;">0</span>
+            </div>
+            <div class="kanban-cards-list" id="list-stage-overdue"></div>
+        </div>
+    </div>
+</section>

@@ -12,8 +12,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Configure Rental • Rentique">
     <meta name="twitter:description" content="Configure rental dates, live availability, accessories, and dynamic pricing breakdown for luxury assets.">
-    <title>Configure Rental • Rentique</title>
-    <meta name="description" content="Configure rental dates, live availability, accessories, and dynamic pricing breakdown for luxury assets.">
+    <title>Configure Rental Equipment &amp; Live Dates • Rentique</title>
+    <meta name="description" content="Configure rental dates, live availability, accessories, and dynamic pricing breakdown for luxury assets on Rentique.">
+    <meta name="keywords" content="equipment rental configurator, check rental availability calendar, Rentique product pricing, rent cameras event gear">
+    <link rel="canonical" href="https://rentique.in/product.html">
     <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +98,7 @@
                 <div class="left-col" style="display: flex; flex-direction: column; gap: 2rem;">
                     
                     <!-- 1. Product Image Gallery -->
-                    <div>
+                    <section id="product-gallery-specs" aria-labelledby="product-title">
                         <div class="gallery-main">
                             <img id="main-product-img" src="" alt="Product Preview">
                         </div>
@@ -164,12 +166,13 @@
                             </div>
                         </div>
                     </div>
+                    </section>
 
                     <!-- 3. Live Availability Calendar & Buffer View -->
-                    <div class="dashboard-mockup" style="text-align: left;">
+                    <section id="product-availability-section" aria-labelledby="product-calendar-heading" class="dashboard-mockup" style="text-align: left;">
                         <div class="mockup-header">
                             <div>
-                                <span style="font-weight: 700;">Live Availability & Turnaround Schedule</span>
+                                <h2 id="product-calendar-heading" style="font-size: 1.05rem; font-weight: 700; margin: 0;">Live Availability &amp; Turnaround Schedule</h2>
                                 <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
                                     Real-time conflict detection with mandatory <strong><span id="buffer-hours-label">4</span>-Hour Maintenance Turnaround</strong>.
                                 </p>
@@ -237,7 +240,7 @@
                                 <span>Reserved</span>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
                     <!-- 7. Compatible Accessory Bundle Recommendations -->
                     <div class="dashboard-mockup" style="text-align: left;">
@@ -259,13 +262,13 @@
                 </div>
 
                 <!-- RIGHT COLUMN: Sticky Booking & Dynamic Pricing Calculator -->
-                <div class="right-col" style="position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.5rem;">
+                <aside id="product-booking-configurator" aria-labelledby="booking-configurator-heading" class="right-col" style="position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.5rem;">
                     
                     <div class="dashboard-mockup" style="text-align: left; box-shadow: var(--shadow-lg);">
                         
                         <div class="mockup-header" style="border-bottom: 2px solid var(--border-color); padding-bottom: 12px;">
                             <div>
-                                <span style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Configure Booking</span>
+                                <h2 id="booking-configurator-heading" style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0;">Configure Booking</h2>
                                 <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Dynamic quotation engine</p>
                             </div>
                             <div class="price-box" style="text-align: right;">
@@ -426,7 +429,7 @@
 
                     </div>
 
-                </div>
+                </aside>
 
             </div>
 
@@ -539,6 +542,8 @@
     <script src="/js/catalog-filters.js"></script>
     <script src="/js/rentflow-catalog.js"></script>
     <script src="/js/common.js"></script>
+    <script src="/js/product/product-date-utils.js"></script>
+    <script src="/js/product/product-quotation-modal.js"></script>
     <script src="/js/product.js"></script>
     <script src="/js/ai-copilot.js"></script>
     <script src="/js/seo.js"></script>

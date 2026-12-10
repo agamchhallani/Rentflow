@@ -126,12 +126,11 @@
             </div>
         </div>
 
-        <!-- Section 1: Highest Unmet Opportunities -->
-        <div style="margin-bottom: 2rem;">
+        <section id="radar-opportunities-section" aria-labelledby="radar-opps-heading" style="margin-bottom: 2rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.25rem;">
                 <div>
                     <span class="badge-tag">Fleet Expansion Recommendations</span>
-                    <h2 style="font-size: 1.6rem; font-weight: 800; margin: 4px 0 0;">Top Equipment Opportunities</h2>
+                    <h2 id="radar-opps-heading" style="font-size: 1.6rem; font-weight: 800; margin: 4px 0 0;">Top Equipment Opportunities</h2>
                 </div>
                 <span style="font-size: 0.85rem; color: var(--text-muted);">Ranked by Yield & Unmet Gap Ratio</span>
             </div>
@@ -139,10 +138,10 @@
             <div class="opportunity-grid" id="opp-grid">
                 <!-- Rendered by JS -->
             </div>
-        </div>
+        </section>
 
         <!-- Section 2: Category Demand vs Listings Breakdown -->
-        <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: start; margin-bottom: 3rem;">
+        <section id="radar-scarcity-hotspots" aria-label="Category Supply Scarcity and Metro Hotspots" style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: start; margin-bottom: 3rem;">
             <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; text-align: left;">
                 <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">
                     Category Supply Scarcity Index
@@ -177,7 +176,7 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
         <!-- Methodology & Architecture Note -->
         <div style="padding: 16px 20px; background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius); font-size: 0.84rem; color: var(--text-muted); text-align: left;">
@@ -241,6 +240,7 @@
 
 
     <script src="/js/common.js"></script>
+    <script src="/js/owner/radar-telemetry.js"></script>
     <script src="/js/demand-radar.js"></script>
     <script src="/js/ai-copilot.js"></script>
 </body>

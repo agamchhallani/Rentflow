@@ -1,0 +1,75 @@
+<!-- Admin Inventory Section 2: Filter Toolbar & Fleet Product Table -->
+<section id="inventory-catalog-table" aria-labelledby="inventory-table-heading">
+    <h2 id="inventory-table-heading" class="sr-only">Serialized Fleet Inventory Controls &amp; Table</h2>
+    <div class="toolbar-panel">
+        <div class="toolbar-row">
+            <div class="filter-inputs-row">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="inventory-search" placeholder="Search product name, SKU or ID..." oninput="applyFilters()">
+                </div>
+                <select id="filter-category" class="filter-select" onchange="applyFilters()">
+                    <option value="ALL">All Categories</option>
+                </select>
+                <select id="filter-availability" class="filter-select" onchange="applyFilters()">
+                    <option value="ALL">All Availability</option>
+                    <option value="AVAILABLE">Available Units Only</option>
+                    <option value="OUT">Fully Out / Reserved</option>
+                    <option value="MAINTENANCE">Under Maintenance</option>
+                </select>
+                <select id="filter-rentable" class="filter-select" onchange="applyFilters()">
+                    <option value="ALL">All Rentable Status</option>
+                    <option value="RENTABLE">Rentable Only</option>
+                    <option value="INTERNAL">Internal / Inactive</option>
+                </select>
+                <select id="filter-stock" class="filter-select" onchange="applyFilters()">
+                    <option value="ALL">All Stock Levels</option>
+                    <option value="IN_STOCK">In Stock (&gt;0)</option>
+                    <option value="LOW_STOCK">Low Stock (≤2)</option>
+                </select>
+                <select id="sort-select" class="filter-select" onchange="applyFilters()">
+                    <option value="NAME_ASC">Name (A-Z)</option>
+                    <option value="NAME_DESC">Name (Z-A)</option>
+                    <option value="AVAILABLE_DESC">Available Units (High-Low)</option>
+                    <option value="STOCK_DESC">Total Stock (High-Low)</option>
+                </select>
+            </div>
+            <div class="view-toggle-pill">
+                <button class="view-toggle-btn active" id="btn-view-list" onclick="switchView('LIST')">
+                    <span>📋</span> List View
+                </button>
+                <button class="view-toggle-btn" id="btn-view-calendar" onclick="switchView('CALENDAR')">
+                    <span>📅</span> Calendar / Gantt View
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-container-list">
+        <div class="table-responsive">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Product &amp; Model</th>
+                        <th>SKU / ID</th>
+                        <th>Total Units</th>
+                        <th>Available</th>
+                        <th>Reserved</th>
+                        <th>In Field</th>
+                        <th>Status</th>
+                        <th>Pricing Tiers</th>
+                        <th>Turnaround Buffer</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body">
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            Loading fleet assets...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

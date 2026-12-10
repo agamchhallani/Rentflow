@@ -12,8 +12,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Membership & Partner Pricing • Rentique">
     <meta name="twitter:description" content="Transparent, value-driven membership plans for renters and equipment fleet owners on Rentique.">
-    <title>Membership & Partner Pricing • Rentique</title>
-    <meta name="description" content="Transparent, value-driven membership plans for renters and equipment fleet owners on Rentique.">
+    <title>Membership &amp; Partner Pricing Plans • Rentique</title>
+    <meta name="description" content="Transparent, value-driven membership plans for renters, Gold Pass creators, and equipment fleet owners on Rentique.">
+    <meta name="keywords" content="Rentique pricing, rental membership India, zero deposit rental pass, equipment owner commission rate">
+    <link rel="canonical" href="https://rentique.in/pricing.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Membership & Partner Pricing • Rentique",
+      "url": "https://rentique.in/pricing.html",
+      "description": "Community Renter (₹0), Rentique Gold Pass (₹999/mo), and Partner & Fleet Owner (5% commission) plans."
+    }
+    </script>
     <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,9 +72,11 @@
             <p class="section-subtitle">Unlock zero-deposit rentals, priority AI assistance, and reduced marketplace transaction fees.</p>
         </div>
 
+        <section id="membership-pricing-plans" aria-labelledby="pricing-tiers-heading">
+        <h2 id="pricing-tiers-heading" class="sr-only">Rentique Membership &amp; Partner Tiers</h2>
         <div class="pricing-grid">
             <!-- Free Tier -->
-            <div class="pricing-card">
+            <article class="pricing-card">
                 <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700;">Community Renter</h3>
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin: 8px 0 16px;">Ideal for personal rentals, weekend celebrations, and photoshoots.</p>
                 <div class="price" style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 16px;">₹0 <span style="font-size: 0.88rem; font-weight: 500; color: var(--text-muted);">/ month</span></div>
@@ -75,10 +88,10 @@
                     <li>Community support & booking tracking</li>
                 </ul>
                 <a href="products.html" class="btn btn-secondary" style="width: 100%; margin-top: auto;">Explore Rentals</a>
-            </div>
+            </article>
 
             <!-- Pro Gold Tier -->
-            <div class="pricing-card featured" style="border-color: var(--gold-500); position: relative;">
+            <article class="pricing-card featured" style="border-color: var(--gold-500); position: relative;">
                 <div class="featured-badge" style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--gold-gradient); color: #1a1612; padding: 4px 14px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 800;">MOST POPULAR</div>
                 <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700;">Rentique Gold Pass</h3>
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin: 8px 0 16px;">For creators, frequent event hosts, and production studios.</p>
@@ -90,11 +103,11 @@
                     <li>Priority AI Demand Radar alerts</li>
                     <li>Extended damage protection coverage</li>
                 </ul>
-                <button class="btn btn-primary" style="width: 100%; margin-top: auto;" onclick="alert('Rentique Gold membership activated in demo mode!')">Upgrade to Gold ✦</button>
-            </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: auto;" onclick="activateGoldMembership()">Upgrade to Gold ✦</button>
+            </article>
 
             <!-- Fleet Owner Tier -->
-            <div class="pricing-card">
+            <article class="pricing-card">
                 <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700;">Partner & Fleet Owner</h3>
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin: 8px 0 16px;">For equipment owners, decorators, and rental businesses.</p>
                 <div class="price" style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 16px;">5% <span style="font-size: 0.88rem; font-weight: 500; color: var(--text-muted);">commission per completed rental</span></div>
@@ -106,8 +119,9 @@
                     <li>Verified renter identity checks</li>
                 </ul>
                 <a href="list-item.html" class="btn btn-secondary" style="width: 100%; margin-top: auto;">List Your First Item</a>
-            </div>
+            </article>
         </div>
+        </section>
     </main>
 
     <!-- Luxury Rentique Footer -->
@@ -169,6 +183,7 @@
     <script src="/js/catalog-filters.js"></script>
     <script src="/js/rentflow-catalog.js"></script>
     <script src="/js/common.js"></script>
+    <script src="/js/pricing.js"></script>
     <script src="/js/seo.js"></script>
 </body>
 </html>

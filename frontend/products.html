@@ -12,8 +12,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Curated Rentals Fleet • Rentique">
     <meta name="twitter:description" content="Browse verified luxury equipment across 16 categories and 15 curated occasions. Live availability, deposit protection, and verified owner delivery.">
-    <title>Curated Rentals Fleet • Rentique</title>
+    <title>Explore Curated Equipment &amp; Lifestyle Rentals • Rentique Fleet</title>
     <meta name="description" content="Browse verified luxury equipment across 16 categories and 15 curated occasions. Live availability, deposit protection, and verified owner delivery.">
+    <meta name="keywords" content="rent camera gear India, rent party sound lighting, wedding decor rental, glamping gear hire, Rentique marketplace catalog">
+    <link rel="canonical" href="https://rentique.in/products.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Curated Equipment & Lifestyle Rentals • Rentique",
+      "url": "https://rentique.in/products.html",
+      "description": "Filter and rent cameras, event sound, wedding attire, tents, and decor with live date availability."
+    }
+    </script>
     <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,15 +228,18 @@
         </div>
 
         <!-- Dynamic Product Grid -->
+        <section id="products-catalog-section" aria-labelledby="products-catalog-heading">
+        <h2 id="products-catalog-heading" class="sr-only">Verified Rental Equipment Catalog</h2>
         <div class="products-grid" id="dynamic-products-grid">
             <!-- Populated by JS -->
         </div>
+        </section>
 
         <!-- Smart Synergy Recommendations Section -->
-        <div id="smart-recommendations-section" style="margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--border-color); text-align: left;">
+        <section id="smart-recommendations-section" aria-labelledby="companions-heading" style="margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--border-color); text-align: left;">
             <div style="margin-bottom: 1.5rem;">
                 <span class="badge-tag">Smart Synergy Bundles</span>
-                <h2 style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; margin: 6px 0;">Frequently Paired Companions</h2>
+                <h2 id="companions-heading" style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; margin: 6px 0;">Frequently Paired Companions</h2>
                 <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0;">
                     Items commonly reserved together for photography, celebrations, and outdoor retreats with bundled deposit savings.
                 </p>
@@ -233,7 +247,7 @@
             <div class="products-grid" id="recommendations-grid">
                 <!-- Populated by JS -->
             </div>
-        </div>
+        </section>
     </main>
 
     <!-- Luxury Rentique Footer -->
@@ -322,6 +336,7 @@
     <script src="/js/catalog-filters.js"></script>
     <script src="/js/rentflow-catalog.js"></script>
     <script src="/js/common.js"></script>
+    <script src="/js/products/products-card-renderer.js"></script>
     <script src="/js/products.js"></script>
     <script src="/js/ai-copilot.js"></script>
     <script src="/js/seo.js"></script>

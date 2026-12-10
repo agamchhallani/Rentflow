@@ -1,0 +1,18 @@
+<!-- Admin Pricelists Section 1: Header, KPI Cards & Customer Segment Rate Policies -->
+<section id="pricelists-overview-section" aria-labelledby="pricelists-page-heading">
+    <div class="admin-header-flex">
+        <div>
+            <span class="admin-nav-badge">REVENUE ARCHITECTURE</span>
+            <h1 id="pricelists-page-heading" class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Pricelist &amp; Rules Engine</h1>
+            <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 760px;">
+                Configure customer segment rate sheets, duration tier markdown curves, and seasonal promotional rules.
+            </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="openCreatePricelistModal()"><span>+</span> Create Pricelist</button>
+            <button class="btn btn-secondary" onclick="openCreateRuleModal()"><span>🏷️</span> Add Discount Rule</button>
+        </div>
+    </div>
+
+    <div class="pricelists-grid" id="pricelists-cards-container"></div>
+</section>

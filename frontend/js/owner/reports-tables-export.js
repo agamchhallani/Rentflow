@@ -1,0 +1,109 @@
+/**
+ * Owner Reports Module: Top Products, Client Ranking, Escrow Summary & Report Exports
+ */
+function renderMostRentedTable(list) {
+    const tbody = document.getElementById('most-rented-table-body');
+    if (!tbody) return;
+    if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">No rental bookings match the selected filters.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = list.map(item => {
+        const rankClass = item.rank === 1 ? 'top-1' : item.rank === 2 ? 'top-2' : item.rank === 3 ? 'top-3' : '';
+        return `
+            <tr>
+                <td style="text-align: center;"><span class="rank-badge ${rankClass}">#${item.rank}</span></td>
+                <td>
+                    <div class="product-cell">
+                        <img src="${item.imageUrl || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'}" alt="${item.name}" loading="lazy" class="product-thumb">
+                        <div>
+                            <div style="font-weight: 700; color: var(--text-main);">${item.name}</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">ID: PRD-00${item.id}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge-pill badge-std">${item.category}</span></td>
+                <td style="text-align: center; font-weight: 700;">${item.bookings} orders</td>
+                <td style="text-align: center; color: var(--text-muted);">${item.rentalDays} days</td>
+                <td style="text-align: right; font-weight: 800; color: var(--gold-700);">₹${item.revenue.toLocaleString()}</td>
+                <td style="text-align: center;"><span class="badge-pill" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">● Active Catalog</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function renderTopCustomersTable(list) {
+    const tbody = document.getElementById('top-customers-table-body');
+    if (!tbody) return;
+    if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">No client activity recorded in this period.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = list.map(c => {
+        const segBadge = c.segment === 'VIP Luxe Member' ? 'badge-vip' : c.segment === 'Corporate Client' ? 'badge-corp' : 'badge-std';
+        return `
+            <tr>
+                <td style="font-weight: 700;">${c.name}</td>
+                <td><span class="badge-pill ${segBadge}">${c.segment}</span></td>
+                <td style="text-align: center; font-weight: 700;">${c.bookings} bookings</td>
+                <td><span style="font-size: 0.8rem; color: var(--text-muted);">${c.favoriteCategory}</span></td>
+                <td style="text-align: right; font-weight: 800; color: var(--gold-700);">₹${c.totalSpend.toLocaleString()}</td>
+                <td style="text-align: center;"><span class="badge-pill" style="background: rgba(212, 175, 55, 0.12); color: var(--gold-700);">Verified Client</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function sortCustomers(field) {
+    if (!reportsData || !reportsData.topCustomers) return;
+    const sorted = [...reportsData.topCustomers];
+    if (field === 'spend') sorted.sort((a, b) => b.totalSpend - a.totalSpend);
+    else sorted.sort((a, b) => b.bookings - a.bookings);
+    renderTopCustomersTable(sorted);
+}
+
+function renderOperationsHub(ops) {
+    if (!ops) return;
+    document.getElementById('ops-completed').innerText = ops.completedRentals || 0;
+    document.getElementById('ops-active').innerText = ops.activeRentals || 0;
+    document.getElementById('ops-returns').innerText = ops.upcomingReturns || 0;
+    document.getElementById('ops-overdue').innerText = ops.overdueRentals || 0;
+    document.getElementById('ops-deposits').innerText = '₹' + (ops.totalDepositsHeld || 0).toLocaleString();
+    document.getElementById('ops-pending').innerText = '₹' + (ops.totalPendingBalance || 0).toLocaleString();
+}
+
+function openExportModal() {
+    document.getElementById('modal-export').classList.add('active');
+}
+
+function closeExportModal() {
+    document.getElementById('modal-export').classList.remove('active');
+}
+
+function downloadCsvExport() {
+    const cat = document.getElementById('filter-category').value;
+    const seg = document.getElementById('filter-segment').value;
+    window.location.href = `/api/admin/reports/export-csv?category=${cat}&segment=${seg}`;
+    closeExportModal();
+}
+
+function downloadJsonExport() {
+    if (!reportsData) return;
+    const blob = new Blob([JSON.stringify(reportsData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rentflow-analytics-${activePeriod}-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    closeExportModal();
+}
+
+function printExecutiveReport() {
+    closeExportModal();
+    setTimeout(() => {
+        window.print();
+    }, 300);
+}

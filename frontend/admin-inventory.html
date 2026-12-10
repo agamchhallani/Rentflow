@@ -47,10 +47,11 @@
     <main class="admin-page-container">
 
         <!-- Top Header & Primary Actions -->
+        <section id="inventory-overview" aria-labelledby="inventory-page-heading">
         <div class="admin-header-flex">
             <div>
                 <span class="admin-nav-badge">FLEET ASSET OPERATIONS • PAGE 5</span>
-                <h1 class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Inventory & Calendar</h1>
+                <h1 id="inventory-page-heading" class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Inventory & Calendar</h1>
                 <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 720px;">
                     Track serialized equipment units, manage availability blocks, and enforce mandatory post-return sanitization buffers.
                 </p>
@@ -122,8 +123,11 @@
                 <div class="summary-card-sub">Penalty fee accruing</div>
             </div>
         </div>
+        </section>
 
         <!-- Toolbar & View Switcher -->
+        <section id="inventory-catalog-table" aria-labelledby="inventory-table-heading">
+        <h2 id="inventory-table-heading" class="sr-only">Serialized Fleet Inventory Controls &amp; Table</h2>
         <div class="toolbar-panel">
             <div class="toolbar-row">
                 <!-- Search & Filters -->
@@ -207,11 +211,13 @@
                 </table>
             </div>
         </div>
+        </section>
 
         <!-- ============================================================== -->
         <!-- VIEW B: CALENDAR & GANTT VIEW -->
         <!-- ============================================================== -->
-        <div id="view-container-calendar" style="display: none;">
+        <section id="view-container-calendar" aria-labelledby="inventory-gantt-heading" style="display: none;">
+            <h2 id="inventory-gantt-heading" class="sr-only">Serialized Fleet Availability &amp; Turnaround Gantt Timeline</h2>
             <div class="calendar-container">
                 <div class="gantt-header-row">
                     <div class="gantt-nav">
@@ -245,7 +251,7 @@
                     <!-- Injected via JavaScript -->
                 </div>
             </div>
-        </div>
+        </section>
 
     </main>
 
@@ -496,6 +502,10 @@
     <!-- Logic Script -->
 
     <script src="/js/common.js"></script>
+    <script src="/js/owner/owner-sync.js"></script>
+    <script src="/js/owner/inventory-table.js"></script>
+    <script src="/js/owner/inventory-gantt.js"></script>
+    <script src="/js/owner/inventory-modals.js"></script>
     <script src="/js/admin-inventory.js"></script>
 </body>
 </html>

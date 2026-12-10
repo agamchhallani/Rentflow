@@ -12,8 +12,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="List an Item • Rentique Partner Portal">
     <meta name="twitter:description" content="List your equipment or lifestyle assets on Rentique. Connect with verified renters across 16 categories with guaranteed deposit protection.">
-    <title>List an Item • Rentique Partner Portal</title>
-    <meta name="description" content="List your equipment or lifestyle assets on Rentique. Connect with verified renters across 16 categories with guaranteed deposit protection.">
+    <title>List Equipment &amp; Monetize Idle Assets • Rentique Partner Portal</title>
+    <meta name="description" content="List your equipment, cameras, event gear, or lifestyle assets on Rentique. AI auto-categorization, verified renter KYC, and escrow deposit protection.">
+    <meta name="keywords" content="list equipment for rent, rent out camera gear India, peer to peer rental partner, Rentique owner portal, passive income rental listing">
+    <link rel="canonical" href="https://rentique.in/list-item.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "List Equipment on Rentique",
+      "description": "Partner portal to publish rental listings with AI category tagging and refundable escrow deposit protection.",
+      "url": "https://rentique.in/list-item.html"
+    }
+    </script>
     <link rel="icon" type="image/jpeg" href="images/rentique-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,9 +81,10 @@
         <div class="wizard-card">
             <form id="list-item-form" onsubmit="event.preventDefault(); window.handleSubmitListing();">
                 <!-- 1. Basic Info -->
-                <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
-                    1. Product Title & Classification
-                </h3>
+                <section id="listing-classification-section" aria-labelledby="listing-classification-heading">
+                <h2 id="listing-classification-heading" style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    1. Product Title &amp; Classification
+                </h2>
                 
                 <div class="form-group" style="margin-bottom: 16px;">
                     <label for="item-name">Listing Name / Model</label>
@@ -117,9 +129,11 @@
                 </div>
 
                 <!-- 3. Rates & Deposit -->
-                <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
-                    2. Pricing, Deposit & Inventory
-                </h3>
+                </section>
+                <section id="listing-pricing-logistics-section" aria-labelledby="listing-pricing-heading">
+                <h2 id="listing-pricing-heading" style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    2. Pricing, Deposit &amp; Inventory
+                </h2>
 
                 <div class="form-grid-2">
                     <div class="form-group">
@@ -148,9 +162,9 @@
                 </div>
 
                 <!-- 4. Location & Fulfillment -->
-                <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
-                    3. Location & Fulfillment Logistics
-                </h3>
+                <h2 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    3. Location &amp; Fulfillment Logistics
+                </h2>
 
                 <div class="form-grid-2">
                     <div class="form-group">
@@ -195,6 +209,7 @@
                         Publish Verified Listing ➔
                     </button>
                 </div>
+                </section>
             </form>
         </div>
     </main>
@@ -259,6 +274,7 @@
     <script src="/js/catalog-filters.js"></script>
     <script src="/js/rentflow-catalog.js"></script>
     <script src="/js/common.js"></script>
+    <script src="/js/owner/list-item-ai.js"></script>
     <script src="/js/list-item.js"></script>
     <script src="/js/seo.js"></script>
 </body>

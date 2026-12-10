@@ -171,25 +171,29 @@ async function initProductPage() {
             }
 
             // -----------------------------------------------------------------
-            // 4. Rental Dates & Duration Engine (Interactive Flexible Days)
+            // 4. Rental Dates & Duration Engine (Delegated to RentiqueProductDates)
             // -----------------------------------------------------------------
-            const pad = (n) => String(n).padStart(2, '0');
-            const toDateInputValue = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-            const parseLocalDate = (val) => {
-                if (val instanceof Date) {
-                    const c = new Date(val);
-                    c.setHours(0, 0, 0, 0);
-                    return c;
-                }
-                const str = String(val || '').trim();
-                const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
-                if (match) {
-                    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-                }
-                const fallback = new Date(str || Date.now());
-                fallback.setHours(0, 0, 0, 0);
-                return fallback;
-            };
+            const {
+                toDateInputValue,
+                parseLocalDate,
+                getDaysBetween
+            } = window.RentiqueProductDates;
+
+            const getReservedStatus = (targetDate) => window.RentiqueProductDates.getReservedStatus(targetDate, {
+                productId: product.id,
+                calMonth: calCurrentMonth,
+                calYear: calCurrentYear
+            });
+            const isRangeOverlappingReserved = (sDate, eDate) => window.RentiqueProductDates.isRangeOverlappingReserved(sDate, eDate, {
+                productId: product.id,
+                calMonth: calCurrentMonth,
+                calYear: calCurrentYear
+            });
+            const getNextAvailableDate = (fromDate) => window.RentiqueProductDates.getNextAvailableDate(fromDate, {
+                productId: product.id,
+                calMonth: calCurrentMonth,
+                calYear: calCurrentYear
+            });
 
             const urlParams = new URLSearchParams(window.location.search);
             const now = new Date();
@@ -227,77 +231,6 @@ async function initProductPage() {
             const endDateInput = document.getElementById('input-end-date');
             const endTimeInput = document.getElementById('input-end-time');
 
-            // -----------------------------------------------------------------
-            // Anti-Overbooking & Reserved Dates Engine
-            // -----------------------------------------------------------------
-            function getReservedStatus(targetDate) {
-                const d = new Date(targetDate);
-                d.setHours(0,0,0,0);
-                const day = d.getDate();
-                const m = d.getMonth();
-                const y = d.getFullYear();
-
-                // Active demo booking: October 12 & 13, 2026 (Reserved) and October 14 (Turnaround Buffer)
-                // Applies whenever viewing October 2026 or testing
-                const isOct2026 = (y === 2026 && m === 9); // month index 9 = October
-                const isCurrentMonthDemo = (m === calCurrentMonth && y === calCurrentYear);
-
-                if ((isOct2026 || isCurrentMonthDemo) && (day === 12 || day === 13)) {
-                    return { isBlocked: true, type: 'reserved', label: 'Booked by active buyer reservation' };
-                }
-                if ((isOct2026 || isCurrentMonthDemo) && day === 14) {
-                    return { isBlocked: true, type: 'buffer', label: 'Mandatory 4-hour turnaround & sanitization buffer' };
-                }
-
-                // Dynamic orders from catalog if present
-                if (window.RentFlowCatalog && Array.isArray(window.RentFlowCatalog.orders)) {
-                    for (const ord of window.RentFlowCatalog.orders) {
-                        if (ord.productId === product.id || ord.items?.some(i => i.productId === product.id)) {
-                            const oStart = new Date(ord.startDate);
-                            const oEnd = new Date(ord.bufferEndDate || ord.endDate);
-                            oStart.setHours(0,0,0,0);
-                            oEnd.setHours(23,59,59,999);
-                            if (d >= oStart && d <= oEnd) {
-                                return { isBlocked: true, type: 'reserved', label: 'Reserved by Order #' + (ord.id || ord._id) };
-                            }
-                        }
-                    }
-                }
-
-                return { isBlocked: false };
-            }
-
-            function isRangeOverlappingReserved(startDate, endDate) {
-                const s = new Date(startDate);
-                const e = new Date(endDate);
-                s.setHours(0,0,0,0);
-                e.setHours(0,0,0,0);
-
-                const cur = new Date(s);
-                while (cur <= e) {
-                    const status = getReservedStatus(cur);
-                    if (status.isBlocked) {
-                        return {
-                            overlap: true,
-                            blockedDate: new Date(cur),
-                            type: status.type,
-                            label: status.label
-                        };
-                    }
-                    cur.setDate(cur.getDate() + 1);
-                }
-                return { overlap: false };
-            }
-
-            function getNextAvailableDate(fromDate) {
-                const cur = new Date(fromDate);
-                cur.setHours(0,0,0,0);
-                while (getReservedStatus(cur).isBlocked) {
-                    cur.setDate(cur.getDate() + 1);
-                }
-                return cur;
-            }
-
             // Ensure initial dates don't land on reserved dates
             if (getReservedStatus(initStart).isBlocked) {
                 initStart = getNextAvailableDate(initStart);
@@ -322,13 +255,6 @@ async function initProductPage() {
 
             let calendarSelectionState = 'idle'; // 'idle' or 'pending_end'
             let calendarPendingStart = null;
-
-            function getDaysBetween(sDateStr, eDateStr) {
-                const s = parseLocalDate(sDateStr);
-                const e = parseLocalDate(eDateStr);
-                const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
-                return diff >= 1 ? diff : 1;
-            }
 
             function updateDurationUI() {
                 const curDays = getDaysBetween(startDateInput.value, endDateInput.value);
@@ -1068,30 +994,13 @@ async function initProductPage() {
                     return;
                 }
 
-                btnConfirmToCheckout.innerText = 'Creating Quotation...';
-                btnConfirmToCheckout.disabled = true;
-                try {
-                    const s = startDateInput.value;
-                    const e = endDateInput.value;
-                    const res = await fetch('/api/quotations/create', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            items: [{
-                                productId: product.id,
-                                quantity: selectedQuantity
-                            }],
-                            startDate: s,
-                            endDate: e
-                        })
-                    });
-                    const data = await res.json();
-                    const quoteId = data.quotation?.quotationId || `QTE-${Date.now()}`;
-                    window.location.href = window.location.pathname.endsWith('.html') ? `checkout.html?quoteId=${quoteId}` : `/checkout/${quoteId}`;
-                } catch (err) {
-                    const quoteId = `QTE-${Date.now()}`;
-                    window.location.href = window.location.pathname.endsWith('.html') ? `checkout.html?quoteId=${quoteId}` : `/checkout/${quoteId}`;
-                }
+                await window.RentiqueQuotationModal.createQuotationAndRedirect({
+                    button: btnConfirmToCheckout,
+                    productId: product.id,
+                    quantity: selectedQuantity,
+                    startDate: startDateInput.value,
+                    endDate: endDateInput.value
+                });
             });
 
             // Initial calculation & UI synchronization

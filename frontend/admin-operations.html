@@ -47,10 +47,11 @@
     <main class="admin-page-container">
 
         <!-- Top Header & Primary Actions -->
+        <section id="operations-kpi-overview" aria-labelledby="operations-page-heading">
         <div class="admin-header-flex">
             <div>
                 <span class="admin-nav-badge">DEPOT LOGISTICS & FLEET CONTROL • PAGE 7</span>
-                <h1 class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Dispatch, Returns & Delays</h1>
+                <h1 id="operations-page-heading" class="section-title" style="text-align: left; font-size: 2.3rem; margin-bottom: 6px;">Dispatch, Returns & Delays</h1>
                 <p class="section-subtitle" style="text-align: left; margin: 0; max-width: 760px;">
                     Manage customer pickups, track active field rentals, process post-return check-ins, and resolve overdue orders.
                 </p>
@@ -113,6 +114,7 @@
                 <div class="summary-card-sub">Turnaround buffer checks</div>
             </div>
         </div>
+        </section>
 
         <!-- Toolbar & View Switcher -->
         <div class="toolbar-panel">
@@ -164,7 +166,8 @@
         <!-- ============================================================== -->
         <!-- VIEW 1: KANBAN OPERATIONS BOARD (6 STAGES) -->
         <!-- ============================================================== -->
-        <div id="view-container-kanban">
+        <section id="view-container-kanban" aria-labelledby="operations-kanban-heading">
+            <h2 id="operations-kanban-heading" class="sr-only">Fulfillment Stage Kanban Board</h2>
             <div class="kanban-board">
                 <!-- 1. Reserved -->
                 <div class="kanban-column" id="col-reserved">
@@ -232,12 +235,13 @@
                     <div class="kanban-cards-list" id="list-stage-overdue"></div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- ============================================================== -->
         <!-- VIEW 2: OPERATIONS TABLE -->
         <!-- ============================================================== -->
-        <div id="view-container-table" style="display: none;">
+        <section id="view-container-table" aria-labelledby="operations-table-heading" style="display: none;">
+            <h2 id="operations-table-heading" class="sr-only">Operations Ledger Table</h2>
             <div class="table-responsive">
                 <table class="operations-table">
                     <thead>
@@ -261,7 +265,7 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
         <!-- ============================================================== -->
         <!-- SECTION 7: OVERDUE RENTALS ALERT BANNER & LIST -->
@@ -655,6 +659,10 @@
     <!-- Logic Script -->
 
     <script src="/js/common.js"></script>
+    <script src="/js/owner/owner-sync.js"></script>
+    <script src="/js/owner/operations-table.js"></script>
+    <script src="/js/owner/operations-alerts.js"></script>
+    <script src="/js/owner/operations-modals.js"></script>
     <script src="/js/admin-operations.js"></script>
 </body>
 </html>
