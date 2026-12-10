@@ -77,6 +77,9 @@
                 'cinema & video': 'electronics',
                 'glamping & outdoors': 'travel-essentials',
                 'water sports': 'travel-essentials',
+                'watercraft & adventure': 'travel-essentials',
+                'audio & acoustics': 'event-wedding',
+                'party & lighting': 'party-items',
                 'outdoor cooking': 'kitchen-household',
                 'wellness & spa': 'home-garden'
             };

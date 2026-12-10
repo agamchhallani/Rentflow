@@ -104,27 +104,36 @@
                         'cinema & video': 'electronics',
                         'glamping & outdoors': 'travel-essentials',
                         'water sports': 'travel-essentials',
+                        'watercraft & adventure': 'travel-essentials',
+                        'audio & acoustics': 'event-wedding',
+                        'party & lighting': 'party-items',
                         'outdoor cooking': 'kitchen-household',
                         'wellness & spa': 'home-garden'
                     };
                     data.forEach(item => {
                         const id = String(item.id || item._id);
+                        const itemSku = String(item.sku || '').toUpperCase();
+                        const existingBySku = itemSku ? Array.from(masterMap.entries()).find(([, v]) => String(v.sku || '').toUpperCase() === itemSku) : null;
+                        const matchKey = masterMap.has(id) ? id : (existingBySku ? existingBySku[0] : id);
+
                         const rawCatLower = String(item.category || '').toLowerCase().trim();
                         const catObj = CATEGORIES.find(
                             c => c.name.toLowerCase() === rawCatLower || c.id === (item.categoryId || '') || c.id === legacyToOfficial[rawCatLower]
                         );
                         if (catObj && !item.categoryId) item.categoryId = catObj.id;
 
-                        if (masterMap.has(id)) {
-                            const existing = masterMap.get(id);
-                            masterMap.set(id, {
+                        if (masterMap.has(matchKey)) {
+                            const existing = masterMap.get(matchKey);
+                            masterMap.set(matchKey, {
                                 ...existing,
                                 ...item,
+                                id: existing.id,
                                 categoryId: existing.categoryId || item.categoryId,
-                                category: existing.category || item.category
+                                category: existing.category || item.category,
+                                imageUrl: existing.imageUrl || item.imageUrl
                             });
                         } else {
-                            masterMap.set(id, item);
+                            masterMap.set(matchKey, item);
                         }
                     });
                     return Array.from(masterMap.values());

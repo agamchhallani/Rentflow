@@ -96,12 +96,12 @@ app.get('/sitemap.xml', async (req, res) => {
 const minAssets = buildMinifiedAssets({ frontendPath });
 logger.info(`⚡ Production Minified Assets Ready: ${minAssets.cssCount} CSS + ${minAssets.jsCount} JS (${minAssets.savedPct}% smaller)`);
 
-app.use('/css', express.static(minAssets.distCssDir, { maxAge: '1d' }));
-app.use('/js', express.static(minAssets.distJsDir, { maxAge: '1d' }));
+app.use('/css', express.static(minAssets.distCssDir, { maxAge: 0 }));
+app.use('/js', express.static(minAssets.distJsDir, { maxAge: 0 }));
 app.use(express.static(frontendPath));
 app.use('/admin', express.static(frontendPath));
-app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: '1d' }));
-app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: '1d' }));
+app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0 }));
+app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: 0 }));
 app.use('/images', express.static(path.join(frontendPath, 'images'), { maxAge: '7d' }));
 app.use('/', createPageRoutes(frontendPath));
 
