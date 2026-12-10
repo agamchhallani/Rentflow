@@ -14,6 +14,7 @@ router.post('/products/check-availability', (req, res, next) => {
   productController.checkProductAvailability(req, res, next);
 });
 router.get('/products/:id/calendar', productController.getProductCalendar);
+router.post('/admin/products', productController.createAdminProduct);
 
 module.exports = router;
 

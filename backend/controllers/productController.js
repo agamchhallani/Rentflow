@@ -142,13 +142,13 @@ async function getProducts(req, res, next) {
     }
 
     if (!products || products.length === 0) {
-      // Fallback to rich seed catalog
-      let filtered = (SEED_PRODUCTS || []).map((p, idx) => ({
+      // Fallback to rich seed + owner-added catalog
+      let filtered = orderStore.getAllCatalogProducts().map((p, idx) => ({
         ...p,
-        _id: 'seed_prod_' + (idx + 1),
-        id: p.sku || ('PROD-' + (idx + 1)),
-        availableUnits: p.stockCount || 4,
-        maintenanceUnits: 0,
+        _id: p._id || ('seed_prod_' + (idx + 1)),
+        id: p.id || p.sku || ('PROD-' + (idx + 1)),
+        availableUnits: p.availableUnits ?? p.stockCount ?? 4,
+        maintenanceUnits: p.maintenanceUnits ?? 0,
         price: p.dailyRate || 3500,
         stock: p.stockCount || 4
       }));
@@ -203,11 +203,12 @@ async function getProductById(req, res, next) {
     }
 
     if (!product) {
-      // Check SEED_PRODUCTS
-      const foundSeed = (SEED_PRODUCTS || []).find(p =>
+      // Check SEED_PRODUCTS + owner-added/updated catalog
+      const foundSeed = orderStore.getAllCatalogProducts().find(p =>
+        String(p.id) === String(id) ||
         p.sku?.toUpperCase() === id.toUpperCase() ||
         p.name?.toLowerCase() === id.toLowerCase() ||
-        id.includes(p.sku) ||
+        (p.sku && id.includes(p.sku)) ||
         (id === '1' && p.sku === 'CAM-FX3-001')
       );
 
@@ -330,7 +331,9 @@ async function getAdminInventory(req, res, next) {
         }
       });
 
-      products = SEED_PRODUCTS.map((p, idx) => {
+      const catalogList = orderStore.getAllCatalogProducts();
+      const seedUnits = orderStore.buildDefaultSeedUnits();
+      products = catalogList.map((p, idx) => {
         const pid = String(p.id || idx + 1);
         const stock = Number(p.stockCount || 3);
         const resCount = Math.max(
@@ -338,7 +341,8 @@ async function getAdminInventory(req, res, next) {
           reservedByProduct[String(p.sku || '')] || 0,
           reservedByProduct[String(p.name || '').toLowerCase()] || 0
         );
-        const avail = Math.max(0, stock - resCount);
+        const maintCount = seedUnits.filter(u => String(u.productId) === pid && u.status === 'MAINTENANCE').length;
+        const avail = Math.max(0, stock - resCount - maintCount);
         totalPhysicalUnits += stock;
         availableUnits += avail;
         reservedUnits += Math.min(stock, resCount);
@@ -347,7 +351,7 @@ async function getAdminInventory(req, res, next) {
           id: pid,
           _id: pid,
           availableUnits: avail,
-          maintenanceUnits: 0
+          maintenanceUnits: maintCount
         };
       });
     }
@@ -498,6 +502,158 @@ async function getProductCalendar(req, res, next) {
   }
 }
 
+/**
+ * Create a new product and provision serialized inventory units (Admin Portal & Quick Admin)
+ */
+async function createAdminProduct(req, res, next) {
+  try {
+    const body = req.body || {};
+    const name = String(body.name || '').trim();
+    if (!name) {
+      return res.status(400).json({ success: false, error: 'Product name is required.' });
+    }
+
+    const stockCount = Math.max(1, Number(body.stockCount ?? body.stock ?? 1));
+    const dailyRate = Math.max(0, Number(body.dailyRate ?? body.price ?? 1000));
+    const sku = String(body.sku || `SKU-${Date.now().toString(36)}`).toUpperCase();
+
+    if (Product.db && Product.db.readyState === 1) {
+      const product = await Product.create({
+        name,
+        sku,
+        category: body.category || 'Electronics',
+        stockCount,
+        imageUrl: body.imageUrl || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+        description: body.description || 'Verified luxury rental asset.',
+        dailyRate,
+        hourlyRate: Number(body.hourlyRate) || Math.round(dailyRate / 6),
+        weeklyRate: Number(body.weeklyRate) || Math.round(dailyRate * 5.5),
+        securityDeposit: Number(body.securityDeposit ?? 2000),
+        maintenanceBufferHours: Number(body.maintenanceBufferHours ?? 4),
+        isRentable: body.isRentable !== false && body.isRentable !== 'false'
+      });
+
+      const unitPrefix = sku.split('-').slice(0, 2).join('-') || 'UNIT';
+      const unitDocs = [];
+      for (let i = 1; i <= stockCount; i++) {
+        unitDocs.push({
+          productId: product._id,
+          unitId: `${unitPrefix}-U${i}-${Date.now().toString(36).slice(-3).toUpperCase()}`,
+          serialNumber: `SN-${unitPrefix}-${100 + i}`,
+          status: 'AVAILABLE'
+        });
+      }
+      if (unitDocs.length > 0) await InventoryUnit.insertMany(unitDocs);
+
+      return res.json({
+        success: true,
+        product: { ...product.toObject(), id: String(product._id) }
+      });
+    }
+
+    const created = orderStore.addCustomProduct({ ...body, name, sku, stockCount, dailyRate });
+    return res.json({ success: true, product: created });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Update an existing product's details, stock, pricing, or buffer
+ */
+async function updateAdminProduct(req, res, next) {
+  try {
+    const { id } = req.params;
+    const body = req.body || {};
+
+    if (Product.db && Product.db.readyState === 1 && /^[0-9a-fA-F]{24}$/.test(id)) {
+      const updates = {};
+      if (body.name !== undefined) updates.name = body.name;
+      if (body.category !== undefined) updates.category = body.category;
+      if (body.stockCount !== undefined) updates.stockCount = Math.max(1, Number(body.stockCount));
+      if (body.dailyRate !== undefined) updates.dailyRate = Number(body.dailyRate);
+      if (body.maintenanceBufferHours !== undefined) updates.maintenanceBufferHours = Math.max(0, Number(body.maintenanceBufferHours));
+      if (body.securityDeposit !== undefined) updates.securityDeposit = Math.max(0, Number(body.securityDeposit));
+      if (body.description !== undefined) updates.description = body.description;
+      if (body.isRentable !== undefined) updates.isRentable = body.isRentable !== false && body.isRentable !== 'false';
+
+      const updated = await Product.findByIdAndUpdate(id, updates, { new: true }).lean();
+      if (!updated) return res.status(404).json({ success: false, error: 'Product not found' });
+      return res.json({ success: true, product: { ...updated, id: String(updated._id) } });
+    }
+
+    const updated = orderStore.updateCatalogProduct(id, body);
+    return res.json({ success: true, product: updated });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Configure post-rental turnaround buffer hours for a product
+ */
+async function updateProductBuffer(req, res, next) {
+  req.params.id = req.params.productId;
+  return updateAdminProduct(req, res, next);
+}
+
+/**
+ * List serialized inventory units (optionally filtered by productId)
+ */
+async function getAdminUnits(req, res, next) {
+  try {
+    const { productId } = req.query;
+    let units = [];
+
+    if (InventoryUnit.db && InventoryUnit.db.readyState === 1) {
+      const filter = productId && /^[0-9a-fA-F]{24}$/.test(productId) ? { productId } : {};
+      const dbUnits = await InventoryUnit.find(filter).populate('productId').lean();
+      units = dbUnits.map(u => ({
+        unitId: u.unitId,
+        serialNumber: u.serialNumber,
+        status: u.status,
+        location: u.location || 'Depot Central Bay 1',
+        maintenanceStatus: u.maintenanceNotes || (u.status === 'MAINTENANCE' ? 'Workshop Diagnostics & Servicing' : 'Passed Inspection & Ready')
+      }));
+    }
+
+    if (units.length === 0) {
+      const allUnits = orderStore.buildDefaultSeedUnits();
+      units = productId
+        ? allUnits.filter(u => String(u.productId) === String(productId) || String(u.unitId).toUpperCase().startsWith(String(productId).toUpperCase()))
+        : allUnits;
+    }
+
+    res.json({ success: true, units });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Toggle unit availability / maintenance status
+ */
+async function updateUnitStatus(req, res, next) {
+  try {
+    const { unitId } = req.params;
+    const { status = 'AVAILABLE', maintenanceStatus = '' } = req.body || {};
+
+    if (InventoryUnit.db && InventoryUnit.db.readyState === 1) {
+      const updated = await InventoryUnit.findOneAndUpdate(
+        { unitId },
+        { status, maintenanceNotes: maintenanceStatus },
+        { new: true }
+      ).lean();
+      if (updated) return res.json({ success: true, unit: updated });
+    }
+
+    const unit = orderStore.setUnitStatus(unitId, status, maintenanceStatus);
+    res.json({ success: true, unit });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getCategories,
   getProducts,
@@ -505,5 +661,10 @@ module.exports = {
   checkProductAvailability,
   getAdminInventory,
   getAdminCalendar,
-  getProductCalendar
+  getProductCalendar,
+  createAdminProduct,
+  updateAdminProduct,
+  updateProductBuffer,
+  getAdminUnits,
+  updateUnitStatus
 };

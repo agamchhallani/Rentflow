@@ -7,15 +7,76 @@ const { SEED_PRODUCTS } = require('../seed/seedData');
  */
 const liveOrders = [];
 const unitStatusOverrides = new Map();
+const unitMaintenanceOverrides = new Map();
+const customProducts = [];
+const productOverrides = new Map();
+
+function getAllCatalogProducts() {
+  const base = (SEED_PRODUCTS || []).map((p, idx) => {
+    const id = String(p.id || idx + 1);
+    const over = productOverrides.get(id) || productOverrides.get(String(p.sku || '')) || {};
+    return { ...p, ...over, id };
+  });
+  const merged = [...customProducts.map(c => ({ ...c, ...(productOverrides.get(String(c.id)) || {}) })), ...base];
+  return merged;
+}
+
+function addCustomProduct(payload = {}) {
+  const id = String(payload.id || `PROD-${Date.now().toString(36).toUpperCase()}`);
+  const sku = String(payload.sku || id).toUpperCase();
+  const stockCount = Math.max(1, Number(payload.stockCount ?? payload.stock ?? 1));
+  const dailyRate = Math.max(0, Number(payload.dailyRate ?? payload.price ?? 1000));
+  const prod = {
+    id,
+    _id: id,
+    sku,
+    name: String(payload.name || 'New Rental Asset').trim(),
+    category: String(payload.category || 'Electronics').trim(),
+    stockCount,
+    availableUnits: stockCount,
+    dailyRate,
+    price: dailyRate,
+    hourlyRate: Number(payload.hourlyRate) || Math.round(dailyRate / 6),
+    weeklyRate: Number(payload.weeklyRate) || Math.round(dailyRate * 5.5),
+    securityDeposit: Number(payload.securityDeposit ?? 2000),
+    maintenanceBufferHours: Number(payload.maintenanceBufferHours ?? 4),
+    isRentable: payload.isRentable !== false && payload.isRentable !== 'false',
+    description: String(payload.description || 'Verified luxury rental asset.').trim(),
+    imageUrl: String(payload.imageUrl || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80').trim(),
+    createdAt: new Date().toISOString()
+  };
+  customProducts.unshift(prod);
+  return prod;
+}
+
+function updateCatalogProduct(id, updates = {}) {
+  const key = String(id || '').trim();
+  const prev = productOverrides.get(key) || {};
+  const next = { ...prev };
+  if (updates.name !== undefined) next.name = String(updates.name).trim();
+  if (updates.category !== undefined) next.category = String(updates.category).trim();
+  if (updates.stockCount !== undefined) next.stockCount = Math.max(1, Number(updates.stockCount));
+  if (updates.dailyRate !== undefined) {
+    next.dailyRate = Number(updates.dailyRate);
+    next.price = Number(updates.dailyRate);
+  }
+  if (updates.maintenanceBufferHours !== undefined) next.maintenanceBufferHours = Math.max(0, Number(updates.maintenanceBufferHours));
+  if (updates.securityDeposit !== undefined) next.securityDeposit = Math.max(0, Number(updates.securityDeposit));
+  if (updates.description !== undefined) next.description = String(updates.description).trim();
+  if (updates.isRentable !== undefined) next.isRentable = updates.isRentable !== false && updates.isRentable !== 'false';
+  productOverrides.set(key, next);
+  return getAllCatalogProducts().find(p => String(p.id) === key || String(p.sku) === key || String(p._id) === key) || { id: key, ...next };
+}
 
 function buildDefaultSeedUnits() {
   const units = [];
-  (SEED_PRODUCTS || []).forEach((p, idx) => {
+  getAllCatalogProducts().forEach((p, idx) => {
     const baseId = String(p.id || idx + 1);
     const total = Number(p.stockCount || 3);
     const prefix = p.sku ? p.sku.split('-').slice(0, 2).join('-') : `UNIT-${baseId}`;
-    for (let u = 1; u <= Math.min(total, 4); u++) {
+    for (let u = 1; u <= Math.min(total, 6); u++) {
       const unitId = `${prefix}-U${u}`;
+      const upperId = unitId.toUpperCase();
       units.push({
         unitId,
         serialNumber: `SN-${prefix}-${100 + u}`,
@@ -23,7 +84,8 @@ function buildDefaultSeedUnits() {
         productName: p.name,
         category: p.category,
         dailyRate: Number(p.dailyRate || 3500),
-        status: unitStatusOverrides.get(unitId) || 'AVAILABLE',
+        status: unitStatusOverrides.get(upperId) || unitStatusOverrides.get(unitId) || 'AVAILABLE',
+        maintenanceStatus: unitMaintenanceOverrides.get(upperId) || 'Passed Inspection & Ready',
         conditionGrade: 'MINT',
         location: 'Depot Central Bay 1'
       });
@@ -128,8 +190,16 @@ function updateOrderStage(id, updates = {}) {
   return ord;
 }
 
-function setUnitStatus(unitId, status) {
-  if (unitId) unitStatusOverrides.set(String(unitId).toUpperCase(), status);
+function setUnitStatus(unitId, status, maintenanceStatus) {
+  if (!unitId) return null;
+  const upperId = String(unitId).toUpperCase();
+  if (status) unitStatusOverrides.set(upperId, status);
+  if (maintenanceStatus) unitMaintenanceOverrides.set(upperId, maintenanceStatus);
+  return {
+    unitId,
+    status: unitStatusOverrides.get(upperId) || status || 'AVAILABLE',
+    maintenanceStatus: unitMaintenanceOverrides.get(upperId) || maintenanceStatus || 'Certified'
+  };
 }
 
 module.exports = {
@@ -138,5 +208,8 @@ module.exports = {
   findOrderByIdOrNumber,
   updateOrderStage,
   setUnitStatus,
-  buildDefaultSeedUnits
+  buildDefaultSeedUnits,
+  getAllCatalogProducts,
+  addCustomProduct,
+  updateCatalogProduct
 };
