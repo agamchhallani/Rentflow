@@ -5,20 +5,64 @@ const Product = require('../models/Product');
 const { addHours } = require('../utils/dateUtils');
 const logger = require('../utils/logger');
 
+const orderStore = require('./orderStore');
+
+function computeFallbackAvailability(productId, startDate, endDate, requestedQty = 1) {
+  const catalog = orderStore.getAllCatalogProducts();
+  const key = String(productId || '').trim();
+  const prod = catalog.find(
+    (p) => String(p.id) === key || String(p._id) === key || String(p.sku || '').toUpperCase() === key.toUpperCase()
+  );
+
+  const totalUnits = Number(prod?.stockCount || 3);
+  const bufferHours = Number(prod?.maintenanceBufferHours || 4);
+  const prodUnits = orderStore.buildDefaultSeedUnits().filter(
+    (u) => prod && (String(u.productId) === String(prod.id) || String(u.productId) === key)
+  );
+  const maintenanceUnits = prodUnits.filter((u) => u.status === 'MAINTENANCE').length;
+
+  const reqStart = new Date(startDate);
+  const reqEnd = addHours(new Date(endDate), bufferHours);
+  let bookedUnits = 0;
+
+  if (!Number.isNaN(reqStart.getTime()) && !Number.isNaN(reqEnd.getTime())) {
+    const activeStatuses = new Set(['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE']);
+    orderStore.getOrders().forEach((ord) => {
+      if (!activeStatuses.has(ord.status)) return;
+      const oStart = new Date(ord.startDate);
+      const oBufEnd = ord.bufferEndDate ? new Date(ord.bufferEndDate) : addHours(new Date(ord.endDate), bufferHours);
+      const overlaps = oStart < reqEnd && oBufEnd > reqStart;
+      if (!overlaps) return;
+      (ord.items || []).forEach((it) => {
+        const matches =
+          String(it.productId || '') === key ||
+          (prod && String(it.productId || '') === String(prod.id)) ||
+          (prod && String(it.productName || '').toLowerCase() === String(prod.name || '').toLowerCase());
+        if (matches) bookedUnits += Number(it.quantity || 1);
+      });
+    });
+  }
+
+  const availableCount = Math.max(0, totalUnits - maintenanceUnits - bookedUnits);
+  return {
+    available: availableCount >= requestedQty,
+    isAvailable: availableCount >= requestedQty,
+    availableCount,
+    availableUnits: availableCount,
+    maintenanceUnits,
+    totalUnits,
+    bufferHours,
+    earliestAvailableDate: new Date()
+  };
+}
+
 /**
  * Check equipment availability for a target date range including turnaround buffer
  */
 async function checkAvailability(productId, startDate, endDate, requestedQty = 1) {
   try {
     if (mongoose.connection.readyState !== 1) {
-      return {
-        available: true,
-        availableCount: 3,
-        maintenanceUnits: 0,
-        totalUnits: 3,
-        bufferHours: 4,
-        earliestAvailableDate: new Date()
-      };
+      return computeFallbackAvailability(productId, startDate, endDate, requestedQty);
     }
 
     let product = null;

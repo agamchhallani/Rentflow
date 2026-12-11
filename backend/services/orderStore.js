@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const { SEED_PRODUCTS } = require('../seed/seedData');
 
 /**
@@ -11,14 +13,50 @@ const unitMaintenanceOverrides = new Map();
 const customProducts = [];
 const productOverrides = new Map();
 
+function loadMoreDataCatalog() {
+  try {
+    const p = path.resolve(__dirname, '../data/more_data.json');
+    if (fs.existsSync(p)) {
+      const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (Array.isArray(parsed.catalog)) return parsed.catalog;
+    }
+  } catch (_) {}
+  return [];
+}
+
 function getAllCatalogProducts() {
-  const base = (SEED_PRODUCTS || []).map((p, idx) => {
+  const byId = new Map();
+  const seedList = Array.isArray(SEED_PRODUCTS) ? SEED_PRODUCTS : [];
+  seedList.forEach((p, idx) => {
     const id = String(p.id || idx + 1);
-    const over = productOverrides.get(id) || productOverrides.get(String(p.sku || '')) || {};
-    return { ...p, ...over, id };
+    byId.set(id, { ...p, id, _id: p._id || id });
   });
-  const merged = [...customProducts.map(c => ({ ...c, ...(productOverrides.get(String(c.id)) || {}) })), ...base];
-  return merged;
+
+  loadMoreDataCatalog().forEach((item) => {
+    const id = String(item.id || '').trim();
+    if (!id) return;
+    if (byId.has(id)) {
+      const prev = byId.get(id);
+      byId.set(id, { ...item, ...prev, id, _id: prev._id || id });
+    } else {
+      byId.set(id, {
+        ...item,
+        id,
+        _id: id,
+        sku: item.sku || id,
+        description: item.description || item.shortDesc || 'Verified Rentique fleet equipment.',
+        price: item.dailyRate || 0
+      });
+    }
+  });
+
+  const baseList = Array.from(byId.values()).map((p) => {
+    const over = productOverrides.get(String(p.id)) || (p.sku && productOverrides.get(String(p.sku))) || {};
+    return { ...p, ...over };
+  });
+
+  const customList = customProducts.map((c) => ({ ...c, ...(productOverrides.get(String(c.id)) || {}) }));
+  return [...customList, ...baseList];
 }
 
 function addCustomProduct(payload = {}) {

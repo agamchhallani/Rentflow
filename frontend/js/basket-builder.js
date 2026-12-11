@@ -188,13 +188,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('cart-count').innerText = cart.length;
             });
 
-            // Proceed to Checkout
+            // Proceed to Checkout (Save quotation + enforce login guard)
             btnCheckoutNow.addEventListener('click', () => {
                 if (!currentBasket || currentBasket.items.length === 0) return alert('Your basket is empty.');
                 currentBasket.items.forEach(item => {
                     RentFlowCatalog.addToCart(item);
                 });
-                window.location.href = 'checkout.html';
+
+                const pad2 = (n) => String(n).padStart(2, '0');
+                const fmt = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+                const sDate = new Date();
+                const eDate = new Date(sDate);
+                eDate.setDate(sDate.getDate() + Math.max(1, (currentBasket.durationDays || 3) - 1));
+
+                const quoteId = `QTE-BKT-${Date.now().toString(36).toUpperCase()}`;
+                const totalDisc = currentBasket.items.reduce((acc, i) => acc + (i.itemDiscount || 0), 0);
+                try {
+                    sessionStorage.setItem('rentflow_active_quotation', JSON.stringify({
+                        quotationId: quoteId,
+                        productId: currentBasket.items[0].productId,
+                        productName: currentBasket.items.length > 1
+                            ? `${currentBasket.items[0].name} (+${currentBasket.items.length - 1} more)`
+                            : currentBasket.items[0].name,
+                        category: currentBasket.items[0].category || 'Curated Bundle',
+                        startDate: fmt(sDate),
+                        endDate: fmt(eDate),
+                        durationDays: currentBasket.durationDays || 3,
+                        quantity: currentBasket.items.reduce((s, i) => s + (i.quantity || 1), 0),
+                        items: currentBasket.items.map(i => ({
+                            productId: i.productId,
+                            name: i.name,
+                            category: i.category || 'Rental Fleet',
+                            quantity: i.quantity || 1
+                        })),
+                        subtotal: currentBasket.rentalOnlyCost + totalDisc,
+                        segmentDiscount: totalDisc,
+                        securityDeposit: currentBasket.totalSecurityDeposit || 0,
+                        totalPayable: currentBasket.estimatedTotal || 0
+                    }));
+                } catch (_) { }
+
+                const checkoutUrl = window.location.pathname.endsWith('.html')
+                    ? `checkout.html?quoteId=${encodeURIComponent(quoteId)}`
+                    : `/checkout/${encodeURIComponent(quoteId)}`;
+
+                const authToken = localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token');
+                const authUser = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
+                if (!authToken || !authUser) {
+                    alert('Please log in first to buy your curated rental basket.');
+                    window.location.href = `/login.html?redirect=${encodeURIComponent('/' + checkoutUrl.replace(/^\/+/, ''))}`;
+                    return;
+                }
+
+                window.location.href = checkoutUrl;
             });
 
             // Initialize default state

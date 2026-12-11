@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Quotation = require('../models/Quotation');
 const Product = require('../models/Product');
 const { SEED_PRODUCTS } = require('../seed/seedData');
+const orderStore = require('../services/orderStore');
 const { calculatePrice } = require('../services/pricingEngine');
 const logger = require('../utils/logger');
 
@@ -45,15 +46,22 @@ async function createQuotation(req, res, next) {
       }
     }
 
-    if (!product && Array.isArray(SEED_PRODUCTS)) {
-      const idx = Number(productId);
-      if (Number.isInteger(idx) && idx >= 1 && idx <= SEED_PRODUCTS.length) {
-        product = { _id: String(productId), ...SEED_PRODUCTS[idx - 1] };
+    if (!product) {
+      const catalogList = orderStore.getAllCatalogProducts();
+      const targetId = String(productId).trim();
+      const match = catalogList.find(
+        (p) =>
+          String(p.id) === targetId ||
+          String(p._id) === targetId ||
+          String(p.sku || '').toUpperCase() === targetId.toUpperCase()
+      );
+      if (match) {
+        product = { _id: String(match.id || targetId), ...match };
       } else {
-        const match = SEED_PRODUCTS.find(
-          (p) => String(p.id) === String(productId) || String(p.sku) === String(productId)
-        );
-        if (match) product = { _id: String(productId), ...match };
+        const idx = Number(targetId);
+        if (Number.isInteger(idx) && idx >= 1 && idx <= SEED_PRODUCTS.length) {
+          product = { _id: targetId, ...SEED_PRODUCTS[idx - 1] };
+        }
       }
     }
 

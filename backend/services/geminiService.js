@@ -29,51 +29,51 @@ const DEFAULT_FLEET = [
  * Intelligent fallback heuristic bundle builder when Gemini API key is absent or offline
  */
 function buildFallbackBasket(prompt, targetBudget = 15000, durationDays = 2, products = []) {
-  const catalog = (products && products.length > 0) ? products : DEFAULT_FLEET;
+  const moreData = loadMoreDataKnowledge();
+  const baseCatalog = (products && products.length > 0)
+    ? products
+    : ((moreData && Array.isArray(moreData.catalog) && moreData.catalog.length > 0) ? moreData.catalog : DEFAULT_FLEET);
+  const catalog = baseCatalog;
   const lower = (prompt || '').toLowerCase();
+  const tokens = lower.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !['for', 'the', 'and', 'under', 'with', 'need', 'want', 'days', 'day', 'within', 'budget'].includes(w));
   const selectedItems = [];
   let currentCost = 0;
 
-  // Keyword to product matches
-  const keywordMatches = [
-    { words: ['party', 'birthday', 'event', 'music', 'dj'], cat: 'Audio & Acoustics', sku: 'SND-L1PRO-004' },
-    { words: ['party', 'light', 'laser', 'lighting', 'dance'], cat: 'Party & Lighting', sku: 'LGT-DMX-006' },
-    { words: ['video', 'film', 'shoot', 'camera', 'photo'], cat: 'Cinema & Video', sku: 'CAM-FX3-001' },
-    { words: ['camp', 'tent', 'outdoor', 'hike', 'nature'], cat: 'Glamping & Outdoors', sku: 'GLAMP-YURT-002' },
-    { words: ['cooking', 'bbq', 'food', 'grill', 'feast'], cat: 'Glamping & Outdoors', sku: 'CAMP-FEAST-003' },
-    { words: ['boat', 'kayak', 'canoe', 'lake', 'water'], cat: 'Watercraft & Adventure', sku: 'WTR-CANOE-005' }
-  ];
+  const scored = catalog.map((prod) => {
+    const hay = `${prod.name || ''} ${prod.category || ''} ${prod.shortDesc || prod.description || ''}`.toLowerCase();
+    const hits = tokens.reduce((acc, tok) => acc + (hay.includes(tok) ? 1 : 0), 0);
+    return { prod, hits };
+  }).filter(x => x.hits > 0).sort((a, b) => b.hits - a.hits);
 
-  for (const match of keywordMatches) {
-    if (match.words.some(w => lower.includes(w))) {
-      const prod = catalog.find(p => p.sku === match.sku || p.category === match.cat);
-      if (prod && !selectedItems.some(i => i.productId === String(prod._id || prod.id))) {
-        const lineTotal = (prod.dailyRate || 1000) * durationDays;
-        if (currentCost + lineTotal <= targetBudget * 1.25) {
-          selectedItems.push({
-            productId: String(prod._id || prod.id),
-            productName: prod.name,
-            sku: prod.sku,
-            dailyRate: prod.dailyRate,
-            quantity: 1,
-            days: durationDays,
-            lineTotal,
-            reason: `Matches event requirement: "${match.words[0]}"`
-          });
-          currentCost += lineTotal;
-        }
-      }
+  for (const { prod } of scored) {
+    if (selectedItems.length >= 4) break;
+    const pid = String(prod._id || prod.id);
+    if (selectedItems.some(i => i.productId === pid)) continue;
+    const lineTotal = (prod.dailyRate || 1000) * durationDays;
+    if (currentCost + lineTotal <= targetBudget * 1.25 || selectedItems.length === 0) {
+      selectedItems.push({
+        productId: pid,
+        productName: prod.name,
+        sku: prod.sku || pid,
+        dailyRate: prod.dailyRate,
+        quantity: 1,
+        days: durationDays,
+        lineTotal,
+        reason: `Matches requirement in ${prod.category || 'Rental Fleet'}`
+      });
+      currentCost += lineTotal;
     }
   }
 
-  // If no items matched, pick top 2 available catalog products within budget
-  if (selectedItems.length === 0 && products.length > 0) {
-    for (const prod of products.slice(0, 2)) {
+  // If no items matched, pick top 2 catalog products fitting within budget
+  if (selectedItems.length === 0 && catalog.length > 0) {
+    for (const prod of catalog.slice(0, 2)) {
+      const pid = String(prod._id || prod.id);
       const lineTotal = (prod.dailyRate || 1000) * durationDays;
       selectedItems.push({
-        productId: String(prod._id || prod.id),
+        productId: pid,
         productName: prod.name,
-        sku: prod.sku,
+        sku: prod.sku || pid,
         dailyRate: prod.dailyRate,
         quantity: 1,
         days: durationDays,

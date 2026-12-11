@@ -29,26 +29,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 2. Fetch Quotation Details
     // -----------------------------------------------------------------
     try {
-        // Check sessionStorage first for fresh active configuration
+        // Check sessionStorage first for matching active configuration
         const sessionRaw = sessionStorage.getItem('rentflow_active_quotation');
         if (sessionRaw) {
             const sessionData = JSON.parse(sessionRaw);
-            quotation = {
-                quotationId: quoteId,
-                startDate: sessionData.startDate,
-                endDate: sessionData.endDate,
-                durationDays: Number(sessionData.durationDays) || 3,
-                items: [{
-                    productId: sessionData.productId,
-                    name: sessionData.productName,
-                    category: sessionData.category || 'Rental Fleet',
-                    quantity: sessionData.quantity || 1
-                }],
-                subtotal: sessionData.subtotal !== undefined ? Number(sessionData.subtotal) : 10500,
-                segmentDiscount: sessionData.segmentDiscount !== undefined ? Number(sessionData.segmentDiscount) : 1050,
-                securityDeposit: sessionData.securityDeposit !== undefined ? Number(sessionData.securityDeposit) : 5000,
-                totalPayable: sessionData.totalPayable !== undefined ? Number(sessionData.totalPayable) : 14450
-            };
+            const quoteMatchesSession = !sessionData.quotationId || quoteId === 'QTE-DEMO-1' || String(sessionData.quotationId) === String(quoteId);
+            if (quoteMatchesSession) {
+                const resolvedItems = (Array.isArray(sessionData.items) && sessionData.items.length > 0)
+                    ? sessionData.items.map(it => ({
+                        productId: it.productId || sessionData.productId,
+                        name: it.name || it.productName || sessionData.productName,
+                        category: it.category || sessionData.category || 'Rental Fleet',
+                        quantity: it.quantity || 1
+                    }))
+                    : [{
+                        productId: sessionData.productId,
+                        name: sessionData.productName,
+                        category: sessionData.category || 'Rental Fleet',
+                        quantity: sessionData.quantity || 1
+                    }];
+                quotation = {
+                    quotationId: quoteId === 'QTE-DEMO-1' && sessionData.quotationId ? sessionData.quotationId : quoteId,
+                    startDate: sessionData.startDate,
+                    endDate: sessionData.endDate,
+                    durationDays: Number(sessionData.durationDays) || 3,
+                    items: resolvedItems,
+                    subtotal: sessionData.subtotal !== undefined ? Number(sessionData.subtotal) : 10500,
+                    segmentDiscount: sessionData.segmentDiscount !== undefined ? Number(sessionData.segmentDiscount) : 1050,
+                    securityDeposit: sessionData.securityDeposit !== undefined ? Number(sessionData.securityDeposit) : 5000,
+                    totalPayable: sessionData.totalPayable !== undefined ? Number(sessionData.totalPayable) : 14450
+                };
+            }
         }
 
         // Call backend API
