@@ -71,46 +71,49 @@ function renderInventoryTable() {
         return;
     }
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+    const safeUrl = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg') : (u || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'));
+
     tbody.innerHTML = filtered.map(p => {
         const img = p.imageUrl || p.gallery?.[0] || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg';
         const isRentableBadge = p.isRentable
             ? '<span class="badge-pill badge-available">Rentable</span>'
             : '<span class="badge-pill badge-maintenance">Internal</span>';
 
-        const bufferHours = p.maintenanceBufferHours !== undefined ? p.maintenanceBufferHours : 4;
+        const bufferHours = Number(p.maintenanceBufferHours !== undefined ? p.maintenanceBufferHours : 4);
 
         return `
             <tr>
                 <td>
                     <div class="item-cell">
-                        <img src="${img}" alt="${p.name}" loading="lazy" class="item-thumb" onerror="this.src='https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80'">
+                        <img src="${safeUrl(img)}" alt="${esc(p.name)}" loading="lazy" class="item-thumb" onerror="this.src='https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80'">
                         <div class="item-title-box">
-                            <div style="font-weight: 700; font-size: 0.94rem;">${p.name}</div>
-                            <span class="product-tag" style="font-size: 0.68rem; padding: 2px 8px;">${p.category}</span>
+                            <div style="font-weight: 700; font-size: 0.94rem;">${esc(p.name)}</div>
+                            <span class="product-tag" style="font-size: 0.68rem; padding: 2px 8px;">${esc(p.category)}</span>
                         </div>
                     </div>
                 </td>
-                <td><span class="item-sku">${p.sku || 'SKU-' + p.id}</span></td>
-                <td style="font-weight: 700;">${p.totalStock || p.stockCount || 1} Units</td>
-                <td><span class="badge-pill badge-available">${p.availableUnits || 0} Ready</span></td>
-                <td><span class="badge-pill ${p.reservedUnits ? 'badge-reserved' : ''}">${p.reservedUnits || 0}</span></td>
-                <td><span class="badge-pill ${p.withCustomerUnits ? 'badge-customer' : ''}">${p.withCustomerUnits || 0}</span></td>
+                <td><span class="item-sku">${esc(p.sku || 'SKU-' + p.id)}</span></td>
+                <td style="font-weight: 700;">${Number(p.totalStock || p.stockCount || 1)} Units</td>
+                <td><span class="badge-pill badge-available">${Number(p.availableUnits || 0)} Ready</span></td>
+                <td><span class="badge-pill ${p.reservedUnits ? 'badge-reserved' : ''}">${Number(p.reservedUnits || 0)}</span></td>
+                <td><span class="badge-pill ${p.withCustomerUnits ? 'badge-customer' : ''}">${Number(p.withCustomerUnits || 0)}</span></td>
                 <td>${isRentableBadge}</td>
                 <td>
-                    <div style="font-weight: 700;">₹${(p.dailyRate || p.price || 0).toLocaleString()} <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">/day</span></div>
-                    <div style="font-size: 0.74rem; color: var(--text-muted);">₹${(p.hourlyRate || Math.round(p.dailyRate / 7)).toLocaleString()}/hr • ₹${(p.weeklyRate || p.dailyRate * 5).toLocaleString()}/wk</div>
+                    <div style="font-weight: 700;">₹${Number(p.dailyRate || p.price || 0).toLocaleString()} <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">/day</span></div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">₹${Number(p.hourlyRate || Math.round((p.dailyRate || 0) / 7)).toLocaleString()}/hr • ₹${Number(p.weeklyRate || (p.dailyRate || 0) * 5).toLocaleString()}/wk</div>
                 </td>
                 <td>
-                    <div class="buffer-tag" onclick="quickEditBuffer('${p.id}', ${bufferHours})" title="Click to adjust turnaround sanitization buffer">
+                    <div class="buffer-tag" onclick="quickEditBuffer('${esc(p.id)}', ${bufferHours})" title="Click to adjust turnaround sanitization buffer">
                         <span>⏱️</span> ${bufferHours} Hours
                     </div>
                 </td>
                 <td style="text-align: right; white-space: nowrap;">
                     <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                        <button class="btn btn-secondary" onclick="openUnitsModal('${p.id}')" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;" title="Manage individual serial units">
-                            🔢 Units (${p.units ? p.units.length : p.stockCount})
+                        <button class="btn btn-secondary" onclick="openUnitsModal('${esc(p.id)}')" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;" title="Manage individual serial units">
+                            🔢 Units (${p.units ? p.units.length : Number(p.stockCount || 0)})
                         </button>
-                        <button class="btn btn-secondary" onclick="openEditProductModal('${p.id}')" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;" title="Edit product rates and specifications">
+                        <button class="btn btn-secondary" onclick="openEditProductModal('${esc(p.id)}')" style="padding: 0.4rem 0.75rem; font-size: 0.78rem;" title="Edit product rates and specifications">
                             ✏️ Edit
                         </button>
                     </div>

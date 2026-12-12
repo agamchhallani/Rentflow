@@ -53,6 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
                 listContainer.innerHTML = reminders.map(r => {
                     const occObj = catalog.occasions.find(o => o.id === r.occasionType) || { name: 'Special Celebration', icon: '✨' };
                     const daysRemaining = Math.ceil((new Date(r.eventDate) - new Date()) / (1000 * 60 * 60 * 24));
@@ -61,10 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="reminder-card">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                                 <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span style="font-size: 1.8rem;">${occObj.icon}</span>
+                                    <span style="font-size: 1.8rem;">${esc(occObj.icon)}</span>
                                     <div>
-                                        <h4 style="font-size: 1.15rem; font-weight: 700; margin: 0;">${r.title}</h4>
-                                        <span style="font-size: 0.78rem; color: var(--gold-600); font-weight: 600;">${occObj.name}</span>
+                                        <h4 style="font-size: 1.15rem; font-weight: 700; margin: 0;">${esc(r.title)}</h4>
+                                        <span style="font-size: 0.78rem; color: var(--gold-600); font-weight: 600;">${esc(occObj.name)}</span>
                                     </div>
                                 </div>
                                 <span class="badge" style="font-size: 0.75rem;">
@@ -73,15 +75,15 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
 
                             <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">
-                                📅 <strong>${r.eventDate}</strong> • 📍 ${r.location} <br>
+                                📅 <strong>${esc(r.eventDate)}</strong> • 📍 ${esc(r.location)} <br>
                                 🔔 Alerts configured: 7d, 3d, and 1d prior
                             </div>
 
                             <div style="display: flex; gap: 8px; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
-                                <a href="products.html?occasion=${r.occasionType}&startDate=${r.eventDate}" class="btn btn-primary" style="flex: 1; text-align: center; padding: 8px; font-size: 0.82rem;">
+                                <a href="products.html?occasion=${encodeURIComponent(r.occasionType)}&startDate=${encodeURIComponent(r.eventDate)}" class="btn btn-primary" style="flex: 1; text-align: center; padding: 8px; font-size: 0.82rem;">
                                     Explore Occasion Gear →
                                 </a>
-                                <a href="checklist.html?occasion=${r.occasionType}" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.82rem;" title="Checklist">
+                                <a href="checklist.html?occasion=${encodeURIComponent(r.occasionType)}" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.82rem;" title="Checklist">
                                     📋
                                 </a>
                                 <button type="button" class="btn btn-secondary" onclick="window.deleteReminder('${r.id}')" style="padding: 8px 12px; color: #ef4444;" title="Delete">

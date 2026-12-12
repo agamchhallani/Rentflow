@@ -2302,7 +2302,7 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                     const initPricing = computeBookingPricing(p, { startDate: defDates.startDate, endDate: defDates.endDate });
                     html += `
                         <div class="copilot-product-card" id="${cardUid}" data-product-id="${escapeHtml(String(p.id))}">
-                            <img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" class="copilot-card-img" onerror="this.src='https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'">
+                            <img src="${escapeHtml(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(p.imageUrl, 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg') : String(p.imageUrl || ''))}" alt="${escapeHtml(p.name)}" class="copilot-card-img" onerror="this.src='https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'">
                             <div class="copilot-card-content">
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2px;">
                                     <div class="copilot-card-title">${escapeHtml(p.name)}</div>
@@ -2395,30 +2395,30 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                         <thead>
                             <tr>
                                 <th>Spec</th>
-                                <th>${resp.comparison[0].name.split('(')[0]}</th>
-                                <th>${resp.comparison[1].name.split('(')[0]}</th>
+                                <th>${escapeHtml(resp.comparison[0].name.split('(')[0])}</th>
+                                <th>${escapeHtml(resp.comparison[1].name.split('(')[0])}</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td><strong>Daily Rate</strong></td>
-                                <td style="color: #d4af37; font-weight: 700;">₹${resp.comparison[0].dailyRate.toLocaleString()}</td>
-                                <td style="color: #d4af37; font-weight: 700;">₹${resp.comparison[1].dailyRate.toLocaleString()}</td>
+                                <td style="color: #d4af37; font-weight: 700;">₹${Number(resp.comparison[0].dailyRate || 0).toLocaleString()}</td>
+                                <td style="color: #d4af37; font-weight: 700;">₹${Number(resp.comparison[1].dailyRate || 0).toLocaleString()}</td>
                             </tr>
                             <tr>
                                 <td><strong>Lumens</strong></td>
-                                <td>${resp.comparison[0].lumens}</td>
-                                <td>${resp.comparison[1].lumens}</td>
+                                <td>${escapeHtml(resp.comparison[0].lumens)}</td>
+                                <td>${escapeHtml(resp.comparison[1].lumens)}</td>
                             </tr>
                             <tr>
                                 <td><strong>Resolution</strong></td>
-                                <td>${resp.comparison[0].resolution}</td>
-                                <td>${resp.comparison[1].resolution}</td>
+                                <td>${escapeHtml(resp.comparison[0].resolution)}</td>
+                                <td>${escapeHtml(resp.comparison[1].resolution)}</td>
                             </tr>
                             <tr>
                                 <td><strong>Best For</strong></td>
-                                <td>${resp.comparison[0].bestFor}</td>
-                                <td>${resp.comparison[1].bestFor}</td>
+                                <td>${escapeHtml(resp.comparison[0].bestFor)}</td>
+                                <td>${escapeHtml(resp.comparison[1].bestFor)}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -2826,7 +2826,8 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
     // 7. FORMATTING & STRING HELPERS
     // =========================================================================
     function escapeHtml(str) {
-        return str
+        if (str === null || str === undefined) return '';
+        return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')

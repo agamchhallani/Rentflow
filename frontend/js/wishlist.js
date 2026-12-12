@@ -22,25 +22,29 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                const safeImg = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, '/images/rentique-logo.jpg') : '/images/rentique-logo.jpg');
+
                 grid.innerHTML = items.map(p => {
-                    const prodUrl = `product.html?id=${p.id}`;
+                    const safeId = encodeURIComponent(p.id);
+                    const prodUrl = `product.html?id=${safeId}`;
                     return `
                         <div class="product-card" style="position: relative;">
-                            <button type="button" class="wishlist-toggle-btn active" onclick="window.removeWish('${p.id}')" title="Remove from wishlist">
+                            <button type="button" class="wishlist-toggle-btn active" onclick="window.removeWish('${esc(p.id)}')" title="Remove from wishlist">
                                 ❤️
                             </button>
                             <div class="card-top">
-                                <span class="product-tag">${p.categoryName || 'Curated'}</span>
-                                <span class="stock-status">${p.availableUnits || 1} Available</span>
+                                <span class="product-tag">${esc(p.categoryName || 'Curated')}</span>
+                                <span class="stock-status">${Number(p.availableUnits || 1)} Available</span>
                             </div>
                             <div style="height: 170px; overflow: hidden; border-radius: var(--radius-sm); margin-bottom: 14px; background: var(--bg-surface); cursor: pointer;" onclick="window.location.href='${prodUrl}'">
-                                <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/images/rentique-logo.jpg'">
+                                <img src="${safeImg(p.imageUrl)}" alt="${esc(p.name)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/images/rentique-logo.jpg'">
                             </div>
                             <div class="product-info">
-                                <h3 onclick="window.location.href='${prodUrl}'" style="cursor: pointer;">${p.name}</h3>
-                                <p>${(p.description || '').slice(0, 85)}...</p>
+                                <h3 onclick="window.location.href='${prodUrl}'" style="cursor: pointer;">${esc(p.name)}</h3>
+                                <p>${esc((p.description || '').slice(0, 85))}...</p>
                                 <div style="font-size: 0.76rem; color: var(--gold-700); margin-top: 6px; font-weight: 600;">
-                                    📍 ${p.location || 'Solapur / Pune'} • ₹${(p.securityDeposit || 0).toLocaleString()} deposit
+                                    📍 ${esc(p.location || 'Solapur / Pune')} • ₹${(p.securityDeposit || 0).toLocaleString()} deposit
                                 </div>
                             </div>
                             <div class="card-bottom">
@@ -50,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </div>
                                 <div style="display: flex; gap: 6px;">
                                     <a href="${prodUrl}" class="btn btn-secondary" style="padding: 0.5rem 0.8rem; font-size: 0.8rem;">View</a>
-                                    <button class="btn btn-primary" onclick="window.moveToCart('${p.id}')" style="padding: 0.5rem 0.9rem; font-size: 0.8rem;">
+                                    <button class="btn btn-primary" onclick="window.moveToCart('${esc(p.id)}')" style="padding: 0.5rem 0.9rem; font-size: 0.8rem;">
                                         Rent Now
                                     </button>
                                 </div>

@@ -414,12 +414,16 @@ async function verifyOtp(req, res, next) {
   }
 }
 
-// In-memory user registry fallback with pre-seeded demo accounts
+// Ephemeral demo account hashes (non-static admin password when DEMO_ADMIN_PASSWORD_HASH is unset)
+const _demoCustomerHash = bcrypt.hashSync(process.env.DEMO_CUSTOMER_PASSWORD || crypto.randomBytes(24).toString('hex'), 10);
+const _demoAdminHash = process.env.DEMO_ADMIN_PASSWORD_HASH
+  || bcrypt.hashSync(process.env.DEMO_ADMIN_PASSWORD || crypto.randomBytes(24).toString('hex'), 10);
+
 const memoryUsers = new Map([
   ['customer@rentique.com', {
     _id: 'user_customer_demo',
     email: 'customer@rentique.com',
-    passwordHash: '$2a$10$K8jBuy5ai0K/tlHd/R3WJOFR8rEbb662g6/bMmrLwwAxhuxdotsbK', // Rentique@123
+    passwordHash: _demoCustomerHash,
     name: 'Aria Sharma',
     phone: '+91 98765 43210',
     role: 'CUSTOMER',
@@ -428,7 +432,7 @@ const memoryUsers = new Map([
   ['owner@rentique.com', {
     _id: 'user_owner_demo',
     email: 'owner@rentique.com',
-    passwordHash: '$2a$10$K8jBuy5ai0K/tlHd/R3WJOFR8rEbb662g6/bMmrLwwAxhuxdotsbK', // Rentique@123
+    passwordHash: _demoCustomerHash,
     name: 'Vikram Malhotra',
     phone: '+91 98765 11223',
     role: 'CUSTOMER',
@@ -437,7 +441,7 @@ const memoryUsers = new Map([
   ['admin@rentique.com', {
     _id: 'user_admin_demo',
     email: 'admin@rentique.com',
-    passwordHash: '$2a$10$jy2oP57UhbSa3D1TtdPUWe3Bm/vhg2PanAF4v08vqnJVlThbBlgCa', // Admin@Rentique123
+    passwordHash: _demoAdminHash,
     name: 'Depot Admin',
     phone: '+91 98765 99887',
     role: 'ADMIN',

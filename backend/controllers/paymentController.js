@@ -28,7 +28,7 @@ function toValidNumber(value) {
 /**
  * Resolve quotation from MongoDB or request fallback and calculate chargeable amount.
  */
-async function resolveQuotationAndAmount(req, quotationId, paymentOption) {
+async function resolveQuotationAndAmount(req, quotationId, paymentOption, forcedDemoFlag = null) {
   let quotation = null;
   if (Quotation.db && Quotation.db.readyState === 1 && quotationId) {
     try {
@@ -44,7 +44,15 @@ async function resolveQuotationAndAmount(req, quotationId, paymentOption) {
   }
 
   const explicitAmount = toValidNumber(req.body.amount);
-  const isDemoPayment = Boolean(req.body.demoMode || req.body.isDemo || explicitAmount === 0);
+  if (explicitAmount !== null && explicitAmount < 0) {
+    const err = new Error('Invalid negative payment amount.');
+    err.statusCode = 400;
+    err.code = 'INVALID_AMOUNT';
+    throw err;
+  }
+  const isDemoPayment = forcedDemoFlag !== null
+    ? Boolean(forcedDemoFlag)
+    : Boolean(req.body.demoMode || req.body.isDemo || explicitAmount === 0);
 
   if (!quotation) {
     const fallbackTotal = explicitAmount ?? toValidNumber(req.body.quotation?.totalPayable) ?? 14450;
@@ -273,6 +281,20 @@ async function finalizeConfirmedOrder({
   };
 }
 
+function _isSessionOwner(req, session) {
+  const user = req.user;
+  if (!user || !session) return false;
+  const role = String(user.role || '').toUpperCase();
+  if (role === 'ADMIN' || role === 'STAFF') return true;
+  const reqId = String(user.userId || user._id || user.id || '');
+  const sessUserId = String(session.userId || '');
+  if (reqId && sessUserId && reqId === sessUserId) return true;
+  const reqEmail = String(user.email || '').trim().toLowerCase();
+  const sessEmail = String(session.customerEmail || '').trim().toLowerCase();
+  if (reqEmail && sessEmail && reqEmail === sessEmail) return true;
+  return false;
+}
+
 /**
  * Create a YouPI-PG UPI Checkout Session with dynamic UPI URI & SVG QR code
  */
@@ -282,11 +304,15 @@ async function createYoupiPaymentSession(req, res, next) {
     const effectiveQuoteId = quotationId || req.body.quotation?.quotationId || `QTE-${Date.now()}`;
 
     const { quotation, normalizedOption, chargeAmount, isDemoPayment } = await resolveQuotationAndAmount(req, effectiveQuoteId, paymentOption);
+    if (chargeAmount < 0) {
+      return res.status(400).json({ success: false, error: 'INVALID_AMOUNT', message: 'Invalid payment amount.' });
+    }
 
     const session = await createYoupiSession({
       amount: chargeAmount,
       quotationNumber: quotation.quotationNumber || effectiveQuoteId,
-      customerEmail: customerDetails.email || req.body.customerEmail || req.user?.email || '',
+      customerEmail: req.user?.email || customerDetails.email || req.body.customerEmail || '',
+      userId: req.user?._id || req.user?.userId || null,
       paymentOption: normalizedOption,
       isDemo: isDemoPayment
     });
@@ -313,6 +339,13 @@ async function getYoupiSessionStatus(req, res, next) {
         success: false,
         error: 'SESSION_NOT_FOUND',
         message: 'YouPI-PG payment session not found or expired.'
+      });
+    }
+    if (!_isSessionOwner(req, session)) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN',
+        message: 'Access denied for this payment session.'
       });
     }
     res.json({ success: true, session });
@@ -352,9 +385,16 @@ async function verifyYoupiPayment(req, res, next) {
         message: 'YouPI-PG session not found or expired.'
       });
     }
+    if (!_isSessionOwner(req, session)) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN',
+        message: 'Access denied for this payment session.'
+      });
+    }
 
     const cleanUtr = String(utr || session.utr || '').trim();
-    const isDemoZero = Boolean(session.isDemo || Number(session.amount) === 0 || req.body.demoMode);
+    const isDemoZero = Boolean(session.isDemo && Number(session.amount) === 0);
     const selfConfirmed = Boolean(req.body.confirmPaid || req.body.selfConfirmed || cleanUtr === '' || cleanUtr.length >= 1);
 
     if (!selfConfirmed) {
@@ -365,14 +405,23 @@ async function verifyYoupiPayment(req, res, next) {
       });
     }
 
-    const finalUtr = cleanUtr || session.transactionRef;
-    markYoupiCaptured(sessionId, { utr: finalUtr });
-
-    const { quotation, normalizedOption } = await resolveQuotationAndAmount(
+    const { quotation, normalizedOption, chargeAmount } = await resolveQuotationAndAmount(
       req,
       quotationId || req.body.quotation?.quotationId || session.quotationNumber,
-      paymentOption || session.paymentOption
+      paymentOption || session.paymentOption,
+      isDemoZero
     );
+
+    if (Number(session.amount) > 0 && Math.abs(Number(chargeAmount) - Number(session.amount)) > 0.01) {
+      return res.status(400).json({
+        success: false,
+        error: 'AMOUNT_MISMATCH',
+        message: 'Payment amount does not match the initialized checkout session.'
+      });
+    }
+
+    const finalUtr = cleanUtr || session.transactionRef;
+    markYoupiCaptured(sessionId, { utr: finalUtr });
 
     const order = await finalizeConfirmedOrder({
       req,
@@ -418,6 +467,13 @@ async function simulateYoupiDemoPayment(req, res, next) {
         success: false,
         error: 'SESSION_NOT_FOUND',
         message: 'YouPI-PG session not found or expired.'
+      });
+    }
+    if (!_isSessionOwner(req, session)) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN',
+        message: 'Access denied for this payment session.'
       });
     }
 

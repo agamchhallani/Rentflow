@@ -38,7 +38,7 @@ def transforms(train: bool):
 class ImageCategorizer:
     def __init__(self, models_dir, review_below=0.5, review_margin=0.15):
         torch, _ = _torch()
-        blob = torch.load(Path(models_dir) / MODEL_FILE, map_location="cpu", weights_only=False)
+        blob = torch.load(Path(models_dir) / MODEL_FILE, map_location="cpu", weights_only=True)
         self.classes, self.meta = blob["classes"], blob.get("meta", {})
         self.model = build_model(len(self.classes), pretrained=False)
         self.model.load_state_dict(blob["state_dict"]); self.model.eval()
@@ -46,6 +46,7 @@ class ImageCategorizer:
 
     def predict(self, image_bytes: bytes, top_k=3) -> dict:
         torch, _ = _torch(); from PIL import Image, ImageOps
+        Image.MAX_IMAGE_PIXELS = 25_000_000
         with Image.open(io.BytesIO(image_bytes)) as im:
             img = ImageOps.exif_transpose(im).convert("RGB")
         with torch.no_grad():

@@ -11,6 +11,8 @@ function renderOperationsTable() {
         return;
     }
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
     tbody.innerHTML = orders.map(o => {
         const statusBadgeClass = o.operationalStage === 'RESERVED' ? 'badge-reserved' :
             o.operationalStage === 'PICKUP_SCHEDULED' ? 'badge-scheduled' :
@@ -19,41 +21,41 @@ function renderOperationsTable() {
             o.operationalStage === 'RETURNED' ? 'badge-returned' : 'badge-overdue';
 
         const actualReturnDisplay = o.actualReturnDate
-            ? new Date(o.actualReturnDate).toLocaleDateString()
+            ? esc(new Date(o.actualReturnDate).toLocaleDateString())
             : '<span style="color: var(--text-dim);">—</span>';
 
         return `
             <tr>
-                <td><strong style="font-family: monospace; color: var(--gold-700);">${o.id}</strong></td>
+                <td><strong style="font-family: monospace; color: var(--gold-700);">${esc(o.id)}</strong></td>
                 <td>
-                    <strong style="font-size: 0.9rem;">${o.customerName}</strong>
-                    <div style="font-size: 0.74rem; color: var(--text-muted);">${o.customerPhone}</div>
+                    <strong style="font-size: 0.9rem;">${esc(o.customerName)}</strong>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">${esc(o.customerPhone)}</div>
                 </td>
                 <td>
-                    <div style="font-weight: 700;">${o.productName}</div>
-                    <div style="font-size: 0.74rem; color: var(--text-dim); font-family: monospace;">Serial: ${o.serialNumber}</div>
+                    <div style="font-weight: 700;">${esc(o.productName)}</div>
+                    <div style="font-size: 0.74rem; color: var(--text-dim); font-family: monospace;">Serial: ${esc(o.serialNumber)}</div>
                 </td>
-                <td>${o.quantity || 1}</td>
-                <td>${new Date(o.startDate).toLocaleDateString()}</td>
-                <td><strong>${new Date(o.endDate).toLocaleDateString()}</strong></td>
+                <td>${Number(o.quantity || 1)}</td>
+                <td>${esc(new Date(o.startDate).toLocaleDateString())}</td>
+                <td><strong>${esc(new Date(o.endDate).toLocaleDateString())}</strong></td>
                 <td>${actualReturnDisplay}</td>
-                <td><span class="badge-pill ${statusBadgeClass}">${o.operationalStage.replace('_', ' ')}</span></td>
-                <td><span class="product-tag" style="font-size: 0.7rem;">${o.invoiceStatus}</span></td>
+                <td><span class="badge-pill ${statusBadgeClass}">${esc(o.operationalStage.replace('_', ' '))}</span></td>
+                <td><span class="product-tag" style="font-size: 0.7rem;">${esc(o.invoiceStatus)}</span></td>
                 <td style="text-align: right; white-space: nowrap;">
                     ${o.operationalStage === 'RESERVED' || o.operationalStage === 'PICKUP_SCHEDULED' ? `
-                        <button class="btn btn-primary" onclick="openPickupModal('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                        <button class="btn btn-primary" onclick="openPickupModal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                             Handover ➔
                         </button>
                     ` : o.operationalStage === 'WITH_CUSTOMER' || o.operationalStage === 'RETURN_DUE' ? `
-                        <button class="btn btn-primary" onclick="openReturnModal('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                        <button class="btn btn-primary" onclick="openReturnModal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                             Return ➔
                         </button>
                     ` : o.operationalStage === 'OVERDUE' ? `
-                        <button class="btn btn-primary" onclick="openReturnModal('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; background: #dc2626;">
+                        <button class="btn btn-primary" onclick="openReturnModal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; background: #dc2626;">
                             Return Overdue ➔
                         </button>
                     ` : `
-                        <button class="btn btn-secondary" onclick="previewStudioPhoto('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                        <button class="btn btn-secondary" onclick="previewStudioPhoto('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                             Inspect Condition
                         </button>
                     `}

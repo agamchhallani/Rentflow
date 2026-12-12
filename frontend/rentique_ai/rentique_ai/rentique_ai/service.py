@@ -70,8 +70,18 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
         return jsonify(error="model_unavailable", detail=S[name][1] or "not loaded",
                        fallback="Let the owner choose the category manually."), 503
 
+    @app.after_request
+    def security_headers(resp):
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     def clean_text(v, n=2000):
         return v.strip()[:n] if isinstance(v, str) else ""
+
+    def csv_safe(v: str) -> str:
+        return ("'" + v) if v and v[0] in ("=", "+", "-", "@", "\t", "\r") else v
 
     def json_obj():
         raw = request.get_json(silent=True)
@@ -106,7 +116,7 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
             return jsonify(S["text"][0].predict(title, clean_text(j.get("description")), top_k=top_k))
         except Exception as e:
             log.exception("Text prediction failed: %s", e)
-            return jsonify(error="prediction_failed", detail=str(e), fallback="Let the owner choose the category manually."), 500
+            return jsonify(error="prediction_failed", detail=f"prediction error: {type(e).__name__}", fallback="Let the owner choose the category manually."), 500
 
     @app.post("/v1/categorize/image")
     def cat_image():
@@ -142,15 +152,22 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
             with open(p, "a", newline="", encoding="utf-8") as f:
                 w = csv.writer(f)
                 if new: w.writerow(["ts", "title", "description", "suggested", "confirmed", "source"])
-                w.writerow([datetime.now(timezone.utc).isoformat(), clean_text(j.get("title"), 300), clean_text(j.get("description")),
-                            clean_text(j.get("suggested"), 100), conf, clean_text(j.get("source"), 20)])
+                w.writerow([
+                    datetime.now(timezone.utc).isoformat(),
+                    csv_safe(clean_text(j.get("title"), 300)),
+                    csv_safe(clean_text(j.get("description"))),
+                    csv_safe(clean_text(j.get("suggested"), 100)),
+                    csv_safe(conf),
+                    csv_safe(clean_text(j.get("source"), 20)),
+                ])
         return jsonify(status="saved", note="Used as labelled data only when you retrain.")
 
     @app.post("/v1/demand/radar")
     def radar():
         j = json_obj()
         ev = j.get("events")
-        if not isinstance(ev, list): return jsonify(error="invalid_input", detail="events: list required"), 400
+        if not isinstance(ev, list) or not all(isinstance(x, dict) for x in ev):
+            return jsonify(error="invalid_input", detail="events: list of event objects required"), 400
         if len(ev) > 200000: return jsonify(error="too_many_events"), 413
         try: df = pd.DataFrame(ev)
         except Exception: return jsonify(error="invalid_input"), 400
@@ -174,6 +191,7 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
         cat = j.get("catalogue")
         if not isinstance(cat, list) or not all(isinstance(x, dict) for x in cat):
             return jsonify(error="invalid_input", detail="catalogue: list of listing objects required"), 400
+        if len(cat) > 50000: return jsonify(error="catalogue_too_large"), 413
         keys = ("query", "category", "occasion", "location", "budget_per_day", "start", "end", "delivery")
         args = {k: j.get(k) for k in keys}
         if (args["start"] is None) != (args["end"] is None): return jsonify(error="invalid_input", detail="give both start and end"), 400

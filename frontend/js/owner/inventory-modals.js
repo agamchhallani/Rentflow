@@ -144,6 +144,8 @@ async function openUnitsModal(productId) {
             return;
         }
 
+        const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
         list.innerHTML = units.map(u => {
             const statusClass = u.status === 'AVAILABLE' ? 'badge-available' :
                 u.status === 'WITH_CUSTOMER' ? 'badge-customer' :
@@ -154,22 +156,22 @@ async function openUnitsModal(productId) {
                 <div class="serial-units-card">
                     <div>
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <strong style="font-size: 0.92rem; color: var(--text-main);">${u.unitId}</strong>
-                            <span style="font-family: monospace; font-size: 0.78rem; color: var(--text-dim);">${u.serialNumber}</span>
-                            <span class="badge-pill ${statusClass}" style="font-size: 0.68rem; padding: 2px 7px;">${u.status}</span>
+                            <strong style="font-size: 0.92rem; color: var(--text-main);">${esc(u.unitId)}</strong>
+                            <span style="font-family: monospace; font-size: 0.78rem; color: var(--text-dim);">${esc(u.serialNumber)}</span>
+                            <span class="badge-pill ${statusClass}" style="font-size: 0.68rem; padding: 2px 7px;">${esc(u.status)}</span>
                         </div>
                         <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                            📍 ${u.location || 'Depot Central'} • 🛠️ ${u.maintenanceStatus || 'Certified'}
+                            📍 ${esc(u.location || 'Depot Central')} • 🛠️ ${esc(u.maintenanceStatus || 'Certified')}
                         </div>
-                        ${u.customerName ? `<div style="font-size: 0.76rem; color: #3b82f6; margin-top: 2px;">Assigned to ${u.customerName} (${u.currentReservationId})</div>` : ''}
+                        ${u.customerName ? `<div style="font-size: 0.76rem; color: #3b82f6; margin-top: 2px;">Assigned to ${esc(u.customerName)} (${esc(u.currentReservationId)})</div>` : ''}
                     </div>
                     <div style="display: flex; gap: 6px;">
                         ${u.status === 'MAINTENANCE' ? `
-                            <button class="btn btn-secondary" onclick="toggleUnitMaintenance('${u.unitId}', 'AVAILABLE')" style="padding: 0.35rem 0.7rem; font-size: 0.75rem;">
+                            <button class="btn btn-secondary" onclick="toggleUnitMaintenance('${esc(u.unitId)}', 'AVAILABLE')" style="padding: 0.35rem 0.7rem; font-size: 0.75rem;">
                                 Mark Ready ✓
                             </button>
                         ` : `
-                            <button class="btn btn-secondary" onclick="toggleUnitMaintenance('${u.unitId}', 'MAINTENANCE')" style="padding: 0.35rem 0.7rem; font-size: 0.75rem;">
+                            <button class="btn btn-secondary" onclick="toggleUnitMaintenance('${esc(u.unitId)}', 'MAINTENANCE')" style="padding: 0.35rem 0.7rem; font-size: 0.75rem;">
                                 Service / Calibrate
                             </button>
                         `}

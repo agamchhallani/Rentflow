@@ -45,6 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const plan = getPlan();
                 let totalDailyCost = 0;
 
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                const safeImg = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'images/rentique-logo.jpg') : 'images/rentique-logo.jpg');
+
                 listEl.innerHTML = plan.suggestions.map(s => {
                     const prod = (catalog.products || []).find(p => p.id === s.productId) || {
                         name: 'Verified Rental Equipment',
@@ -58,20 +61,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     return `
                         <div class="suggestion-card">
                             <div style="display: flex; align-items: center; gap: 14px;">
-                                <img src="${prod.imageUrl || 'images/rentique-logo.jpg'}" alt="${prod.name}" style="width: 72px; height: 58px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);" onerror="this.src='images/rentique-logo.jpg'">
+                                <img src="${safeImg(prod.imageUrl)}" alt="${esc(prod.name)}" style="width: 72px; height: 58px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);" onerror="this.src='images/rentique-logo.jpg'">
                                 <div>
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0;">${prod.name}</h4>
+                                        <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0;">${esc(prod.name)}</h4>
                                         ${s.approved ? '<span class="product-tag" style="background: #d1fae5; color: #065f46;">Approved by Organizer</span>' : ''}
                                     </div>
                                     <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
-                                        Suggested by <strong>${s.suggestedBy}</strong> • ₹${rate.toLocaleString()}/day
+                                        Suggested by <strong>${esc(s.suggestedBy)}</strong> • ₹${rate.toLocaleString()}/day
                                     </div>
                                 </div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <button type="button" class="vote-pill" onclick="window.voteForSuggestion('${s.id}')">
-                                    👍 Upvote (${s.votes})
+                                <button type="button" class="vote-pill" onclick="window.voteForSuggestion('${esc(s.id)}')">
+                                    👍 Upvote (${Number(s.votes || 0)})
                                 </button>
                                 <button type="button" class="btn btn-secondary" onclick="window.toggleApproval('${s.id}')" style="padding: 6px 12px; font-size: 0.8rem;">
                                     ${s.approved ? 'Unmark' : 'Approve'}

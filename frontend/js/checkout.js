@@ -539,7 +539,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (activeYoupiSession.qrSvg) {
                 qrBox.innerHTML = activeYoupiSession.qrSvg;
             } else {
-                qrBox.innerHTML = `<span style="font-size:0.75rem;word-break:break-all;padding:8px;">${activeYoupiSession.upiUri}</span>`;
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                qrBox.innerHTML = `<span style="font-size:0.75rem;word-break:break-all;padding:8px;">${esc(activeYoupiSession.upiUri)}</span>`;
             }
 
             const intentLink = document.getElementById('youpi-intent-link');

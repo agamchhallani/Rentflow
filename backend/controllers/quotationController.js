@@ -127,6 +127,7 @@ async function createQuotation(req, res, next) {
       _id: quotation?._id || quotationNumber,
       quotationId: quotation?._id || quotationNumber,
       quotationNumber,
+      userId: req.user?._id || req.user?.userId || null,
       customerDetails: {
         name: customerDetails.name || req.user?.name || 'Guest Renter',
         email: customerDetails.email || req.user?.email || '',
@@ -203,9 +204,22 @@ async function getQuotationById(req, res, next) {
       });
     }
 
+    const qEmail = String(quotation.customerDetails?.email || '').trim().toLowerCase();
+    const qUserId = quotation.userId ? String(quotation.userId) : '';
+    const reqRole = String(req.user?.role || '').toUpperCase();
+    const reqUserId = String(req.user?._id || req.user?.userId || '');
+    const reqEmail = String(req.user?.email || '').trim().toLowerCase();
+    const isOwnerOrAdmin = reqRole === 'ADMIN' || reqRole === 'STAFF'
+      || (qUserId && reqUserId && qUserId === reqUserId)
+      || (qEmail && reqEmail && qEmail === reqEmail);
+
+    const safeQuotation = (!isOwnerOrAdmin && (qUserId || qEmail))
+      ? { ...quotation, customerDetails: { name: 'Renter', email: '', phone: '' } }
+      : quotation;
+
     res.json({
       success: true,
-      quotation
+      quotation: safeQuotation
     });
   } catch (error) {
     next(error);

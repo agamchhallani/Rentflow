@@ -68,15 +68,19 @@ function verifyYoupiSignature(payload, receivedSignature) {
  * Create a YouPI-PG UPI payment session (external YouPI server if configured,
  * otherwise Sovereign Direct UPI + dynamic SVG QR engine, including ₹0 demo mode).
  */
-async function createYoupiSession({ amount = 0, quotationNumber, customerEmail, paymentOption, isDemo = false }) {
+async function createYoupiSession({ amount = 0, quotationNumber, customerEmail = '', userId = null, paymentOption, isDemo = false }) {
   const sessionId = `ypi_${crypto.randomBytes(6).toString('hex')}`;
   const transactionRef = `YPI${Date.now().toString().slice(-8)}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
   const idempotencyKey = `idem_${crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(8).toString('hex')}`;
   const parsedAmount = Number(amount);
-  const cleanAmount = Number.isFinite(parsedAmount) && parsedAmount >= 0
-    ? Number(parsedAmount.toFixed(2))
-    : 0;
-  const demoSession = Boolean(isDemo || cleanAmount === 0);
+  if (!Number.isFinite(parsedAmount) || parsedAmount < 0) {
+    const err = new Error('Payment amount must be a non-negative finite number.');
+    err.statusCode = 400;
+    err.code = 'INVALID_AMOUNT';
+    throw err;
+  }
+  const cleanAmount = Number(parsedAmount.toFixed(2));
+  const demoSession = Boolean(isDemo && cleanAmount === 0) || cleanAmount === 0;
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
   // Attempt external YouPI-PG server session creation only for non-demo live charges
@@ -124,7 +128,8 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail, 
           qrSvg,
           quotationNumber,
           paymentOption,
-          customerEmail,
+          customerEmail: String(customerEmail || '').trim().toLowerCase(),
+          userId: userId ? String(userId) : null,
           checkoutUrl: data.checkoutUrl || null,
           expiresAt: expiresAt.toISOString(),
           utr: null
@@ -164,7 +169,8 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail, 
     qrSvg,
     quotationNumber,
     paymentOption,
-    customerEmail,
+    customerEmail: String(customerEmail || '').trim().toLowerCase(),
+    userId: userId ? String(userId) : null,
     expiresAt: expiresAt.toISOString(),
     utr: null
   };

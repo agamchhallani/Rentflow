@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
             listEl.innerHTML = orders.slice(0, 12).map(o => {
                 const ordId = o.orderNumber || o.id || o._id;
                 const prodName = o.productName || o.items?.[0]?.productName || 'Equipment Asset';
@@ -69,12 +70,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <span style="font-size: 1.6rem;">📦</span>
                             <div>
-                                <strong style="font-size: 1rem;">${prodName}</strong>
-                                <p style="font-size: 0.8rem; color: var(--text-muted);">Order: #${ordId} • Customer: ${cust} • ${start} to ${end} • Paid: ₹${paid.toLocaleString()}</p>
+                                <strong style="font-size: 1rem;">${esc(prodName)}</strong>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);">Order: #${esc(ordId)} • Customer: ${esc(cust)} • ${esc(start)} to ${esc(end)} • Paid: ₹${paid.toLocaleString()}</p>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="stock-status">${stage}</span>
+                            <span class="stock-status">${esc(stage)}</span>
                             <a href="${isOwner ? 'admin-operations.html' : 'my-rentals.html'}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;">
                                 ${isOwner ? 'Manage in Operations →' : 'View Rental →'}
                             </a>

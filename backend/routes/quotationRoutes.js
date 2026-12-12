@@ -5,7 +5,7 @@ const { optionalAuth } = require('../middleware/auth');
 
 router.post('/', optionalAuth, quotationController.createQuotation);
 router.post('/create', optionalAuth, quotationController.createQuotation);
-router.get('/:id', quotationController.getQuotationById);
+router.get('/:id', optionalAuth, quotationController.getQuotationById);
 
 module.exports = router;
 
