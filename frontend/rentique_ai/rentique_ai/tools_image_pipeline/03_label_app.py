@@ -163,21 +163,30 @@ def main():
                 iid = unquote(p[7:])
                 f = paths.thumbs / f"{iid}.jpg"
                 if iid in by_id and f.exists():
-                    return self._send(200, f.read_bytes(), "image/jpeg")
+                    try:
+                        return self._send(200, f.read_bytes(), "image/jpeg")
+                    except OSError:
+                        return self._send(500, {"error": "unreadable thumbnail"})
             if p.startswith("/image/"):
                 iid = unquote(p[7:])
                 if iid in by_id:
                     f = images_dir / by_id[iid]["relative_image_path"]
                     if f.exists():
                         ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
-                        return self._send(200, f.read_bytes(), ctype)
+                        try:
+                            return self._send(200, f.read_bytes(), ctype)
+                        except OSError:
+                            return self._send(500, {"error": "unreadable image"})
             self._send(404, {"error": "not found"})
 
         def do_POST(self):
             if urlparse(self.path).path != "/api/label" or self.headers.get("X-Token") != token:
                 return self._send(403, {"error": "forbidden"})
             try:
-                data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                clen = int(self.headers.get("Content-Length", 0))
+                if clen <= 0 or clen > 5_000_000:
+                    return self._send(400, {"error": "invalid content length"})
+                data = json.loads(self.rfile.read(clen))
                 ids, cat = data["ids"], data["category"]
             except Exception:  # noqa: BLE001
                 return self._send(400, {"error": "bad request"})
@@ -210,6 +219,8 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped. Labels are in", paths.labels)
+    finally:
+        server.server_close()
 
 
 if __name__ == "__main__":

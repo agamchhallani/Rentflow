@@ -78,10 +78,11 @@ def main():
     groups = defaultdict(list)
     for r in eligible:
         groups[gkey(r)].append(r)
-    conflicts = [k for k, g in groups.items() if len({labels[x["image_id"]] for x in g}) > 1 and k.startswith("NEAR_")]
+    conflicts = [k for k, g in groups.items() if len({labels[x["image_id"]] for x in g}) > 1]
 
     # stratified group split
     ratios = {"train": args.train, "val": args.val, "test": args.test}
+    active_splits = tuple(s for s in ("train", "val", "test") if ratios[s] > 0)
     assign = {}
     by_cat_groups = defaultdict(list)
     for k, g in sorted(groups.items()):
@@ -90,10 +91,10 @@ def main():
     for cat, keys in by_cat_groups.items():
         rng.shuffle(keys)
         total = sum(len(groups[k]) for k in keys)
-        target = {s: total * ratios[s] for s in ratios}
-        have = {s: 0 for s in ratios}
+        target = {s: total * ratios[s] for s in active_splits}
+        have = {s: 0 for s in active_splits}
         for k in keys:
-            s = max(("train", "val", "test"), key=lambda x: target[x] - have[x])
+            s = max(active_splits, key=lambda x: target[x] - have[x])
             assign[k] = s
             have[s] += len(groups[k])
 

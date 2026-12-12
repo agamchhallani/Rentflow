@@ -35,23 +35,29 @@ def availability(ev: pd.DataFrame) -> dict:
             "has_location": bool(ev.location.notna().any()), "has_category": bool(ev.category.notna().any())}
 
 
+def _naive_ts(val):
+    ts = pd.Timestamp(val)
+    return ts.tz_localize(None) if (pd.notna(ts) and ts.tzinfo is not None) else ts
+
+
 def freshness(ev: pd.DataFrame, now=None) -> dict:
     if ev.empty: return {"status": "no_data"}
-    now = pd.Timestamp(now) if now is not None else pd.Timestamp.utcnow().tz_localize(None)
+    now_ts = _naive_ts(now) if now is not None else _naive_ts(pd.Timestamp.utcnow())
     last = ev.ts.max()
     return {"first_event": str(ev.ts.min()), "last_event": str(last),
-            "age_hours": round((now - last).total_seconds() / 3600, 1), "history_days": int((last - ev.ts.min()).days)}
+            "age_hours": round((now_ts - last).total_seconds() / 3600, 1), "history_days": int((last - ev.ts.min()).days)}
 
 
 def category_scores(ev: pd.DataFrame, window_days=14, now=None) -> pd.DataFrame:
     """Compare the last window with the previous window, per category. Kind = rule_based_score."""
     if ev.empty: return pd.DataFrame()
-    now = pd.Timestamp(now) if now is not None else ev.ts.max()
-    cur0, prev0 = now - pd.Timedelta(days=window_days), now - pd.Timedelta(days=2 * window_days)
+    window_days = max(1, int(window_days or 14))
+    now_ts = _naive_ts(now) if now is not None else ev.ts.max()
+    cur0, prev0 = now_ts - pd.Timedelta(days=window_days), now_ts - pd.Timedelta(days=2 * window_days)
     e = ev.dropna(subset=["category"]).copy(); e["w"] = e.event_type.map(WEIGHTS)
     rows = []
     for cat, g in e.groupby("category"):
-        cur, prev = g[(g.ts > cur0) & (g.ts <= now)], g[(g.ts > prev0) & (g.ts <= cur0)]
+        cur, prev = g[(g.ts > cur0) & (g.ts <= now_ts)], g[(g.ts > prev0) & (g.ts <= cur0)]
         sc, sp = float(cur.w.sum()), float(prev.w.sum())
         n_c, n_p = len(cur), len(prev)
         if n_c < MIN_EVENTS_PER_WINDOW or n_p < MIN_EVENTS_PER_WINDOW:
@@ -134,6 +140,7 @@ def backtest(series: pd.Series, horizon=7, folds=4) -> dict:
 
 
 def forecast(ev: pd.DataFrame, category=None, horizon=7) -> dict:
+    horizon = max(1, int(horizon or 7))
     s = daily_series(ev, category)
     if len(s) < FORECAST_MIN_DAYS:
         return {"status": "not_available", "kind": "missing",

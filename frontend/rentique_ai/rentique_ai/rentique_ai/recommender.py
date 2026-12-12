@@ -10,13 +10,20 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
+def _naive_ts(v):
+    ts = pd.Timestamp(v)
+    if pd.isna(ts):
+        return ts
+    return ts.tz_localize(None) if ts.tzinfo is not None else ts
+
+
 def _ranges(s):
     out = []
     for part in str(s or "").split(";"):
         if ".." in part:
             a, b = part.split("..", 1)
             try:
-                ta, tb = pd.Timestamp(a.strip()), pd.Timestamp(b.strip())
+                ta, tb = _naive_ts(a.strip()), _naive_ts(b.strip())
                 if pd.notna(ta) and pd.notna(tb):
                     out.append((ta, tb))
             except Exception: pass
@@ -24,7 +31,10 @@ def _ranges(s):
 
 
 def is_available(booked_ranges, start, end) -> bool:
-    s, e = pd.Timestamp(start), pd.Timestamp(end)
+    try:
+        s, e = _naive_ts(start), _naive_ts(end)
+    except Exception:
+        return False
     if pd.isna(s) or pd.isna(e) or s > e:
         return False
     return not any(s <= b and a <= e for a, b in _ranges(booked_ranges))

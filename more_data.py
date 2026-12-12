@@ -351,7 +351,7 @@ def inject_into_copilot_js(payload: dict) -> None:
         raise RuntimeError("Missing <MORE_DATA_START>/<MORE_DATA_END> markers in frontend/js/ai-copilot.js")
 
     start_idx = content.index(start_marker)
-    end_idx = content.index(end_marker) + len(end_marker)
+    end_idx = content.index(end_marker, start_idx) + len(end_marker)
 
     cats_compact = [
         {"id": c.get("id"), "name": c.get("name"), "icon": c.get("icon"), "description": c.get("description")}

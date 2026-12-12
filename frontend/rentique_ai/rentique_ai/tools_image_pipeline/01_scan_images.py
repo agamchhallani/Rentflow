@@ -168,7 +168,7 @@ def main():
             for i in range(len(reps)):
                 hi = hashes[i]
                 for j in range(i + 1, len(reps)):
-                    if bin(hi ^ hashes[j]).count("1") <= args.near_threshold:
+                    if (hi ^ hashes[j]).bit_count() <= args.near_threshold:
                         parent[find(i)] = find(j)
             comps = defaultdict(list)
             for i in range(len(reps)):

@@ -73,6 +73,10 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
     def clean_text(v, n=2000):
         return v.strip()[:n] if isinstance(v, str) else ""
 
+    def json_obj():
+        raw = request.get_json(silent=True)
+        return raw if isinstance(raw, dict) else {}
+
     @app.get("/health")
     def health():
         return jsonify(status="ok", models={k: ("loaded" if v[0] else v[1]) for k, v in S.items()})
@@ -80,7 +84,7 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
     @app.post("/v1/categorize/text")
     def cat_text():
         if not S["text"][0]: return unavailable("text")
-        j = request.get_json(silent=True) or {}
+        j = json_obj()
         title = clean_text(j.get("title"), 300)
         if len(title) < 2: return jsonify(error="invalid_input", detail="title (>=2 chars) required"), 400
         try:
@@ -129,7 +133,7 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
 
     @app.post("/v1/corrections")
     def corrections():
-        j = request.get_json(silent=True) or {}
+        j = json_obj()
         conf = clean_text(j.get("confirmed"), 100)
         if conf not in CATEGORIES: return jsonify(error="invalid_input", detail="confirmed must be a Rentique category", allowed=CATEGORIES), 400
         ddir.mkdir(parents=True, exist_ok=True); p = ddir / "corrections.csv"
@@ -144,7 +148,7 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
 
     @app.post("/v1/demand/radar")
     def radar():
-        j = request.get_json(silent=True) or {}
+        j = json_obj()
         ev = j.get("events")
         if not isinstance(ev, list): return jsonify(error="invalid_input", detail="events: list required"), 400
         if len(ev) > 200000: return jsonify(error="too_many_events"), 413
@@ -166,9 +170,10 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
     @app.post("/v1/recommend")
     def recommend():
         from .recommender import Recommender
-        j = request.get_json(silent=True) or {}
+        j = json_obj()
         cat = j.get("catalogue")
-        if not isinstance(cat, list): return jsonify(error="invalid_input", detail="catalogue: list required (your approved listings)"), 400
+        if not isinstance(cat, list) or not all(isinstance(x, dict) for x in cat):
+            return jsonify(error="invalid_input", detail="catalogue: list of listing objects required"), 400
         keys = ("query", "category", "occasion", "location", "budget_per_day", "start", "end", "delivery")
         args = {k: j.get(k) for k in keys}
         if (args["start"] is None) != (args["end"] is None): return jsonify(error="invalid_input", detail="give both start and end"), 400
@@ -190,7 +195,7 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
 
     @app.post("/v1/price/estimate")
     def price_est():
-        j = request.get_json(silent=True) or {}
+        j = json_obj()
         kind = j.get("kind")
         if kind not in ("furniture", "electronics"): return jsonify(error="invalid_input", detail="kind must be furniture|electronics"), 400
         if not S[kind][0]: return unavailable(kind)

@@ -234,7 +234,7 @@ def sync_checkout_html(paragraphs: list[str]) -> bool:
         raise RuntimeError("Missing terms box markers inside frontend/checkout.html")
 
     s_idx = content.index(start_marker)
-    e_idx = content.index(end_marker)
+    e_idx = content.index(end_marker, s_idx)
     new_box = render_checkout_terms_box(paragraphs)
     updated = content[:s_idx] + new_box + "\n\n" + content[e_idx:]
     changed = updated != content
@@ -251,7 +251,7 @@ def sync_terms_html(parsed: dict) -> bool:
         raise RuntimeError("Missing TECHMINDS_TERMS_MAIN markers inside frontend/terms.html")
 
     s_idx = content.index(start_marker)
-    e_idx = content.index(end_marker) + len(end_marker)
+    e_idx = content.index(end_marker, s_idx) + len(end_marker)
     new_main = render_terms_page_main(parsed)
     updated = content[:s_idx] + new_main + content[e_idx:]
     changed = updated != content
