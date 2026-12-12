@@ -28,7 +28,9 @@ function escapeXml(str) {
  */
 async function buildSitemapXml(baseUrl = 'https://rentique.luxury') {
   const cleanBase = String(baseUrl).replace(/\/+$/, '');
-  const today = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
   let productIds = [];
   if (Product.db && Product.db.readyState === 1) {

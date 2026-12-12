@@ -79,13 +79,14 @@ function openExportModal() {
 }
 
 function closeExportModal() {
-    document.getElementById('modal-export').classList.remove('active');
+    document.getElementById('modal-export')?.classList.remove('active');
 }
 
 function downloadCsvExport() {
-    const cat = document.getElementById('filter-category').value;
-    const seg = document.getElementById('filter-segment').value;
-    window.location.href = `/api/admin/reports/export-csv?category=${cat}&segment=${seg}`;
+    const cat = document.getElementById('filter-category')?.value || 'ALL';
+    const seg = document.getElementById('filter-segment')?.value || 'ALL';
+    const params = new URLSearchParams({ category: cat, segment: seg });
+    window.location.href = `/api/admin/reports/export-csv?${params.toString()}`;
     closeExportModal();
 }
 
@@ -94,10 +95,13 @@ function downloadJsonExport() {
     const blob = new Blob([JSON.stringify(reportsData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const localDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     a.href = url;
-    a.download = `rentflow-analytics-${activePeriod}-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `rentflow-analytics-${activePeriod}-${localDate}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     closeExportModal();
 }
 

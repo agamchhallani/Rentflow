@@ -75,35 +75,46 @@ async function getCategories(req, res, next) {
  * Get filtered product catalog with live stock status
  * Returns array directly for storefront/catalog compatibility, or object if format=object
  */
+function _escapeRegex(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 async function getProducts(req, res, next) {
   try {
     const { category, search, minPrice, maxPrice, sort, format, page = 1, limit = 50 } = req.query;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.max(1, Math.min(200, parseInt(limit, 10) || 50));
+    const minP = minPrice !== undefined && minPrice !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : null;
+    const maxP = maxPrice !== undefined && maxPrice !== '' && Number.isFinite(Number(maxPrice)) ? Number(maxPrice) : null;
 
     const query = { isRentable: true };
 
     if (category && category !== 'All' && category !== 'all' && category !== 'ALL') {
-      query.category = new RegExp(`^${category}$`, 'i');
+      query.category = new RegExp(`^${_escapeRegex(String(category).trim())}$`, 'i');
     }
 
     if (search && search.trim()) {
       const rawTerms = search.trim().split(/[\s,+/&|#\-_]+/).filter(Boolean);
       if (rawTerms.length > 0) {
-        query.$and = rawTerms.map(t => ({
-          $or: [
-            { name: { $regex: t, $options: 'i' } },
-            { description: { $regex: t, $options: 'i' } },
-            { sku: { $regex: t, $options: 'i' } },
-            { tags: { $regex: t, $options: 'i' } },
-            { category: { $regex: t, $options: 'i' } }
-          ]
-        }));
+        query.$and = rawTerms.map(t => {
+          const safeTerm = _escapeRegex(t);
+          return {
+            $or: [
+              { name: { $regex: safeTerm, $options: 'i' } },
+              { description: { $regex: safeTerm, $options: 'i' } },
+              { sku: { $regex: safeTerm, $options: 'i' } },
+              { tags: { $regex: safeTerm, $options: 'i' } },
+              { category: { $regex: safeTerm, $options: 'i' } }
+            ]
+          };
+        });
       }
     }
 
-    if (minPrice || maxPrice) {
+    if (minP !== null || maxP !== null) {
       query.dailyRate = {};
-      if (minPrice) query.dailyRate.$gte = Number(minPrice);
-      if (maxPrice) query.dailyRate.$lte = Number(maxPrice);
+      if (minP !== null) query.dailyRate.$gte = minP;
+      if (maxP !== null) query.dailyRate.$lte = maxP;
     }
 
     let sortObj = { createdAt: -1 };
@@ -118,8 +129,8 @@ async function getProducts(req, res, next) {
       total = await Product.countDocuments(query);
       products = await Product.find(query)
         .sort(sortObj)
-        .skip((Number(page) - 1) * Number(limit))
-        .limit(Number(limit))
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum)
         .lean();
 
       // Attach available physical units count from InventoryUnit
@@ -160,9 +171,17 @@ async function getProducts(req, res, next) {
       if (search && search.trim()) {
         const tokens = search.trim().toLowerCase().split(/[\s,+/&|#\-_]+/).filter(Boolean);
         filtered = filtered.filter(p => {
-          const corpus = `${p.name || ''} ${p.description || ''} ${p.sku || ''} ${(p.tags || []).join(' ')} ${p.category || ''}`.toLowerCase();
+          const tagsStr = Array.isArray(p.tags) ? p.tags.join(' ') : String(p.tags || '');
+          const corpus = `${p.name || ''} ${p.description || ''} ${p.sku || ''} ${tagsStr} ${p.category || ''}`.toLowerCase();
           return tokens.every(t => corpus.includes(t)) || corpus.includes(search.trim().toLowerCase());
         });
+      }
+
+      if (minP !== null) {
+        filtered = filtered.filter(p => (Number(p.dailyRate) || 0) >= minP);
+      }
+      if (maxP !== null) {
+        filtered = filtered.filter(p => (Number(p.dailyRate) || 0) <= maxP);
       }
 
       total = filtered.length;
@@ -173,7 +192,7 @@ async function getProducts(req, res, next) {
       return res.json({
         success: true,
         total,
-        page: Number(page),
+        page: pageNum,
         products
       });
     }
