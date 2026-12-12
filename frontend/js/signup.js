@@ -110,8 +110,9 @@ let selectedRole = 'renter';
                     return false;
                 }
 
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 drawer.style.display = 'block';
-                notice.innerHTML = `Code sent to <strong>${email}</strong> via Gmail SMTP`;
+                notice.innerHTML = `Code sent to <strong>${esc(email)}</strong> via Gmail SMTP`;
                 feedback.style.display = 'none';
 
                 showSuccess(`6-digit verification code sent to ${email}! Please check your Gmail inbox and spam folder.`);

@@ -128,42 +128,44 @@ let pricingState = {
                 return;
             }
 
+            const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
             tbody.innerHTML = rules.map(r => {
                 const statusClass = r.status === 'ACTIVE' ? 'status-active' : 'status-scheduled';
-                const valueText = r.type === 'PERCENTAGE' ? `${r.value || 0}% Off` : `₹${Number(r.value || 0).toLocaleString()} Fixed Off`;
+                const valueText = r.type === 'PERCENTAGE' ? `${Number(r.value || 0)}% Off` : `₹${Number(r.value || 0).toLocaleString()} Fixed Off`;
 
                 return `
                     <tr>
                         <td>
-                            <strong style="font-size: 0.9rem; color: var(--text-main);">${r.name}</strong>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">${r.description || ''}</div>
+                            <strong style="font-size: 0.9rem; color: var(--text-main);">${esc(r.name)}</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${esc(r.description || '')}</div>
                         </td>
                         <td>
                             <span class="badge-pill" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 800;">
-                                ${valueText}
+                                ${esc(valueText)}
                             </span>
                         </td>
                         <td>
-                            <span class="product-tag" style="font-size: 0.7rem;">${r.targetSegment}</span>
+                            <span class="product-tag" style="font-size: 0.7rem;">${esc(r.targetSegment)}</span>
                         </td>
                         <td>
-                            <span style="font-size: 0.82rem;">${r.targetCategory}</span>
+                            <span style="font-size: 0.82rem;">${esc(r.targetCategory)}</span>
                         </td>
                         <td>
-                            <span style="font-size: 0.82rem; font-weight: 600;">${r.minDurationDays ? r.minDurationDays + '+ Days' : 'Any'}</span>
+                            <span style="font-size: 0.82rem; font-weight: 600;">${r.minDurationDays ? Number(r.minDurationDays) + '+ Days' : 'Any'}</span>
                         </td>
                         <td>
-                            <span style="font-size: 0.78rem; color: var(--text-muted);">${r.startDate} to ${r.endDate}</span>
+                            <span style="font-size: 0.78rem; color: var(--text-muted);">${esc(r.startDate)} to ${esc(r.endDate)}</span>
                         </td>
                         <td>
-                            <span class="card-status-badge ${statusClass}">${r.status}</span>
+                            <span class="card-status-badge ${statusClass}">${esc(r.status)}</span>
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
                             <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                                <button class="btn btn-secondary" onclick="openEditRuleModal('${r.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                                <button class="btn btn-secondary" onclick="openEditRuleModal('${esc(r.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                                     ✏️
                                 </button>
-                                <button class="btn btn-secondary" onclick="deleteDiscountRule('${r.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; color: #ef4444;" title="Delete discount rule">
+                                <button class="btn btn-secondary" onclick="deleteDiscountRule('${esc(r.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; color: #ef4444;" title="Delete discount rule">
                                     🗑️
                                 </button>
                             </div>

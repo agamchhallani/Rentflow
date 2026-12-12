@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             function renderNotifications() {
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 const notifs = getNotifications();
                 if (notifs.length === 0) {
                     container.innerHTML = `
@@ -38,8 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div style="display: flex; align-items: center; gap: 14px;">
                             <span style="font-size: 1.5rem;">${n.type === 'radar' ? '📡' : n.type === 'reminder' ? '📅' : '✨'}</span>
                             <div>
-                                <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">${n.message}</div>
-                                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">${n.time || 'Recently'}</div>
+                                <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">${esc(n.message)}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">${esc(n.time || 'Recently')}</div>
                             </div>
                         </div>
                         <div>

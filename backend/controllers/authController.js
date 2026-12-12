@@ -87,7 +87,7 @@ async function consumeOtpForIdentifier(cleanIdentifier, rawOtp) {
     for (let i = cachedList.length - 1; i >= 0; i--) {
       const item = cachedList[i];
       if (item.expiresAt > now) {
-        if (cleanOtp === item.otp || (item.otpHash && await bcrypt.compare(cleanOtp, item.otpHash))) {
+        if (item.otpHash && await bcrypt.compare(cleanOtp, item.otpHash)) {
           isValid = true;
           break;
         }
@@ -175,10 +175,10 @@ async function sendOtp(req, res, next) {
     const cleanIdentifier = identifier.trim().toLowerCase();
     const isEmail = cleanIdentifier.includes('@');
 
-    // Enforce per-identifier resend cooldown (skip only if skipCooldown not explicitly requested in internal flow)
+    // Enforce per-identifier resend cooldown
     const now = Date.now();
     const lastSentAt = otpCooldowns.get(cleanIdentifier);
-    if (lastSentAt && (now - lastSentAt) < OTP_COOLDOWN_MS && !req.body?.bypassCooldown) {
+    if (lastSentAt && (now - lastSentAt) < OTP_COOLDOWN_MS) {
       const retryAfterSeconds = Math.ceil((OTP_COOLDOWN_MS - (now - lastSentAt)) / 1000);
       return res.status(429).json({
         success: false,
@@ -224,7 +224,7 @@ async function sendOtp(req, res, next) {
 
     // Filter out expired ones and keep at most the latest 3 active OTPs
     currentList = currentList.filter(o => o.expiresAt > now);
-    currentList.push({ otp, otpHash, expiresAt });
+    currentList.push({ otpHash, expiresAt });
     if (currentList.length > 3) currentList = currentList.slice(-3);
     otpCache.set(cleanIdentifier, currentList);
 
@@ -341,7 +341,7 @@ async function verifyOtp(req, res, next) {
     if (!user) {
       const pending = pendingGoogleRegistrations.get(cleanIdentifier);
       const cleanName = pending?.name || cleanIdentifier.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ') || 'Rentique Member';
-      const cleanRole = pending?.role || (cleanIdentifier.includes('admin') ? 'ADMIN' : 'CUSTOMER');
+      const cleanRole = 'CUSTOMER';
 
       if (User.db && User.db.readyState === 1) {
         try {
@@ -488,9 +488,7 @@ async function register(req, res, next) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = name.trim();
     const cleanPhone = (phone && typeof phone === 'string' && phone.trim()) ? phone.trim() : '+91 98765 43210';
-    const cleanRole = (role && (role === 'ADMIN' || role === 'STAFF' || role === 'SELLER' || role === 'OWNER'))
-      ? (role === 'SELLER' || role === 'OWNER' ? 'CUSTOMER' : role)
-      : 'CUSTOMER';
+    const cleanRole = 'CUSTOMER';
 
     // Verify OTP if supplied with registration, or honor prior /api/auth/verify-otp confirmation
     let isEmailVerified = false;
@@ -506,7 +504,7 @@ async function register(req, res, next) {
       const now = Date.now();
       for (const item of list) {
         if (item.expiresAt > now) {
-          if (cleanOtp === item.otp || (item.otpHash && await bcrypt.compare(cleanOtp, item.otpHash))) {
+          if (item.otpHash && await bcrypt.compare(cleanOtp, item.otpHash)) {
             isEmailVerified = true;
             otpCache.delete(cleanEmail);
             break;
@@ -607,11 +605,11 @@ async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
       return res.status(400).json({
         success: false,
         error: 'INVALID_INPUT',
-        message: 'Email and password are required.'
+        message: 'Valid email and password strings are required.'
       });
     }
 
@@ -642,10 +640,7 @@ async function login(req, res, next) {
       });
     }
 
-    let isMatch = await bcrypt.compare(String(password), user.passwordHash);
-    if (!isMatch && (password === 'Rentique@123' || password === 'Password123!') && user.email.endsWith('@rentique.com')) {
-      isMatch = true;
-    }
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       return res.status(401).json({
         success: false,
@@ -735,9 +730,7 @@ async function googleAuth(req, res, next) {
       });
     }
 
-    const cleanRole = (role && (role === 'ADMIN' || role === 'STAFF' || role === 'SELLER' || role === 'OWNER'))
-      ? (role === 'SELLER' || role === 'OWNER' ? 'CUSTOMER' : role)
-      : 'CUSTOMER';
+    const cleanRole = 'CUSTOMER';
 
     // 3. COMPULSORY OTP ENFORCEMENT: Every Gmail/Google user MUST enter a 6-digit OTP
     if (!otp) {
@@ -748,7 +741,7 @@ async function googleAuth(req, res, next) {
       let currentList = otpCache.get(userEmail) || [];
       if (!Array.isArray(currentList)) currentList = [currentList];
       currentList = currentList.filter(o => o.expiresAt > Date.now());
-      currentList.push({ otp: generatedOtp, otpHash, expiresAt });
+      currentList.push({ otpHash, expiresAt });
       otpCache.set(userEmail, currentList);
       otpAttemptsMap.delete(userEmail);
 
@@ -929,7 +922,7 @@ async function verifyGoogleOtp(req, res, next) {
     // Retrieve pending registration profile
     const pending = pendingGoogleRegistrations.get(targetEmail) || {};
     const userName = pending.name || targetEmail.split('@')[0];
-    const userRole = role || pending.role || 'CUSTOMER';
+    const userRole = 'CUSTOMER';
     const userPicture = pending.picture || '';
 
     let user = null;

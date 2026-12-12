@@ -16,10 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 2. Populate Occasions Checkboxes
             if (catalog.occasions) {
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 occasionsBox.innerHTML = catalog.occasions.map(occ => `
                     <label class="tag-checkbox-label">
-                        <input type="checkbox" name="occasions" value="${occ.id}">
-                        <span>${occ.icon} ${occ.name}</span>
+                        <input type="checkbox" name="occasions" value="${esc(occ.id)}">
+                        <span>${esc(occ.icon)} ${esc(occ.name)}</span>
                     </label>
                 `).join('');
             }

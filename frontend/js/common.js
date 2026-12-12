@@ -661,3 +661,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+window.RentiqueEscapeHtml = window.RentiqueEscapeHtml || function (value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+
+window.RentiqueSafeUrl = window.RentiqueSafeUrl || function (url, fallback) {
+    const raw = String(url || '').trim();
+    if (!raw) return fallback || '';
+    if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/|images\/)/i.test(raw)) return raw;
+    return fallback || '';
+};

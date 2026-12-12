@@ -124,36 +124,37 @@ function inspectAllocation(encodedJson) {
     const title = document.getElementById('res-modal-title');
     const content = document.getElementById('res-modal-content');
     if (!title || !content) return;
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
 
     if (data.type === 'BUFFER') {
         title.innerText = '⏱️ Post-Rental Turnaround Buffer';
         content.innerHTML = `
             <div style="background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;">
                 <div style="font-weight: 800; color: var(--gold-700); margin-bottom: 4px;">Mandatory Turnaround Hold</div>
-                <div style="color: var(--text-main); font-size: 0.85rem;">${data.notes}</div>
+                <div style="color: var(--text-main); font-size: 0.85rem;">${esc(data.notes)}</div>
             </div>
             <div style="display: grid; grid-template-columns: 140px 1fr; gap: 8px;">
-                <strong>Associated Order:</strong> <span>${data.orderId}</span>
-                <strong>Unit Tag:</strong> <span>${data.unitId}</span>
-                <strong>Parent Equipment:</strong> <span>${data.productName}</span>
-                <strong>Buffer Duration:</strong> <span>${data.bufferHours} Hours Non-Bookable Window</span>
-                <strong>Buffer Start:</strong> <span>${new Date(data.startDate).toLocaleString()}</span>
-                <strong>Ready For Dispatch:</strong> <span>${new Date(data.endDate).toLocaleString()}</span>
+                <strong>Associated Order:</strong> <span>${esc(data.orderId)}</span>
+                <strong>Unit Tag:</strong> <span>${esc(data.unitId)}</span>
+                <strong>Parent Equipment:</strong> <span>${esc(data.productName)}</span>
+                <strong>Buffer Duration:</strong> <span>${Number(data.bufferHours || 0)} Hours Non-Bookable Window</span>
+                <strong>Buffer Start:</strong> <span>${esc(new Date(data.startDate).toLocaleString())}</span>
+                <strong>Ready For Dispatch:</strong> <span>${esc(new Date(data.endDate).toLocaleString())}</span>
             </div>
         `;
     } else {
         title.innerText = `📋 Booking: ${data.orderId || data.title}`;
         content.innerHTML = `
             <div style="display: grid; grid-template-columns: 140px 1fr; gap: 8px;">
-                <strong>Customer Name:</strong> <span>${data.customerName || 'N/A'}</span>
-                <strong>Customer Email:</strong> <span>${data.customerEmail || 'N/A'}</span>
-                <strong>Phone:</strong> <span>${data.customerPhone || 'N/A'}</span>
-                <strong>Assigned Unit:</strong> <span>${data.unitId} (${data.serialNumber})</span>
-                <strong>Rental Item:</strong> <span>${data.productName}</span>
-                <strong>Booking Start:</strong> <span>${new Date(data.startDate).toLocaleString()}</span>
-                <strong>Return Due:</strong> <span>${new Date(data.endDate).toLocaleString()}</span>
+                <strong>Customer Name:</strong> <span>${esc(data.customerName || 'N/A')}</span>
+                <strong>Customer Email:</strong> <span>${esc(data.customerEmail || 'N/A')}</span>
+                <strong>Phone:</strong> <span>${esc(data.customerPhone || 'N/A')}</span>
+                <strong>Assigned Unit:</strong> <span>${esc(data.unitId)} (${esc(data.serialNumber)})</span>
+                <strong>Rental Item:</strong> <span>${esc(data.productName)}</span>
+                <strong>Booking Start:</strong> <span>${esc(new Date(data.startDate).toLocaleString())}</span>
+                <strong>Return Due:</strong> <span>${esc(new Date(data.endDate).toLocaleString())}</span>
                 <strong>Total Amount:</strong> <span>₹${(data.totalAmount || 0).toLocaleString()}</span>
-                <strong>Current Status:</strong> <span class="badge-pill badge-available">${data.status}</span>
+                <strong>Current Status:</strong> <span class="badge-pill badge-available">${esc(data.status)}</span>
             </div>
             ${data.notes ? `<div style="margin-top: 14px; padding: 10px; background: var(--bg-muted); border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--text-muted);">${data.notes}</div>` : ''}
         `;

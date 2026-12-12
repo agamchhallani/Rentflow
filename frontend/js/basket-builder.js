@@ -57,10 +57,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!currentBasket) return;
 
                 // Duration Discount Badge
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                const safeImg = (u) => {
+                    const fb = 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg';
+                    return esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, fb) : fb);
+                };
                 const disc = currentBasket.discountTier;
                 tierBadgeContainer.innerHTML = `
                     <span class="product-tag" style="background: var(--gold-gradient); color: #1a1612; font-weight: 700;">
-                        ✦ ${disc.label} (${disc.discountPercent}% Off)
+                        ✦ ${esc(disc.label)} (${Number(disc.discountPercent || 0)}% Off)
                     </span>
                 `;
 
@@ -71,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span>⚠️</span>
                         <div>
                             <strong>Estimated Budget Overrun:</strong> Rental cost (₹${currentBasket.rentalOnlyCost.toLocaleString()}) exceeds target by ₹${currentBasket.budgetVariance.toLocaleString()}.
-                            ${currentBasket.suggestedAlternatives.length > 0 ? `<br><span style="font-size: 0.8rem; font-weight: 500;">💡 Suggestion: ${currentBasket.suggestedAlternatives[0].message}</span>` : ''}
+                            ${currentBasket.suggestedAlternatives.length > 0 ? `<br><span style="font-size: 0.8rem; font-weight: 500;">💡 Suggestion: ${esc(currentBasket.suggestedAlternatives[0].message)}</span>` : ''}
                         </div>
                     `;
                 } else {
@@ -88,10 +93,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Render Items
                 itemsList.innerHTML = currentBasket.items.map((item, idx) => `
                     <div class="basket-item">
-                        <img src="${item.imageUrl}" alt="${item.name}" loading="lazy" class="basket-item-img" onerror="this.src='https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'">
+                        <img src="${safeImg(item.imageUrl)}" alt="${esc(item.name)}" loading="lazy" class="basket-item-img" onerror="this.src='https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'">
                         <div class="basket-item-info">
-                            <div class="basket-item-title">${item.name}</div>
-                            <div class="basket-item-reason">✦ ${item.selectionReason || 'Selected for requirement synergy'}</div>
+                            <div class="basket-item-title">${esc(item.name)}</div>
+                            <div class="basket-item-reason">✦ ${esc(item.selectionReason || 'Selected for requirement synergy')}</div>
                             <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 14px; flex-wrap: wrap;">
                                 <span>Rate: ₹${item.dailyRate.toLocaleString()}/day</span>
                                 <span>Deposit: ₹${(item.securityDeposit || 0).toLocaleString()}</span>

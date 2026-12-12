@@ -52,39 +52,41 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
 
+            const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
             // 1. Render Top Inventory Opportunities
             oppGrid.innerHTML = data.inventoryOpportunities.map(opp => `
                 <div class="opp-card">
-                    <div class="opp-rank-badge">#${opp.rank}</div>
-                    <span class="product-tag" style="margin-bottom: 8px;">${opp.targetCategory}</span>
+                    <div class="opp-rank-badge">#${Number(opp.rank || 0)}</div>
+                    <span class="product-tag" style="margin-bottom: 8px;">${esc(opp.targetCategory)}</span>
                     <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; padding-right: 32px;">
-                        ${opp.productTitle}
+                        ${esc(opp.productTitle)}
                     </h3>
                     <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap;">
-                        <span>🔍 <strong>${opp.searchesPerWeek.toLocaleString()}</strong> searches/wk</span>
-                        <span>📦 <strong>${opp.activeListingRatio}</strong></span>
+                        <span>🔍 <strong>${Number(opp.searchesPerWeek || 0).toLocaleString()}</strong> searches/wk</span>
+                        <span>📦 <strong>${esc(opp.activeListingRatio)}</strong></span>
                     </div>
 
                     <div style="padding: 10px 14px; background: var(--bg-muted); border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 0.84rem;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
                             <span style="color: var(--text-muted);">Projected Daily Rate:</span>
-                            <strong>₹${opp.estDailyRent.toLocaleString()}</strong>
+                            <strong>₹${Number(opp.estDailyRent || 0).toLocaleString()}</strong>
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
                             <span style="color: var(--text-muted);">Est. Monthly Yield:</span>
-                            <strong style="color: #10b981;">₹${opp.estMonthlyYield.toLocaleString()} / mo</strong>
+                            <strong style="color: #10b981;">₹${Number(opp.estMonthlyYield || 0).toLocaleString()} / mo</strong>
                         </div>
                         <div style="display: flex; justify-content: space-between;">
                             <span style="color: var(--text-muted);">Capital Payback:</span>
-                            <strong style="color: var(--gold-600);">~${opp.projectedPaybackDays} rental days</strong>
+                            <strong style="color: var(--gold-600);">~${Number(opp.projectedPaybackDays || 0)} rental days</strong>
                         </div>
                     </div>
 
                     <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 14px;">
-                        💡 <strong>Why Suggested</strong>: ${opp.whySuggested}
+                        💡 <strong>Why Suggested</strong>: ${esc(opp.whySuggested)}
                     </p>
 
-                    <a href="admin.html?title=${encodeURIComponent(opp.productTitle)}&category=${encodeURIComponent(opp.targetCategory)}&rate=${opp.estDailyRent}" class="btn btn-secondary" style="width: 100%; text-align: center; padding: 8px; font-size: 0.85rem;">
+                    <a href="admin.html?title=${encodeURIComponent(opp.productTitle)}&category=${encodeURIComponent(opp.targetCategory)}&rate=${encodeURIComponent(opp.estDailyRent)}" class="btn btn-secondary" style="width: 100%; text-align: center; padding: 8px; font-size: 0.85rem;">
                         List This Item Now →
                     </a>
                 </div>
@@ -94,23 +96,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             catList.innerHTML = data.categories.map(cat => `
                 <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <strong style="font-size: 0.95rem;">${cat.name}</strong>
+                        <strong style="font-size: 0.95rem;">${esc(cat.name)}</strong>
                         <span style="font-size: 0.75rem; font-weight: 700; color: ${cat.gapScore > 75 ? '#ef4444' : '#10b981'}; background: ${cat.gapScore > 75 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)'}; padding: 2px 8px; border-radius: 9999px;">
-                            ${cat.status} (${cat.gapScore}/100)
+                            ${esc(cat.status)} (${Number(cat.gapScore || 0)}/100)
                         </span>
                     </div>
                     <div class="gap-indicator-bar">
-                        <div class="gap-indicator-fill" style="width: ${cat.gapScore}%; background: ${cat.gapScore > 75 ? 'linear-gradient(90deg, #d4af37, #ef4444)' : 'var(--gold-gradient)'};"></div>
+                        <div class="gap-indicator-fill" style="width: ${Math.max(0, Math.min(100, Number(cat.gapScore || 0)))}%; background: ${cat.gapScore > 75 ? 'linear-gradient(90deg, #d4af37, #ef4444)' : 'var(--gold-gradient)'};"></div>
                     </div>
                     <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-top: 4px;">
-                        <span>${cat.searchVolume.toLocaleString()} searches • ${cat.availableListings} active units</span>
-                        <span style="color: #10b981; font-weight: 600;">${cat.momentum}</span>
+                        <span>${Number(cat.searchVolume || 0).toLocaleString()} searches • ${Number(cat.availableListings || 0)} active units</span>
+                        <span style="color: #10b981; font-weight: 600;">${esc(cat.momentum)}</span>
                     </div>
                     <div style="font-size: 0.78rem; color: var(--gold-700); margin-top: 4px;">
-                        ✦ Top Unmet Queries: ${cat.topSearches.join(', ')}
+                        ✦ Top Unmet Queries: ${esc((cat.topSearches || []).join(', '))}
                     </div>
                     <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; font-style: italic;">
-                        ${cat.rationale}
+                        ${esc(cat.rationale)}
                     </div>
                 </div>
             `).join('');

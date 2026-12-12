@@ -13,20 +13,23 @@ function renderOverdueSection() {
     }
     section.style.display = 'block';
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+    const safeTel = (p) => String(p || '').replace(/[^0-9+\-\s()]/g, '');
+
     container.innerHTML = list.map(o => `
         <div class="overdue-alert-card">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                <strong style="font-family: monospace; color: #dc2626; font-size: 0.95rem;">${o.id}</strong>
+                <strong style="font-family: monospace; color: #dc2626; font-size: 0.95rem;">${esc(o.id)}</strong>
                 <span class="badge-pill badge-overdue">Past Deadline</span>
             </div>
-            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">${o.productName}</h3>
+            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">${esc(o.productName)}</h3>
             <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
-                Customer: <strong>${o.customerName}</strong> (${o.customerPhone})
+                Customer: <strong>${esc(o.customerName)}</strong> (${esc(o.customerPhone)})
             </div>
             <div style="background: rgba(239, 68, 68, 0.08); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.78rem; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
                     <span>Expected Return:</span>
-                    <strong>${new Date(o.endDate).toLocaleString()}</strong>
+                    <strong>${esc(new Date(o.endDate).toLocaleString())}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
                     <span>Accrued Penalty Fee:</span>
@@ -38,10 +41,10 @@ function renderOverdueSection() {
                 </div>
             </div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn btn-primary" onclick="openReturnModal('${o.id}')" style="background: #dc2626; padding: 0.4rem 0.8rem; font-size: 0.78rem; flex: 1;">
+                <button class="btn btn-primary" onclick="openReturnModal('${esc(o.id)}')" style="background: #dc2626; padding: 0.4rem 0.8rem; font-size: 0.78rem; flex: 1;">
                     Process Check-in ➔
                 </button>
-                <a href="tel:${o.customerPhone}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.78rem;">
+                <a href="tel:${esc(safeTel(o.customerPhone))}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.78rem;">
                     📞 Call Client
                 </a>
             </div>
@@ -59,16 +62,18 @@ function renderRemindersSection() {
         return;
     }
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
     container.innerHTML = list.map(o => `
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-                <strong style="font-size: 0.88rem;">${o.customerName}</strong>
-                <span class="badge-pill badge-due">${o.hoursRemaining <= 4 ? 'Due in ' + o.hoursRemaining + 'h' : 'Due Tomorrow'}</span>
+                <strong style="font-size: 0.88rem;">${esc(o.customerName)}</strong>
+                <span class="badge-pill badge-due">${o.hoursRemaining <= 4 ? 'Due in ' + Number(o.hoursRemaining || 0) + 'h' : 'Due Tomorrow'}</span>
             </div>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">${o.productName} (${o.unitId})</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">${esc(o.productName)} (${esc(o.unitId)})</div>
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
                 <span style="color: #10b981;">✓ SMS / Email Alert Sent</span>
-                <span style="color: var(--text-dim);">${new Date(o.endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                <span style="color: var(--text-dim);">${esc(new Date(o.endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</span>
             </div>
         </div>
     `).join('');
@@ -84,18 +89,20 @@ function renderMaintenanceSection() {
         return;
     }
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
     container.innerHTML = units.map(u => `
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
             <div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <strong style="color: var(--gold-700);">${u.unitId}</strong>
-                    <span style="font-size: 0.78rem; font-family: monospace; color: var(--text-dim);">${u.serialNumber}</span>
+                    <strong style="color: var(--gold-700);">${esc(u.unitId)}</strong>
+                    <span style="font-size: 0.78rem; font-family: monospace; color: var(--text-dim);">${esc(u.serialNumber)}</span>
                     <span class="badge-pill badge-due">Turnaround</span>
                 </div>
-                <div style="font-size: 0.85rem; font-weight: 700; margin-top: 3px;">${u.productName}</div>
-                <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">${u.maintenanceStatus}</div>
+                <div style="font-size: 0.85rem; font-weight: 700; margin-top: 3px;">${esc(u.productName)}</div>
+                <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">${esc(u.maintenanceStatus)}</div>
             </div>
-            <button class="btn btn-secondary" onclick="completeTurnaround('${u.unitId}')" style="padding: 0.4rem 0.8rem; font-size: 0.78rem;">
+            <button class="btn btn-secondary" onclick="completeTurnaround('${esc(u.unitId)}')" style="padding: 0.4rem 0.8rem; font-size: 0.78rem;">
                 Release to Fleet ✓
             </button>
         </div>

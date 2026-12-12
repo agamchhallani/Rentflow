@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     btn.type = 'button';
                     btn.className = `cat-pill ${currentCategory === cat.id ? 'active' : ''}`;
                     btn.setAttribute('data-cat', cat.id);
-                    btn.innerHTML = `${cat.icon} ${cat.name}`;
+                    btn.textContent = `${cat.icon} ${cat.name}`;
                     btn.addEventListener('click', (e) => {
                         e.preventDefault();
                         currentCategory = cat.id;
@@ -289,7 +289,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                         });
                     }
                     const daily = p.dailyRate || p.price || 0;
-                    return `<article class="product-card"><h3>${p.name}</h3><span>₹${daily.toLocaleString()}</span></article>`;
+                    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                    return `<article class="product-card"><h3>${esc(p.name)}</h3><span>₹${daily.toLocaleString()}</span></article>`;
                 }).join('');
             }
 
@@ -444,6 +445,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
 
                 let total = 0;
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 cartModalItems.innerHTML = cart.map(item => {
                     const days = item.durationDays || 3;
                     const itemTotal = (item.dailyRate * days * item.quantity) + ((item.securityDeposit || 0) * item.quantity);
@@ -451,9 +453,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return `
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-subtle);">
                             <div>
-                                <strong style="font-size: 0.95rem;">${item.name}</strong>
+                                <strong style="font-size: 0.95rem;">${esc(item.name)}</strong>
                                 <div style="font-size: 0.78rem; color: var(--text-muted);">
-                                    Qty: ${item.quantity} • ${days} Days • ₹${item.dailyRate}/day
+                                    Qty: ${Number(item.quantity || 1)} • ${Number(days)} Days • ₹${Number(item.dailyRate || 0)}/day
                                 </div>
                             </div>
                             <strong style="color: var(--gold-600);">₹${itemTotal.toLocaleString()}</strong>

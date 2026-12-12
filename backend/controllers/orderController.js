@@ -91,9 +91,13 @@ async function getCustomerDashboard(req, res, next) {
       }
     }
 
-    const memOrders = orderStore.getOrders().filter(o =>
-      !userEmail || String(o.customerEmail || o.customerDetails?.email || '').toLowerCase() === userEmail.toLowerCase()
-    );
+    const memOrders = (userEmail || userId)
+      ? orderStore.getOrders().filter(o => {
+          const emailMatch = userEmail && String(o.customerEmail || o.customerDetails?.email || '').toLowerCase() === userEmail.toLowerCase();
+          const idMatch = userId && o.userId && String(o.userId) === String(userId);
+          return emailMatch || idMatch;
+        })
+      : [];
     if (memOrders.length > 0) {
       orders = [...memOrders, ...orders];
     }
@@ -197,6 +201,20 @@ async function getCustomerDashboard(req, res, next) {
   }
 }
 
+function _isOrderOwner(req, order) {
+  const user = req.user;
+  if (!user || !order) return false;
+  const role = String(user.role || '').toUpperCase();
+  if (role === 'ADMIN' || role === 'STAFF') return true;
+  const reqEmail = String(user.email || '').trim().toLowerCase();
+  const orderEmail = String(order.customerEmail || order.customerDetails?.email || '').trim().toLowerCase();
+  const reqId = String(user.userId || user._id || user.id || '');
+  const orderUserId = String(order.userId || '');
+  if (reqId && orderUserId && reqId === orderUserId) return true;
+  if (reqEmail && orderEmail && reqEmail === orderEmail) return true;
+  return false;
+}
+
 /**
  * Customer extends active rental by N additional days
  */
@@ -208,6 +226,9 @@ async function extendOrder(req, res, next) {
     const order = await Order.findById(id).populate('items.productId');
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'Order not found.' });
+    }
+    if (!_isOrderOwner(req, order)) {
+      return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
     }
 
     if (!['RESERVED', 'WITH_CUSTOMER'].includes(order.status)) {
@@ -273,6 +294,9 @@ async function getOrderContract(req, res, next) {
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
     }
+    if (!_isOrderOwner(req, order)) {
+      return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
+    }
 
     const pdfBuffer = await generateRentalContract(order);
 
@@ -294,6 +318,9 @@ async function getOrderHandoverSlip(req, res, next) {
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
     }
+    if (!_isOrderOwner(req, order)) {
+      return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
+    }
 
     const pdfBuffer = await generateHandoverSlip(order, 'PICKUP');
 
@@ -313,6 +340,9 @@ async function payCustomerBalance(req, res, next) {
     const { id } = req.params;
     const memOrder = orderStore.findOrderByIdOrNumber(id);
     if (memOrder) {
+      if (!_isOrderOwner(req, memOrder)) {
+        return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
+      }
       const paidNow = Number(memOrder.balancePending || memOrder.pricing?.balanceDue || 0);
       memOrder.amountPaid = Number(memOrder.amountPaid || 0) + paidNow;
       memOrder.balancePending = 0;
@@ -327,6 +357,9 @@ async function payCustomerBalance(req, res, next) {
     if (Order.db && Order.db.readyState === 1) {
       const order = await Order.findById(id);
       if (!order) return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+      if (!_isOrderOwner(req, order)) {
+        return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
+      }
       const paidNow = Number(order.pricing?.balanceDue || 0);
       order.pricing.amountPaid = Number(order.pricing.amountPaid || 0) + paidNow;
       order.pricing.balanceDue = 0;
@@ -348,6 +381,9 @@ async function payCustomerLateFee(req, res, next) {
     const { id } = req.params;
     const memOrder = orderStore.findOrderByIdOrNumber(id);
     if (memOrder) {
+      if (!_isOrderOwner(req, memOrder)) {
+        return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
+      }
       if (memOrder.pricing) memOrder.pricing.lateFeeAccrued = 0;
       memOrder.lateFeeAmount = 0;
       memOrder.invoiceStatus = 'PAID_FULL';
@@ -357,6 +393,9 @@ async function payCustomerLateFee(req, res, next) {
     if (Order.db && Order.db.readyState === 1) {
       const order = await Order.findById(id);
       if (!order) return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+      if (!_isOrderOwner(req, order)) {
+        return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
+      }
       order.pricing.lateFeeAccrued = 0;
       await order.save();
       return res.json({ success: true, message: 'Overdue penalty settled successfully.', order });

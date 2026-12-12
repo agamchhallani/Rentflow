@@ -169,14 +169,16 @@ function renderUtilizationSection(u) {
     const catList = document.getElementById('category-utilization-list');
     if (!u.categoryBreakdown || !catList) return;
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+
     catList.innerHTML = Object.values(u.categoryBreakdown).map(cat => `
         <div>
             <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 2px;">
-                <span style="font-weight: 600;">${cat.category}</span>
-                <strong>${cat.utilization}% (${cat.rentedUnits}/${cat.totalUnits} active)</strong>
+                <span style="font-weight: 600;">${esc(cat.category)}</span>
+                <strong>${Number(cat.utilization || 0)}% (${Number(cat.rentedUnits || 0)}/${Number(cat.totalUnits || 0)} active)</strong>
             </div>
             <div class="util-bar-bg">
-                <div class="util-bar-fill" style="width: ${cat.utilization}%;"></div>
+                <div class="util-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(cat.utilization || 0)))}%;"></div>
             </div>
         </div>
     `).join('');

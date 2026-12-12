@@ -161,8 +161,8 @@ def main():
                 return self._send(200, {"categories": common.CATEGORIES, "items": out})
             if p.startswith("/thumb/"):
                 iid = unquote(p[7:])
-                f = paths.thumbs / f"{iid}.jpg"
-                if iid in by_id and f.exists():
+                f = (paths.thumbs / f"{iid}.jpg").resolve()
+                if iid in by_id and f.is_relative_to(paths.thumbs.resolve()) and f.exists():
                     try:
                         return self._send(200, f.read_bytes(), "image/jpeg")
                     except OSError:
@@ -170,8 +170,8 @@ def main():
             if p.startswith("/image/"):
                 iid = unquote(p[7:])
                 if iid in by_id:
-                    f = images_dir / by_id[iid]["relative_image_path"]
-                    if f.exists():
+                    f = (images_dir / by_id[iid]["relative_image_path"]).resolve()
+                    if f.is_relative_to(images_dir.resolve()) and f.exists():
                         ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
                         try:
                             return self._send(200, f.read_bytes(), ctype)

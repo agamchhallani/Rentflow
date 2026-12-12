@@ -82,19 +82,22 @@ async function initProductPage() {
             document.getElementById('qty-max-display').innerText = product.availableUnits || product.stockCount;
             document.getElementById('buffer-hours-label').innerText = product.maintenanceBufferHours || 4;
 
+            const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+            const safeUrl = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg') : (u || ''));
+
             // Gallery Images
             const galleryImages = (product.gallery && product.gallery.length > 0)
                 ? product.gallery 
                 : [product.imageUrl || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'];
 
             const mainImg = document.getElementById('main-product-img');
-            mainImg.src = galleryImages[0];
+            mainImg.src = window.RentiqueSafeUrl ? window.RentiqueSafeUrl(galleryImages[0], galleryImages[0]) : galleryImages[0];
             mainImg.alt = product.name;
 
             const thumbsContainer = document.getElementById('gallery-thumbs-container');
             thumbsContainer.innerHTML = galleryImages.map((imgUrl, idx) => `
-                <div class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-src="${imgUrl}">
-                    <img src="${imgUrl}" alt="${product.name} angle ${idx + 1}">
+                <div class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-src="${safeUrl(imgUrl)}">
+                    <img src="${safeUrl(imgUrl)}" alt="${esc(product.name)} angle ${idx + 1}">
                 </div>
             `).join('');
 
@@ -128,8 +131,8 @@ async function initProductPage() {
             ];
             specsContainer.innerHTML = specs.map(s => `
                 <div class="spec-item">
-                    <div class="spec-label">${s.label}</div>
-                    <div class="spec-value">${s.value}</div>
+                    <div class="spec-label">${esc(s.label)}</div>
+                    <div class="spec-value">${esc(s.value)}</div>
                 </div>
             `).join('');
 
@@ -138,16 +141,16 @@ async function initProductPage() {
             const accContainer = document.getElementById('accessories-list-container');
             if (accessories.length > 0) {
                 accContainer.innerHTML = accessories.map(acc => `
-                    <div class="accessory-card" id="card-${acc.id}">
+                    <div class="accessory-card" id="card-${esc(acc.id)}">
                         <div style="display: flex; align-items: center; gap: 12px;">
-                            <span style="font-size: 1.6rem;">${acc.icon || '📦'}</span>
+                            <span style="font-size: 1.6rem;">${esc(acc.icon || '📦')}</span>
                             <div>
-                                <strong style="font-size: 0.92rem; color: var(--text-main); display: block;">${acc.name}</strong>
-                                <span style="font-size: 0.78rem; color: var(--gold-600); font-weight: 700;">+ ₹${acc.dailyPrice.toLocaleString()} / day</span>
+                                <strong style="font-size: 0.92rem; color: var(--text-main); display: block;">${esc(acc.name)}</strong>
+                                <span style="font-size: 0.78rem; color: var(--gold-600); font-weight: 700;">+ ₹${Number(acc.dailyPrice || 0).toLocaleString()} / day</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <button type="button" class="btn btn-secondary toggle-acc-btn" data-id="${acc.id}" style="padding: 6px 14px; font-size: 0.8rem;">
+                            <button type="button" class="btn btn-secondary toggle-acc-btn" data-id="${esc(acc.id)}" style="padding: 6px 14px; font-size: 0.8rem;">
                                 + Add
                             </button>
                         </div>

@@ -48,9 +48,23 @@ const paymentLimiter = rateLimit({
   legacyHeaders: false
 });
 
+const authAttemptLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 25,
+  skipSuccessfulRequests: true,
+  message: {
+    success: false,
+    error: 'AUTH_RATE_LIMITED',
+    message: 'Too many failed authentication attempts. Please wait 15 minutes.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
 module.exports = {
   generalLimiter,
   otpLimiter,
   aiLimiter,
-  paymentLimiter
+  paymentLimiter,
+  authAttemptLimiter
 };

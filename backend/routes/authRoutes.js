@@ -2,17 +2,18 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const { auth, optionalAuth } = require('../middleware/auth');
-const { otpLimiter } = require('../middleware/rateLimiter');
+const { requireAdmin } = require('../middleware/rbac');
+const { otpLimiter, authAttemptLimiter } = require('../middleware/rateLimiter');
 
-router.post('/register', authController.register);
-router.post('/signup', authController.register);
-router.post('/login', authController.login);
+router.post('/register', authAttemptLimiter, authController.register);
+router.post('/signup', authAttemptLimiter, authController.register);
+router.post('/login', authAttemptLimiter, authController.login);
 
 // Google OAuth & Compulsory OTP
-router.post('/google', authController.googleAuth);
-router.post('/google/verify-otp', authController.verifyGoogleOtp);
+router.post('/google', authAttemptLimiter, authController.googleAuth);
+router.post('/google/verify-otp', otpLimiter, authController.verifyGoogleOtp);
 router.get('/google/config', authController.getGoogleConfig);
-router.post('/google/config', authController.saveGoogleConfig);
+router.post('/google/config', auth, requireAdmin, authController.saveGoogleConfig);
 router.get('/google/accounts', authController.getRecentGoogleAccounts);
 
 // Email / Phone OTP & Verification
@@ -23,7 +24,7 @@ router.get('/verification-status', auth, authController.getVerificationStatus);
 
 // Password Reset via OTP
 router.post('/forgot-password', otpLimiter, authController.forgotPassword);
-router.post('/reset-password', authController.resetPassword);
+router.post('/reset-password', authAttemptLimiter, authController.resetPassword);
 
 // Appwrite OTP Endpoints (falls back to built-in OTP if Appwrite env vars are unset)
 router.get('/appwrite/config', authController.getAppwriteStatus);

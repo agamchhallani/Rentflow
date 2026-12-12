@@ -4,7 +4,7 @@ const logger = require('../utils/logger');
 const youpiApiUrl = (process.env.YOUPI_API_URL || '').trim().replace(/\/+$/, '');
 const youpiMerchantId = (process.env.YOUPI_MERCHANT_ID || '').trim();
 const youpiApiKey = (process.env.YOUPI_MERCHANT_API_KEY || '').trim();
-const youpiWebhookSecret = (process.env.YOUPI_WEBHOOK_SECRET || process.env.JWT_SECRET || 'youpi_dev_webhook_secret').trim();
+const youpiWebhookSecret = (process.env.YOUPI_WEBHOOK_SECRET || process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex')).trim();
 const youpiUpiId = (process.env.YOUPI_UPI_ID || 'rentique.luxe@okaxis').trim();
 const youpiMerchantName = (process.env.YOUPI_MERCHANT_NAME || 'Rentique Luxe').trim();
 

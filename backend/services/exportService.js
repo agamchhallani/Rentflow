@@ -41,11 +41,17 @@ async function generateExcelReport({ orders = [], products = [], kpis = {} }) {
     return d && !Number.isNaN(d.getTime()) ? d.toISOString().split('T')[0] : '';
   };
 
+  const csvCell = (v) => {
+    if (v === null || v === undefined) return '';
+    const s = String(v);
+    return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  };
+
   orders.forEach(o => {
     orderSheet.addRow({
-      orderNumber: o.orderNumber,
-      customerName: o.customerDetails?.name || 'Renter',
-      status: o.status,
+      orderNumber: csvCell(o.orderNumber),
+      customerName: csvCell(o.customerDetails?.name || 'Renter'),
+      status: csvCell(o.status),
       startDate: safeYmd(o.startDate),
       endDate: safeYmd(o.endDate),
       grossAmount: o.pricing?.totalAmount || 0,
@@ -155,17 +161,23 @@ function generatePdfReport({ orders = [], products = [], kpis = {} }) {
   });
 }
 
+function _csvSafe(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+}
+
 /**
  * Generates RFC-4180 CSV export
  */
 function generateCsvReport(orders = []) {
   const fields = [
-    { label: 'Order Number', value: 'orderNumber' },
-    { label: 'Customer Name', value: 'customerDetails.name' },
-    { label: 'Customer Email', value: 'customerDetails.email' },
-    { label: 'Status', value: 'status' },
-    { label: 'Start Date', value: 'startDate' },
-    { label: 'End Date', value: 'endDate' },
+    { label: 'Order Number', value: row => _csvSafe(row?.orderNumber) },
+    { label: 'Customer Name', value: row => _csvSafe(row?.customerDetails?.name) },
+    { label: 'Customer Email', value: row => _csvSafe(row?.customerDetails?.email) },
+    { label: 'Status', value: row => _csvSafe(row?.status) },
+    { label: 'Start Date', value: row => _csvSafe(row?.startDate) },
+    { label: 'End Date', value: row => _csvSafe(row?.endDate) },
     { label: 'Total Amount (INR)', value: 'pricing.totalAmount' },
     { label: 'Deposit (INR)', value: 'pricing.securityDeposit' },
     { label: 'Amount Paid (INR)', value: 'pricing.amountPaid' }

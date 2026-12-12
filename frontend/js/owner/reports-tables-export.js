@@ -9,24 +9,27 @@ function renderMostRentedTable(list) {
         return;
     }
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+    const safeUrl = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg') : (u || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'));
+
     tbody.innerHTML = list.map(item => {
         const rankClass = item.rank === 1 ? 'top-1' : item.rank === 2 ? 'top-2' : item.rank === 3 ? 'top-3' : '';
         return `
             <tr>
-                <td style="text-align: center;"><span class="rank-badge ${rankClass}">#${item.rank}</span></td>
+                <td style="text-align: center;"><span class="rank-badge ${rankClass}">#${Number(item.rank || 0)}</span></td>
                 <td>
                     <div class="product-cell">
-                        <img src="${item.imageUrl || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'}" alt="${item.name}" loading="lazy" class="product-thumb">
+                        <img src="${safeUrl(item.imageUrl)}" alt="${esc(item.name)}" loading="lazy" class="product-thumb">
                         <div>
-                            <div style="font-weight: 700; color: var(--text-main);">${item.name}</div>
-                            <div style="font-size: 0.74rem; color: var(--text-muted);">ID: PRD-00${item.id}</div>
+                            <div style="font-weight: 700; color: var(--text-main);">${esc(item.name)}</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">ID: PRD-00${esc(item.id)}</div>
                         </div>
                     </div>
                 </td>
-                <td><span class="badge-pill badge-std">${item.category}</span></td>
-                <td style="text-align: center; font-weight: 700;">${item.bookings} orders</td>
-                <td style="text-align: center; color: var(--text-muted);">${item.rentalDays} days</td>
-                <td style="text-align: right; font-weight: 800; color: var(--gold-700);">₹${item.revenue.toLocaleString()}</td>
+                <td><span class="badge-pill badge-std">${esc(item.category)}</span></td>
+                <td style="text-align: center; font-weight: 700;">${Number(item.bookings || 0)} orders</td>
+                <td style="text-align: center; color: var(--text-muted);">${Number(item.rentalDays || 0)} days</td>
+                <td style="text-align: right; font-weight: 800; color: var(--gold-700);">₹${Number(item.revenue || 0).toLocaleString()}</td>
                 <td style="text-align: center;"><span class="badge-pill" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">● Active Catalog</span></td>
             </tr>
         `;
@@ -41,15 +44,16 @@ function renderTopCustomersTable(list) {
         return;
     }
 
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
     tbody.innerHTML = list.map(c => {
         const segBadge = c.segment === 'VIP Luxe Member' ? 'badge-vip' : c.segment === 'Corporate Client' ? 'badge-corp' : 'badge-std';
         return `
             <tr>
-                <td style="font-weight: 700;">${c.name}</td>
-                <td><span class="badge-pill ${segBadge}">${c.segment}</span></td>
-                <td style="text-align: center; font-weight: 700;">${c.bookings} bookings</td>
-                <td><span style="font-size: 0.8rem; color: var(--text-muted);">${c.favoriteCategory}</span></td>
-                <td style="text-align: right; font-weight: 800; color: var(--gold-700);">₹${c.totalSpend.toLocaleString()}</td>
+                <td style="font-weight: 700;">${esc(c.name)}</td>
+                <td><span class="badge-pill ${segBadge}">${esc(c.segment)}</span></td>
+                <td style="text-align: center; font-weight: 700;">${Number(c.bookings || 0)} bookings</td>
+                <td><span style="font-size: 0.8rem; color: var(--text-muted);">${esc(c.favoriteCategory)}</span></td>
+                <td style="text-align: right; font-weight: 800; color: var(--gold-700);">₹${Number(c.totalSpend || 0).toLocaleString()}</td>
                 <td style="text-align: center;"><span class="badge-pill" style="background: rgba(212, 175, 55, 0.12); color: var(--gold-700);">Verified Client</span></td>
             </tr>
         `;

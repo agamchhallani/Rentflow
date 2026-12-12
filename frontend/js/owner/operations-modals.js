@@ -143,7 +143,8 @@ function populateQuickDispatchProducts() {
         { id: '5', name: 'Alpine Mountain Sauna & Cedar Soak' }
     ];
 
-    sel.innerHTML = uniqueProds.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+    sel.innerHTML = uniqueProds.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
 }
 
 async function handleQuickDispatch(e) {
