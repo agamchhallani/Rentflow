@@ -122,7 +122,7 @@ def audit_sitemap_and_scripts() -> tuple[bool, list[str]]:
         r'\b(?:href|src)=["\'](?!(/|https?://|#|data:|mailto:|tel:|upi:|javascript:))([^"\']+)["\']',
         re.IGNORECASE,
     )
-    for nested_name in ("product.html", "checkout.html", "admin-inventory.html", "admin-operations.html", "admin-pricelists.html", "admin-reports.html"):
+    for nested_name in ("admin.html", "product.html", "checkout.html", "admin-inventory.html", "admin-operations.html", "admin-pricelists.html", "admin-reports.html"):
         nf = FRONTEND_DIR / nested_name
         if not nf.exists():
             continue
