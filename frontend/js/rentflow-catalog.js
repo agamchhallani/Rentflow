@@ -45,7 +45,7 @@
         if (!product) return null;
         const days = Math.max(1, Number(durationDays) || 1);
         const qty = Math.max(1, Number(quantity) || 1);
-        const dailyRate = product.dailyRate || product.price || 0;
+        const dailyRate = Number(product.dailyRate ?? product.price) || 0;
         const baseSubtotal = dailyRate * days * qty;
 
         const discountTier = getDurationDiscount(days);
@@ -96,8 +96,9 @@
         try {
             const res = await fetch('/api/products');
             if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
+                const raw = await res.json();
+                const data = Array.isArray(raw) ? raw : (Array.isArray(raw?.products) ? raw.products : []);
+                if (data.length > 0) {
                     const masterMap = new Map();
                     PRODUCTS.forEach(p => masterMap.set(String(p.id), p));
                     const legacyToOfficial = {
@@ -111,7 +112,10 @@
                         'wellness & spa': 'home-garden'
                     };
                     data.forEach(item => {
-                        const id = String(item.id || item._id);
+                        if (!item || typeof item !== 'object') return;
+                        const rawId = item.id ?? item._id;
+                        if (rawId === undefined || rawId === null || rawId === '') return;
+                        const id = String(rawId);
                         const itemSku = String(item.sku || '').toUpperCase();
                         const existingBySku = itemSku ? Array.from(masterMap.entries()).find(([, v]) => String(v.sku || '').toUpperCase() === itemSku) : null;
                         const matchKey = masterMap.has(id) ? id : (existingBySku ? existingBySku[0] : id);

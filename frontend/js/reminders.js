@@ -1,16 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
-            const catalog = window.RentiqueCatalog || window.RentFlowCatalog;
+            const catalog = window.RentiqueCatalog || window.RentFlowCatalog || {};
             const occSelect = document.getElementById('rem-occasion-type');
             const listContainer = document.getElementById('reminders-list');
             const countBadge = document.getElementById('reminders-count');
             const dateInput = document.getElementById('rem-date');
 
-            // Default event date to 14 days in future
-            const d = new Date();
-            d.setDate(d.getDate() + 14);
-            dateInput.value = d.toISOString().split('T')[0];
+            const _localYmd = (dt) => {
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+            };
 
-            if (catalog.occasions) {
+            // Default event date to 14 days in future (local device calendar)
+            if (dateInput) {
+                const d = new Date();
+                d.setDate(d.getDate() + 14);
+                dateInput.value = _localYmd(d);
+            }
+
+            if (occSelect && Array.isArray(catalog.occasions)) {
                 catalog.occasions.forEach(occ => {
                     const opt = document.createElement('option');
                     opt.value = occ.id;
@@ -135,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: 'rem-demo-1',
                     title: 'College Farewell Night 2026',
                     occasionType: 'farewell',
-                    eventDate: sampleDate.toISOString().split('T')[0],
+                    eventDate: _localYmd(sampleDate),
                     location: 'Pune',
                     budget: 25000,
                     createdAt: new Date().toISOString()

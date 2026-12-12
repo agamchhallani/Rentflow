@@ -319,6 +319,8 @@
         if (existing) {
             existing.requestCount += 1;
         } else {
+            const now = new Date();
+            const pad2 = (n) => String(n).padStart(2, '0');
             list.unshift({
                 id: 'dmd_' + Date.now(),
                 query: req.query,
@@ -326,7 +328,7 @@
                 city: req.city || 'All Cities',
                 occasion: req.occasion || 'General Celebration',
                 requestCount: 1,
-                dateRequested: new Date().toISOString().split('T')[0]
+                dateRequested: `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`
             });
         }
         localStorage.setItem(DEMAND_REQUESTS_KEY, JSON.stringify(list));

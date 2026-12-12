@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const indexHtml = fs.readFileSync(path.resolve(__dirname, '../../../rental-management-frontend-main/index.html'), 'utf8');
-const css = fs.readFileSync(path.resolve(__dirname, '../../../rental-management-frontend-main/css/index.css'), 'utf8');
+const indexHtml = fs.readFileSync(path.resolve(__dirname, '../../frontend/index.html'), 'utf8');
+const css = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/index.css'), 'utf8');
 
 console.log('=== VERIFY LOG IN BUTTON ===');
 const hasCleanLoginText = indexHtml.includes('id="navbar-login-btn" title="Log in to Rentique">Log in</a>');

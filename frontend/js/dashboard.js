@@ -20,6 +20,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const headers = token ? { Authorization: `Bearer ${token}` } : {};
             const endpoint = isOwner ? '/api/admin/operations' : '/api/customer/dashboard';
             const res = await fetch(endpoint, { headers });
+            if (!res.ok) {
+                listEl.innerHTML = `
+                    <div style="padding: 18px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); color: var(--text-muted); font-size: 0.9rem;">
+                        Please sign in with an authorized account to load live reservations.
+                    </div>
+                `;
+                return;
+            }
             const data = await res.json();
 
             let orders = [];

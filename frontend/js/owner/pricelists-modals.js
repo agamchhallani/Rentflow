@@ -45,8 +45,8 @@ async function handleSavePricelist(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-        const result = await res.json();
-        if (result.success) {
+        const result = await res.json().catch(() => ({}));
+        if (res.ok && result.success) {
             alert(result.message || 'Pricelist saved!');
             closeModal('modal-pricelist');
             await fetchOverviewData();
@@ -61,10 +61,12 @@ async function handleSavePricelist(e) {
 async function duplicatePricelist(id) {
     try {
         const res = await fetch(`/api/admin/pricelists/${id}/duplicate`, { method: 'POST' });
-        const result = await res.json();
-        if (result.success) {
+        const result = await res.json().catch(() => ({}));
+        if (res.ok && result.success) {
             alert(result.message);
             await fetchOverviewData();
+        } else {
+            alert(`Error: ${result.error || result.message || 'Could not duplicate pricelist'}`);
         }
     } catch (_) {
         alert('Error duplicating pricelist.');
@@ -74,9 +76,11 @@ async function duplicatePricelist(id) {
 async function togglePricelistStatus(id) {
     try {
         const res = await fetch(`/api/admin/pricelists/${id}/status`, { method: 'PUT' });
-        const result = await res.json();
-        if (result.success) {
+        const result = await res.json().catch(() => ({}));
+        if (res.ok && result.success) {
             await fetchOverviewData();
+        } else {
+            alert(`Error: ${result.error || result.message || 'Could not toggle status'}`);
         }
     } catch (_) {
         alert('Error toggling status.');
@@ -133,8 +137,8 @@ async function handleSaveDiscountRule(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-        const result = await res.json();
-        if (result.success) {
+        const result = await res.json().catch(() => ({}));
+        if (res.ok && result.success) {
             alert(result.message || 'Discount rule saved!');
             closeModal('modal-rule');
             await fetchOverviewData();

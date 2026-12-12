@@ -36,13 +36,18 @@ async function generateExcelReport({ orders = [], products = [], kpis = {} }) {
     fgColor: { argb: 'FF0F172A' }
   };
 
+  const safeYmd = (v) => {
+    const d = v ? new Date(v) : null;
+    return d && !Number.isNaN(d.getTime()) ? d.toISOString().split('T')[0] : '';
+  };
+
   orders.forEach(o => {
     orderSheet.addRow({
       orderNumber: o.orderNumber,
       customerName: o.customerDetails?.name || 'Renter',
       status: o.status,
-      startDate: new Date(o.startDate).toISOString().split('T')[0],
-      endDate: new Date(o.endDate).toISOString().split('T')[0],
+      startDate: safeYmd(o.startDate),
+      endDate: safeYmd(o.endDate),
       grossAmount: o.pricing?.totalAmount || 0,
       deposit: o.pricing?.securityDeposit || 0,
       amountPaid: o.pricing?.amountPaid || 0,

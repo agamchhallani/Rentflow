@@ -48,10 +48,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             const formatDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
             const todayStr = formatDate(today);
 
-            startDateInput.min = todayStr;
-            endDateInput.min = todayStr;
-            startDateInput.value = todayStr;
-            endDateInput.value = formatDate(future);
+            if (startDateInput && endDateInput) {
+                startDateInput.min = todayStr;
+                endDateInput.min = todayStr;
+                startDateInput.value = todayStr;
+                endDateInput.value = formatDate(future);
+            }
             if (searchStartInput) {
                 searchStartInput.min = todayStr;
                 searchStartInput.value = todayStr;

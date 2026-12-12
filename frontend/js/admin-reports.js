@@ -87,13 +87,16 @@
             const s = document.getElementById('custom-start-date').value;
             const e = document.getElementById('custom-end-date').value;
 
-            let url = `/api/admin/reports?period=${activePeriod}&category=${cat}&segment=${seg}`;
+            const params = new URLSearchParams({ period: activePeriod, category: cat, segment: seg });
             if (activePeriod === 'custom') {
-                url += `&startDate=${s}&endDate=${e}`;
+                params.set('startDate', s);
+                params.set('endDate', e);
             }
+            const url = `/api/admin/reports?${params.toString()}`;
 
             try {
                 const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {
                     reportsData = data;

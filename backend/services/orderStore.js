@@ -148,8 +148,14 @@ function recordConfirmedOrder({
 }) {
   const nowIso = new Date().toISOString();
   const primaryItem = (items && items[0]) || {};
-  const startDate = quotation?.startDate ? new Date(quotation.startDate).toISOString() : nowIso;
-  const endDate = quotation?.endDate ? new Date(quotation.endDate).toISOString() : new Date(Date.now() + 3 * 86400000).toISOString();
+  const safeIso = (v, fallback) => {
+    if (!v) return fallback;
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? fallback : d.toISOString();
+  };
+  const startDate = safeIso(quotation?.startDate, nowIso);
+  const endFallback = new Date(Date.now() + 3 * 86400000).toISOString();
+  const endDate = safeIso(quotation?.endDate, endFallback);
   const bufferEndDate = new Date(new Date(endDate).getTime() + 4 * 3600000).toISOString();
 
   (items || []).forEach((it) => {

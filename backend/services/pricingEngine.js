@@ -26,10 +26,11 @@ const SEGMENT_DISCOUNTS = {
  * Calculates optimal base rental price using multi-unit time rates
  */
 function calculateBaseRental(product, durationDays, durationHours) {
-  const dailyRate = Number(product.dailyRate) || 0;
-  const hourlyRate = Number(product.hourlyRate) || Math.round(dailyRate / 7);
-  const weeklyRate = Number(product.weeklyRate) || dailyRate * 5.5;
-  const monthlyRate = Number(product.monthlyRate) || dailyRate * 20;
+  if (!product || typeof product !== 'object') return 0;
+  const dailyRate = Math.max(0, Number(product.dailyRate) || 0);
+  const hourlyRate = Math.max(0, Number(product.hourlyRate) || Math.round(dailyRate / 7));
+  const weeklyRate = Math.max(0, Number(product.weeklyRate) || dailyRate * 5.5);
+  const monthlyRate = Math.max(0, Number(product.monthlyRate) || dailyRate * 20);
 
   // 1. Less than 24 hours: hourly or daily, whichever is cheaper
   if (durationHours && durationHours < 24) {
@@ -94,6 +95,9 @@ async function calculatePrice({
   selectedAccessories = [],
   promoCode = null
 }) {
+  if (!product || typeof product !== 'object') {
+    throw new Error('Product is required to calculate rental pricing');
+  }
   const durationDays = calculateDurationInDays(startDate, endDate);
   const durationHours = calculateDurationInHours(startDate, endDate);
   const qty = Math.max(1, Number(quantity) || 1);

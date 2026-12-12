@@ -32,8 +32,8 @@ async function handleCreateProduct(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-        const result = await res.json();
-        if (result.success) {
+        const result = await res.json().catch(() => ({}));
+        if (res.ok && result.success) {
             alert(`✨ Success! Product "${result.product.name}" and ${payload.stockCount} serialized units were provisioned into inventory.`);
             closeModal('modal-add-product');
             document.getElementById('form-add-product').reset();
@@ -87,12 +87,14 @@ async function handleSaveEditProduct(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-        const result = await res.json();
-        if (result.success) {
+        const result = await res.json().catch(() => ({}));
+        if (res.ok && result.success) {
             alert('✦ Product updated successfully!');
             closeModal('modal-edit-product');
             await fetchInventoryData();
             await fetchCalendarData();
+        } else {
+            alert(`Error: ${result.error || result.message || 'Failed to update product'}`);
         }
     } catch (_) {
         alert('Error updating product.');

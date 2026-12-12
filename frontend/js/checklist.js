@@ -1,18 +1,25 @@
 document.addEventListener('DOMContentLoaded', () => {
-            const catalog = window.RentiqueCatalog || window.RentFlowCatalog;
+            const catalog = window.RentiqueCatalog || window.RentFlowCatalog || {};
             const occasionSelect = document.getElementById('event-occasion');
             const dateInput = document.getElementById('event-date');
             const tbody = document.getElementById('checklist-tbody');
             const progressPercentEl = document.getElementById('progress-percent');
             const titleDisplay = document.getElementById('checklist-title-display');
 
-            // Default date to next week
-            const nextWeek = new Date();
-            nextWeek.setDate(nextWeek.getDate() + 7);
-            dateInput.value = nextWeek.toISOString().split('T')[0];
+            const _localYmd = (d) => {
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            };
+
+            // Default date to next week (local device calendar)
+            if (dateInput) {
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                dateInput.value = _localYmd(nextWeek);
+            }
 
             // 1. Populate Occasions
-            if (catalog.occasions) {
+            if (occasionSelect && Array.isArray(catalog.occasions)) {
                 catalog.occasions.forEach(occ => {
                     const opt = document.createElement('option');
                     opt.value = occ.id;
@@ -23,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Check URL param for occasion
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('occasion')) {
+            if (occasionSelect && urlParams.get('occasion')) {
                 occasionSelect.value = urlParams.get('occasion');
             }
 

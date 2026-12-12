@@ -371,13 +371,17 @@ async function payCustomerLateFee(req, res, next) {
 /**
  * Persist customer pre-return reminder lead-time preference
  */
-async function saveReminderLeadTime(req, res) {
-  const days = Math.max(1, Math.min(7, parseInt(req.body?.leadTimeDays, 10) || 2));
-  return res.json({
-    success: true,
-    leadTimeDays: days,
-    message: `Reminder lead time updated to ${days} day(s) before return.`
-  });
+async function saveReminderLeadTime(req, res, next) {
+  try {
+    const days = Math.max(1, Math.min(7, parseInt(req.body?.leadTimeDays, 10) || 2));
+    return res.json({
+      success: true,
+      leadTimeDays: days,
+      message: `Reminder lead time updated to ${days} day(s) before return.`
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 module.exports = {

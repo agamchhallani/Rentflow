@@ -248,12 +248,19 @@ async function finalizeConfirmedOrder({
 
   logger.info(`🎉 Order Confirmed: ${orderNumber} | Customer: ${custEmail} | GatewayRef: ${gatewayPaymentId} | Units: ${orderItems.map(i => i.unitId).join(', ')}`);
 
+  const _safeYmd = (val, offsetDays = 0) => {
+    const d = val ? new Date(val) : new Date(Date.now() + offsetDays * 86400000);
+    const valid = Number.isNaN(d.getTime()) ? new Date(Date.now() + offsetDays * 86400000) : d;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${valid.getFullYear()}-${pad(valid.getMonth() + 1)}-${pad(valid.getDate())}`;
+  };
+
   return {
     id: orderNumber,
     orderNumber,
     status: 'RESERVED',
-    startDate: quotation.startDate ? new Date(quotation.startDate).toISOString().split('T')[0] : '2026-10-20',
-    endDate: quotation.endDate ? new Date(quotation.endDate).toISOString().split('T')[0] : '2026-10-23',
+    startDate: _safeYmd(quotation.startDate, 0),
+    endDate: _safeYmd(quotation.endDate, 3),
     durationDays: quotation.durationDays || 3,
     productName: primaryItem.productName || primaryItem.name || 'Pro Cinema Camera Rig (Sony FX3)',
     amountPaid,
@@ -298,16 +305,20 @@ async function createYoupiPaymentSession(req, res, next) {
 /**
  * Check YouPI-PG session status (for polling / observer status)
  */
-async function getYoupiSessionStatus(req, res) {
-  const session = getYoupiSession(req.params.sessionId);
-  if (!session) {
-    return res.status(404).json({
-      success: false,
-      error: 'SESSION_NOT_FOUND',
-      message: 'YouPI-PG payment session not found or expired.'
-    });
+async function getYoupiSessionStatus(req, res, next) {
+  try {
+    const session = getYoupiSession(req.params.sessionId);
+    if (!session) {
+      return res.status(404).json({
+        success: false,
+        error: 'SESSION_NOT_FOUND',
+        message: 'YouPI-PG payment session not found or expired.'
+      });
+    }
+    res.json({ success: true, session });
+  } catch (error) {
+    next(error);
   }
-  res.json({ success: true, session });
 }
 
 /**
@@ -390,58 +401,66 @@ async function verifyYoupiPayment(req, res, next) {
 /**
  * Simulate YouPI-PG Demo Observer Success (marks ₹0 / sandbox session as OBSERVED_SUCCESS)
  */
-async function simulateYoupiDemoPayment(req, res) {
-  const { sessionId } = req.body || {};
-  if (!sessionId) {
-    return res.status(400).json({
-      success: false,
-      error: 'MISSING_SESSION',
-      message: 'YouPI-PG sessionId is required.'
+async function simulateYoupiDemoPayment(req, res, next) {
+  try {
+    const { sessionId } = req.body || {};
+    if (!sessionId) {
+      return res.status(400).json({
+        success: false,
+        error: 'MISSING_SESSION',
+        message: 'YouPI-PG sessionId is required.'
+      });
+    }
+
+    const session = getYoupiSession(sessionId);
+    if (!session) {
+      return res.status(404).json({
+        success: false,
+        error: 'SESSION_NOT_FOUND',
+        message: 'YouPI-PG session not found or expired.'
+      });
+    }
+
+    if (!session.isDemo && Number(session.amount) !== 0 && session.mode !== 'YOUPI_SANDBOX') {
+      return res.status(403).json({
+        success: false,
+        error: 'DEMO_MODE_ONLY',
+        message: 'Demo simulation is only allowed for ₹0 demo or sandbox YouPI-PG sessions.'
+      });
+    }
+
+    const demoUtr = `YPI_DEMO_${session.transactionRef}`;
+    const updated = markYoupiObserved(sessionId, { utr: demoUtr, event: 'OBSERVED_SUCCESS' });
+    logger.info(`🪙 [YouPI-PG Demo Simulate] Session ${sessionId} marked OBSERVED_SUCCESS (₹${session.amount}) | UTR: ${demoUtr}`);
+
+    res.json({
+      success: true,
+      session: updated
     });
+  } catch (error) {
+    next(error);
   }
-
-  const session = getYoupiSession(sessionId);
-  if (!session) {
-    return res.status(404).json({
-      success: false,
-      error: 'SESSION_NOT_FOUND',
-      message: 'YouPI-PG session not found or expired.'
-    });
-  }
-
-  if (!session.isDemo && Number(session.amount) !== 0 && session.mode !== 'YOUPI_SANDBOX') {
-    return res.status(403).json({
-      success: false,
-      error: 'DEMO_MODE_ONLY',
-      message: 'Demo simulation is only allowed for ₹0 demo or sandbox YouPI-PG sessions.'
-    });
-  }
-
-  const demoUtr = `YPI_DEMO_${session.transactionRef}`;
-  const updated = markYoupiObserved(sessionId, { utr: demoUtr, event: 'OBSERVED_SUCCESS' });
-  logger.info(`🪙 [YouPI-PG Demo Simulate] Session ${sessionId} marked OBSERVED_SUCCESS (₹${session.amount}) | UTR: ${demoUtr}`);
-
-  res.json({
-    success: true,
-    session: updated
-  });
 }
 
 /**
  * YouPI-PG Signed Webhook Handler (HMAC-SHA256 verified)
  */
-async function handleYoupiWebhook(req, res) {
-  const sig = req.headers['x-youpi-signature'];
-  if (!verifyYoupiSignature(req.body, sig)) {
-    logger.warn('❌ Invalid YouPI-PG webhook HMAC signature');
-    return res.status(401).json({ success: false, error: 'INVALID_WEBHOOK_SIGNATURE' });
+async function handleYoupiWebhook(req, res, next) {
+  try {
+    const sig = req.headers['x-youpi-signature'];
+    if (!verifyYoupiSignature(req.body, sig)) {
+      logger.warn('❌ Invalid YouPI-PG webhook HMAC signature');
+      return res.status(401).json({ success: false, error: 'INVALID_WEBHOOK_SIGNATURE' });
+    }
+
+    const { sessionId, utr, event = 'OBSERVED_SUCCESS' } = req.body || {};
+    const updated = sessionId ? markYoupiObserved(sessionId, { utr, event }) : null;
+    logger.info(`🪙 [YouPI-PG Webhook] Event: ${event} | Session: ${sessionId || 'N/A'} | Matched: ${Boolean(updated)}`);
+
+    res.json({ success: true, received: true, status: updated?.status || event });
+  } catch (error) {
+    next(error);
   }
-
-  const { sessionId, utr, event = 'OBSERVED_SUCCESS' } = req.body || {};
-  const updated = sessionId ? markYoupiObserved(sessionId, { utr, event }) : null;
-  logger.info(`🪙 [YouPI-PG Webhook] Event: ${event} | Session: ${sessionId || 'N/A'} | Matched: ${Boolean(updated)}`);
-
-  res.json({ success: true, received: true, status: updated?.status || event });
 }
 
 module.exports = {

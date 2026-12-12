@@ -1,4 +1,5 @@
-const catalog = require('e:/WIT project/f2/rental-management-frontend-main/js/rentflow-catalog.js');
+const path = require('path');
+const catalog = require(path.resolve(__dirname, '../../frontend/js/rentflow-catalog.js'));
 
 async function runEndToEndVerification() {
     console.log('--- 1. Testing getAllProducts ---');

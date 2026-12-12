@@ -1010,13 +1010,17 @@ async function verifyGoogleOtp(req, res, next) {
 /**
  * Get Google OAuth client configuration for frontend
  */
-async function getGoogleConfig(req, res) {
-  const clientId = process.env.GOOGLE_CLIENT_ID || '';
-  res.json({
-    success: true,
-    clientId,
-    isConfigured: true
-  });
+async function getGoogleConfig(req, res, next) {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID || '';
+    res.json({
+      success: true,
+      clientId,
+      isConfigured: true
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 /**
@@ -1074,17 +1078,21 @@ async function getMe(req, res, next) {
 /**
  * Get current user's email/phone verification status & Appwrite readiness
  */
-async function getVerificationStatus(req, res) {
-  const email = req.user?.email || '';
-  const mem = email ? memoryUsers.get(email.toLowerCase()) : null;
-  res.json({
-    success: true,
-    email: email || null,
-    phone: req.user?.phone || mem?.phone || null,
-    isEmailVerified: Boolean(req.user?.isEmailVerified ?? mem?.isEmailVerified ?? false),
-    isPhoneVerified: Boolean(req.user?.isPhoneVerified ?? mem?.isPhoneVerified ?? false),
-    appwrite: getAppwriteConfig()
-  });
+async function getVerificationStatus(req, res, next) {
+  try {
+    const email = req.user?.email || '';
+    const mem = email ? memoryUsers.get(email.toLowerCase()) : null;
+    res.json({
+      success: true,
+      email: email || null,
+      phone: req.user?.phone || mem?.phone || null,
+      isEmailVerified: Boolean(req.user?.isEmailVerified ?? mem?.isEmailVerified ?? false),
+      isPhoneVerified: Boolean(req.user?.isPhoneVerified ?? mem?.isPhoneVerified ?? false),
+      appwrite: getAppwriteConfig()
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 /**

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const dir = path.resolve(__dirname, '../../../rental-management-frontend-main');
+const dir = path.resolve(__dirname, '../../frontend');
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
 
 console.log('Processing HTML files in:', dir);

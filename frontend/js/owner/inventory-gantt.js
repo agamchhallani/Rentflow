@@ -115,9 +115,15 @@ function resetGanttToday() {
 }
 
 function inspectAllocation(encodedJson) {
-    const data = JSON.parse(decodeURIComponent(encodedJson));
+    let data;
+    try {
+        data = JSON.parse(decodeURIComponent(encodedJson));
+    } catch (_) {
+        return;
+    }
     const title = document.getElementById('res-modal-title');
     const content = document.getElementById('res-modal-content');
+    if (!title || !content) return;
 
     if (data.type === 'BUFFER') {
         title.innerText = '⏱️ Post-Rental Turnaround Buffer';

@@ -32,8 +32,13 @@ async function initProductPage() {
                 // If single endpoint failed, fallback to all products
                 try {
                     const allRes = await fetch('/api/products');
-                    const allProds = await allRes.json();
-                    product = allProds.find(p => String(p.id) === String(productId) || String(p._id) === String(productId)) || allProds[0];
+                    if (allRes.ok) {
+                        const allRaw = await allRes.json();
+                        const allProds = Array.isArray(allRaw) ? allRaw : (Array.isArray(allRaw?.products) ? allRaw.products : []);
+                        if (allProds.length > 0) {
+                            product = allProds.find(p => String(p.id) === String(productId) || String(p._id) === String(productId)) || allProds[0];
+                        }
+                    }
                 } catch (e2) {
                     console.log("Local catalog fallback active");
                 }
@@ -53,13 +58,13 @@ async function initProductPage() {
             const contentEl = document.getElementById('configurator-content');
 
             if (!product) {
-                loadingEl.style.display = 'none';
-                errorEl.style.display = 'block';
+                if (loadingEl) loadingEl.style.display = 'none';
+                if (errorEl) errorEl.style.display = 'block';
                 return;
             }
 
-            loadingEl.style.display = 'none';
-            contentEl.style.display = 'block';
+            if (loadingEl) loadingEl.style.display = 'none';
+            if (contentEl) contentEl.style.display = 'block';
 
             // -----------------------------------------------------------------
             // 3. Render Product Information & Gallery
@@ -110,7 +115,8 @@ async function initProductPage() {
             if (dailyEl) dailyEl.innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
             if (weeklyEl) weeklyEl.innerText = `₹${(product.weeklyRate || 18000).toLocaleString()}`;
             if (monthlyEl) monthlyEl.innerText = `₹${(product.monthlyRate || 65000).toLocaleString()}`;
-            document.getElementById('sidebar-unit-rate').innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
+            const sidebarUnitRateEl = document.getElementById('sidebar-unit-rate');
+            if (sidebarUnitRateEl) sidebarUnitRateEl.innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
 
             // Technical Specifications Render
             const specsContainer = document.getElementById('specs-grid-container');

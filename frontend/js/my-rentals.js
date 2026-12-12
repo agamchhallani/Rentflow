@@ -337,10 +337,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (conf) {
                     btn.disabled = true;
                     btn.innerText = 'Settling...';
-                    const res = await fetch(`/api/customer/rentals/${orderId}/pay-balance`, { method: 'POST', headers: getAuthHeaders() });
-                    const data = await res.json();
-                    alert(data.message || "Balance settled successfully!");
-                    fetchRentals();
+                    try {
+                        const res = await fetch(`/api/customer/rentals/${orderId}/pay-balance`, { method: 'POST', headers: getAuthHeaders() });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || !data.success) {
+                            alert(data.message || data.error || 'Could not settle rental balance.');
+                        } else {
+                            alert(data.message || "Balance settled successfully!");
+                            fetchRentals();
+                        }
+                    } catch (_) {
+                        alert('Network error while settling rental balance.');
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerText = 'Pay Balance ➔';
+                    }
                 }
             });
         });
@@ -353,10 +364,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (conf) {
                     btn.disabled = true;
                     btn.innerText = 'Settling...';
-                    const res = await fetch(`/api/customer/rentals/${orderId}/pay-late-fee`, { method: 'POST', headers: getAuthHeaders() });
-                    const data = await res.json();
-                    alert(data.message || "Late fee settled successfully!");
-                    fetchRentals();
+                    try {
+                        const res = await fetch(`/api/customer/rentals/${orderId}/pay-late-fee`, { method: 'POST', headers: getAuthHeaders() });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || !data.success) {
+                            alert(data.message || data.error || 'Could not settle late fee.');
+                        } else {
+                            alert(data.message || "Late fee settled successfully!");
+                            fetchRentals();
+                        }
+                    } catch (_) {
+                        alert('Network error while settling late fee.');
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerText = 'Pay Late Fee ➔';
+                    }
                 }
             });
         });
@@ -515,10 +537,12 @@ Settlement Status:  ${order.orderStatus === 'RETURNED' ? 'SETTLED & RESTOCKED' :
                     headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
                     body: JSON.stringify({ leadTimeDays: days })
                 });
-                const data = await res.json();
-                reminderFeedback.style.display = 'block';
-                reminderFeedback.innerText = `✓ ${data.message} Background cron will alert customer ${days} day(s) before scheduled return.`;
-                setTimeout(() => { reminderFeedback.style.display = 'none'; }, 4000);
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success && reminderFeedback) {
+                    reminderFeedback.style.display = 'block';
+                    reminderFeedback.innerText = `✓ ${data.message} Background cron will alert customer ${days} day(s) before scheduled return.`;
+                    setTimeout(() => { reminderFeedback.style.display = 'none'; }, 4000);
+                }
             } catch (e) {
                 console.error(e);
             }

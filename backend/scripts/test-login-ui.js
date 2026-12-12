@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const loginPath = path.resolve(__dirname, '../../../rental-management-frontend-main/login.html');
+const loginPath = path.resolve(__dirname, '../../frontend/login.html');
 const loginHtml = fs.readFileSync(loginPath, 'utf8');
 
 console.log('=== LOGIN HTML VERIFICATION ===');

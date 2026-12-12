@@ -25,6 +25,7 @@
         async function fetchInventoryData() {
             try {
                 const res = await fetch('/api/admin/inventory');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {
                     inventoryState.products = data.products;
@@ -51,6 +52,7 @@
         async function fetchCalendarData() {
             try {
                 const res = await fetch('/api/admin/inventory/calendar');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {
                     inventoryState.calendarTimeline = data.units;

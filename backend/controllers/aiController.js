@@ -22,6 +22,13 @@ function loadMergedCatalogForAnalytics() {
   return Array.isArray(SEED_PRODUCTS) ? SEED_PRODUCTS : [];
 }
 
+function _localYmd(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return _localYmd(new Date());
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function runPythonScript(scriptName, payload, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
     const scriptPath = path.resolve(__dirname, '../python', scriptName);
@@ -36,6 +43,7 @@ function runPythonScript(scriptName, payload, timeoutMs = 4000) {
 
     child.stdout.on('data', (d) => { stdout += d.toString(); });
     child.stderr.on('data', (d) => { stderr += d.toString(); });
+    child.stdin.on('error', () => { /* Ignore EPIPE if Python exits early */ });
     child.on('error', (err) => {
       clearTimeout(timer);
       reject(err);
@@ -248,8 +256,8 @@ async function recordUnmetDemand(req, res, next) {
       id: 'req_' + Date.now(),
       productType: String(productType).trim(),
       location: String(location).trim(),
-      startDate: startDate || new Date().toISOString().split('T')[0],
-      endDate: endDate || new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
+      startDate: startDate || _localYmd(new Date()),
+      endDate: endDate || _localYmd(new Date(Date.now() + 3 * 86400000)),
       notes: String(notes).trim(),
       createdAt: new Date().toISOString()
     };
@@ -378,16 +386,18 @@ Respond ONLY with valid JSON in this exact structure:
         const jsonMatch = text.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
-          return res.json({
-            success: true,
-            data: {
-              sourceLabel: cleanTitle,
-              rentiqueCategory: parsed.category || 'Cinema & Video',
-              score: parsed.confidence || 0.92,
-              alternatives: parsed.alternative ? [{ label: parsed.alternative, score: 0.78 }] : [],
-              manualReviewRecommended: false
-            }
-          });
+          if (parsed && typeof parsed === 'object') {
+            return res.json({
+              success: true,
+              data: {
+                sourceLabel: cleanTitle,
+                rentiqueCategory: parsed.category || 'Cinema & Video',
+                score: parsed.confidence || 0.92,
+                alternatives: parsed.alternative ? [{ label: parsed.alternative, score: 0.78 }] : [],
+                manualReviewRecommended: false
+              }
+            });
+          }
         }
       } catch (geminiErr) {
         logger.warn(`Gemini category classification fallback to heuristic: ${geminiErr.message}`);

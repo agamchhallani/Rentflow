@@ -153,8 +153,8 @@ async function createQuotation(req, res, next) {
       ruleDiscount: pricing.promotionalRule?.discount || 0,
       securityDeposit: pricing.securityDeposit,
       totalPayable: pricing.totalPayable,
-      startDate: new Date(startDate).toISOString().split('T')[0],
-      endDate: new Date(endDate).toISOString().split('T')[0],
+      startDate: !Number.isNaN(new Date(startDate).getTime()) ? new Date(startDate).toISOString().split('T')[0] : '',
+      endDate: !Number.isNaN(new Date(endDate).getTime()) ? new Date(endDate).toISOString().split('T')[0] : '',
       status: 'DRAFT'
     };
 

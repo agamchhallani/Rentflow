@@ -17,6 +17,7 @@ let operationsState = {
         async function fetchOperationsData() {
             try {
                 const res = await fetch('/api/admin/operations');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {
                     operationsState.orders = data.orders;

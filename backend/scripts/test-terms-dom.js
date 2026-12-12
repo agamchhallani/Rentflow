@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const signupPath = path.resolve(__dirname, '../../../rental-management-frontend-main/signup.html');
+const signupPath = path.resolve(__dirname, '../../frontend/signup.html');
 const signupHtml = fs.readFileSync(signupPath, 'utf8');
 
 console.log('=== SIGNUP HTML TERMS VALIDATION ===');
@@ -69,7 +69,7 @@ const hasCloseBtn = signupHtml.includes('closeTermsModal()');
 console.log('7. Modal action buttons (Close & Accept):', (hasAcceptBtn && hasCloseBtn) ? 'PASS' : 'FAIL');
 
 // 8. Check terms.html
-const termsPath = path.resolve(__dirname, '../../../rental-management-frontend-main/terms.html');
+const termsPath = path.resolve(__dirname, '../../frontend/terms.html');
 const termsExists = fs.existsSync(termsPath);
 console.log('8. Standalone terms.html created:', termsExists ? 'PASS' : 'FAIL');
 

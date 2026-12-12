@@ -27,11 +27,13 @@ async function executeHandover() {
 
     try {
         const res = await fetch(`/api/admin/operations/pickup/${id}`, { method: 'POST' });
-        const data = await res.json();
-        if (data.success) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
             alert(`✓ Handover Successful!\n\nOrder ${id} is now actively deployed WITH CUSTOMER.`);
             closeModal('modal-pickup-workflow');
             await fetchOperationsData();
+        } else {
+            alert(`Error: ${data.error || data.message || 'Handover failed'}`);
         }
     } catch (_) {
         alert('Error confirming handover.');
@@ -74,11 +76,13 @@ async function executeReturnCheckIn() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ condition, damageDeduction, damageNotes })
         });
-        const data = await res.json();
-        if (data.success) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
             alert(`✓ Return Check-in Complete!\n\n${data.message}`);
             closeModal('modal-return-workflow');
             await fetchOperationsData();
+        } else {
+            alert(`Error: ${data.error || data.message || 'Return check-in failed'}`);
         }
     } catch (_) {
         alert('Error processing return.');
@@ -91,10 +95,12 @@ async function executeReturnCheckIn() {
 async function completeTurnaround(unitId) {
     try {
         const res = await fetch(`/api/admin/operations/complete-turnaround/${unitId}`, { method: 'POST' });
-        const data = await res.json();
-        if (data.success) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
             alert(data.message);
             await fetchOperationsData();
+        } else {
+            alert(`Error: ${data.error || data.message || 'Could not release unit from turnaround'}`);
         }
     } catch (_) {
         alert('Error releasing unit from turnaround.');
