@@ -1,4 +1,4 @@
-import os
+import math, os
 from pathlib import Path
 try:
     from dotenv import load_dotenv
@@ -15,7 +15,13 @@ def api_key() -> str:
     return os.environ.get("RENTIQUE_AI_API_KEY", "")
 
 def max_upload_bytes() -> int:
-    return int(float(os.environ.get("RENTIQUE_AI_MAX_UPLOAD_MB", "8")) * 1024 * 1024)
+    try:
+        mb = float(os.environ.get("RENTIQUE_AI_MAX_UPLOAD_MB", "8"))
+        if not math.isfinite(mb) or mb <= 0:
+            mb = 8.0
+    except (TypeError, ValueError):
+        mb = 8.0
+    return max(1024, int(mb * 1024 * 1024))
 
 def category_map_path() -> Path:
     return (ROOT / os.environ.get("RENTIQUE_AI_CATEGORY_MAP", "config/category_map.json")).resolve()

@@ -51,8 +51,11 @@ def find_docx_path(explicit_path: str | None = None) -> Path:
 
 def extract_paragraphs(docx_path: Path) -> list[str]:
     """Extract non-empty trimmed paragraphs cleanly from word/document.xml."""
-    with zipfile.ZipFile(docx_path, "r") as zf:
-        xml_bytes = zf.read("word/document.xml")
+    try:
+        with zipfile.ZipFile(docx_path, "r") as zf:
+            xml_bytes = zf.read("word/document.xml")
+    except (zipfile.BadZipFile, KeyError, OSError) as exc:
+        raise RuntimeError(f"Invalid or unreadable DOCX archive {docx_path}: {exc}") from exc
 
     root = ET.fromstring(xml_bytes)
     paragraphs: list[str] = []
@@ -233,6 +236,7 @@ def sync_checkout_html(paragraphs: list[str]) -> bool:
     s_idx = content.index(start_marker)
     e_idx = content.index(end_marker)
     new_box = render_checkout_terms_box(paragraphs)
+    updated = content[:s_idx] + new_box + "\n\n" + content[e_idx:]
     changed = updated != content
     if changed:
         CHECKOUT_HTML.write_text(updated, encoding="utf-8")
@@ -249,6 +253,7 @@ def sync_terms_html(parsed: dict) -> bool:
     s_idx = content.index(start_marker)
     e_idx = content.index(end_marker) + len(end_marker)
     new_main = render_terms_page_main(parsed)
+    updated = content[:s_idx] + new_main + content[e_idx:]
     changed = updated != content
     if changed:
         TERMS_HTML.write_text(updated, encoding="utf-8")

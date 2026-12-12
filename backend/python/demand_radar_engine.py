@@ -46,23 +46,32 @@ def _norm_cat(raw: str | None) -> str:
 
 
 def _safe_int(val, default: int) -> int:
+    if isinstance(val, bool):
+        return default
     try:
-        return int(float(val))
-    except (TypeError, ValueError):
+        f = float(val)
+        return int(f) if math.isfinite(f) else default
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
 def _safe_float(val, default: float) -> float:
+    if isinstance(val, bool):
+        return default
     try:
-        return float(val)
-    except (TypeError, ValueError):
+        f = float(val)
+        return f if math.isfinite(f) else default
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
 def compute_demand_radar(payload: dict) -> dict:
-    products = payload.get("products") or []
-    orders = payload.get("orders") or []
-    unmet_requests = payload.get("unmetRequests") or []
+    raw_products = payload.get("products")
+    raw_orders = payload.get("orders")
+    raw_unmet = payload.get("unmetRequests")
+    products = [p for p in raw_products if isinstance(p, dict)] if isinstance(raw_products, list) else []
+    orders = [o for o in raw_orders if isinstance(o, dict)] if isinstance(raw_orders, list) else []
+    unmet_requests = [u for u in raw_unmet if isinstance(u, dict)] if isinstance(raw_unmet, list) else []
 
     cat_stock: dict[str, int] = defaultdict(int)
     cat_rate_sum: dict[str, float] = defaultdict(float)
@@ -95,7 +104,12 @@ def compute_demand_radar(payload: dict) -> dict:
 
     cat_bookings: dict[str, int] = defaultdict(int)
     for ord_item in orders:
-        for item in ord_item.get("items") or []:
+        items = ord_item.get("items")
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             pid = str(item.get("productId") or "")
             pname = str(item.get("productName") or "").lower()
             cat = prod_cat_map.get(pid) or prod_cat_map.get(pname) or "Electronics"

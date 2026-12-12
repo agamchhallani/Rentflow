@@ -127,9 +127,12 @@ def char_trigrams(text: str) -> list[str]:
 
 
 def _safe_int(val, default: int) -> int:
+    if isinstance(val, bool):
+        return default
     try:
-        return int(float(val))
-    except (TypeError, ValueError):
+        f = float(val)
+        return int(f) if math.isfinite(f) else default
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -164,9 +167,12 @@ def load_training_corpus() -> tuple[dict[str, list[str]], dict[str, list[tuple[i
             cmap = json.loads(CATEGORY_MAP_JSON.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             cmap = {}
-        for src_label, target_cat in cmap.items():
-            matched = next((c for c in cat_docs if c.lower() == target_cat.lower()), target_cat)
-            cat_docs[matched].extend(tokenize(src_label))
+        if isinstance(cmap, dict):
+            for src_label, target_cat in cmap.items():
+                if not isinstance(target_cat, str) or not target_cat.strip():
+                    continue
+                matched = next((c for c in cat_docs if c.lower() == target_cat.lower()), target_cat)
+                cat_docs[matched].extend(tokenize(str(src_label)))
 
     for cname, kws in SYNONYM_BOOSTS.items():
         cat_docs[cname].extend(kws * 3)
@@ -220,7 +226,7 @@ def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
         scores.append((cname, raw_score))
 
     scores.sort(key=lambda pair: -pair[1])
-    top_n = max(2, min(int(top_k or 3), len(scores)))
+    top_n = max(1, min(int(top_k or 3), len(scores)))
 
     # Softmax calibration into user-friendly confidence scores [0..1]
     max_s = scores[0][1] if scores else 0.0

@@ -155,6 +155,9 @@ def audit_catalog_parity() -> tuple[bool, list[str]]:
     except (OSError, json.JSONDecodeError) as exc:
         issues.append(f"Invalid backend/data/more_data.json: {exc}")
         return (False, issues)
+    if not CATALOG_DATA_JS.exists():
+        issues.append("Missing frontend/js/catalog-data.js")
+        return (False, issues)
     js_loader = (
         "const d = require(process.argv[1]);"
         "process.stdout.write(JSON.stringify({"
@@ -162,17 +165,25 @@ def audit_catalog_parity() -> tuple[bool, list[str]]:
         "productIds: (d.PRODUCTS || []).map(p => String(p.id))"
         "}));"
     )
-    res = subprocess.run(
-        ["node", "-e", js_loader, str(CATALOG_DATA_JS)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
+    try:
+        res = subprocess.run(
+            ["node", "-e", js_loader, str(CATALOG_DATA_JS)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    except (FileNotFoundError, OSError) as exc:
+        issues.append(f"Failed invoking Node for catalog-data.js: {exc}")
+        return (False, issues)
     if res.returncode != 0:
         issues.append(f"Failed loading catalog-data.js via Node: {res.stderr.strip()}")
         return (False, issues)
 
-    cat_info = json.loads(res.stdout)
+    try:
+        cat_info = json.loads(res.stdout)
+    except json.JSONDecodeError as exc:
+        issues.append(f"Invalid JSON from catalog-data.js loader: {exc}")
+        return (False, issues)
     more_ids = {str(p.get("id")) for p in more_data.get("catalog", [])}
     missing_from_ai = [pid for pid in cat_info["productIds"] if pid not in more_ids]
     if missing_from_ai:

@@ -107,8 +107,15 @@ def save_config(paths, images_dir):
 def load_images_dir(paths):
     if not paths.config.exists():
         sys.exit("ERROR: workspace\\config.json not found. Run 01_scan_images.py first.")
-    with open(paths.config, encoding="utf-8") as f:
-        d = Path(json.load(f)["images_dir"])
+    try:
+        with open(paths.config, encoding="utf-8") as f:
+            data = json.load(f)
+        raw_dir = data["images_dir"]
+        if not isinstance(raw_dir, str) or not raw_dir.strip():
+            raise KeyError("images_dir")
+        d = Path(raw_dir)
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        sys.exit(f"ERROR: invalid workspace\\config.json ({exc}). Re-run 01_scan_images.py.")
     if not d.is_dir():
         sys.exit(f"ERROR: the image folder no longer exists: {d}\nRe-run 01_scan_images.py with the new path.")
     return d
