@@ -26,28 +26,31 @@ function loadMoreDataCatalog() {
 
 function getAllCatalogProducts() {
   const byId = new Map();
-  const seedList = Array.isArray(SEED_PRODUCTS) ? SEED_PRODUCTS : [];
-  seedList.forEach((p, idx) => {
-    const id = String(p.id || idx + 1);
-    byId.set(id, { ...p, id, _id: p._id || id });
-  });
+  const byName = new Map();
 
   loadMoreDataCatalog().forEach((item) => {
     const id = String(item.id || '').trim();
     if (!id) return;
-    if (byId.has(id)) {
-      const prev = byId.get(id);
-      byId.set(id, { ...item, ...prev, id, _id: prev._id || id });
-    } else {
-      byId.set(id, {
-        ...item,
-        id,
-        _id: id,
-        sku: item.sku || id,
-        description: item.description || item.shortDesc || 'Verified Rentique fleet equipment.',
-        price: item.dailyRate || 0
-      });
-    }
+    const normalized = {
+      ...item,
+      id,
+      _id: id,
+      sku: item.sku || id,
+      description: item.description || item.shortDesc || 'Verified Rentique fleet equipment.',
+      price: item.dailyRate || 0
+    };
+    byId.set(id, normalized);
+    if (normalized.name) byName.set(normalized.name.toLowerCase(), id);
+  });
+
+  const seedList = Array.isArray(SEED_PRODUCTS) ? SEED_PRODUCTS : [];
+  seedList.forEach((p, idx) => {
+    const nameKey = String(p.name || '').toLowerCase();
+    const matchedId = byName.get(nameKey);
+    const id = matchedId || String(p.id || p.sku || `seed-${idx + 1}`);
+    const existing = byId.get(id) || {};
+    byId.set(id, { ...existing, ...p, id, _id: p._id || id });
+    if (nameKey) byName.set(nameKey, id);
   });
 
   const baseList = Array.from(byId.values()).map((p) => {

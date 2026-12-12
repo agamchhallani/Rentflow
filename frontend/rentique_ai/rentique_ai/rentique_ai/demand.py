@@ -56,6 +56,8 @@ def category_scores(ev: pd.DataFrame, window_days=14, now=None) -> pd.DataFrame:
         n_c, n_p = len(cur), len(prev)
         if n_c < MIN_EVENTS_PER_WINDOW or n_p < MIN_EVENTS_PER_WINDOW:
             trend, change = "insufficient_data", None
+        elif sp <= 0:
+            trend, change = ("rising" if sc > 0 else "stable"), (1.0 if sc > 0 else 0.0)
         else:
             change = (sc - sp) / sp
             trend = "rising" if change > 0.2 else "falling" if change < -0.2 else "stable"
@@ -114,7 +116,7 @@ def backtest(series: pd.Series, horizon=7, folds=4) -> dict:
         if cut < 28: continue
         tr, te = series.iloc[:cut], series.iloc[cut:cut + horizon]
         if len(te) < horizon: continue
-        errs["seasonal_naive"].append(np.mean(np.abs(tr.iloc[-7:].values[:horizon] - te.values)))
+        errs["seasonal_naive"].append(np.mean(np.abs(np.resize(tr.iloc[-7:].values, len(te)) - te.values)))
         errs["weekday_profile"].append(np.mean(np.abs(_weekday_profile_forecast(tr, horizon) - te.values)))
     return {k: (float(np.mean(v)) if v else None) for k, v in errs.items()} | {"folds_used": len(errs["seasonal_naive"])}
 
@@ -127,7 +129,11 @@ def forecast(ev: pd.DataFrame, category=None, horizon=7) -> dict:
     bt = backtest(s, horizon)
     if bt["folds_used"] < 2:
         return {"status": "not_available", "kind": "missing", "reason": "Not enough history for chronological validation."}
-    use_prof = bt["weekday_profile"] <= bt["seasonal_naive"]
+    use_prof = (
+        bt["weekday_profile"] is not None
+        and bt["seasonal_naive"] is not None
+        and bt["weekday_profile"] <= bt["seasonal_naive"]
+    )
     pred = _weekday_profile_forecast(s, horizon) if use_prof else np.resize(s.iloc[-7:].values, horizon)
     idx = pd.date_range(s.index[-1] + pd.Timedelta(days=1), periods=horizon)
     return {"status": "ok", "kind": "baseline_projection", "method": "weekday_profile" if use_prof else "seasonal_naive",

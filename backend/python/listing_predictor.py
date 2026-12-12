@@ -126,12 +126,22 @@ def char_trigrams(text: str) -> list[str]:
     return [clean[i : i + 3] for i in range(len(clean) - 2)]
 
 
+def _safe_int(val, default: int) -> int:
+    try:
+        return int(float(val))
+    except (TypeError, ValueError):
+        return default
+
+
 def load_training_corpus() -> tuple[dict[str, list[str]], dict[str, list[tuple[int, int]]], list[str]]:
     cat_docs: dict[str, list[str]] = defaultdict(list)
     cat_prices: dict[str, list[tuple[int, int]]] = defaultdict(list)
 
     if MORE_DATA_JSON.exists():
-        data = json.loads(MORE_DATA_JSON.read_text(encoding="utf-8"))
+        try:
+            data = json.loads(MORE_DATA_JSON.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            data = {}
         for c in data.get("categories") or []:
             cname = str(c.get("name") or "").strip()
             if not cname:
@@ -141,16 +151,19 @@ def load_training_corpus() -> tuple[dict[str, list[str]], dict[str, list[tuple[i
 
         for p in data.get("catalog") or []:
             cname = str(p.get("category") or "").strip()
-            if cname in cat_docs or cname:
+            if cname:
                 toks = tokenize(f"{p.get('name', '')} {p.get('shortDesc', '')}")
                 cat_docs[cname].extend(toks)
-                rate = int(p.get("dailyRate") or 0)
-                dep = int(p.get("securityDeposit") or 0)
+                rate = _safe_int(p.get("dailyRate"), 0)
+                dep = _safe_int(p.get("securityDeposit"), 0)
                 if rate > 0:
                     cat_prices[cname].append((rate, dep))
 
     if CATEGORY_MAP_JSON.exists():
-        cmap = json.loads(CATEGORY_MAP_JSON.read_text(encoding="utf-8"))
+        try:
+            cmap = json.loads(CATEGORY_MAP_JSON.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            cmap = {}
         for src_label, target_cat in cmap.items():
             matched = next((c for c in cat_docs if c.lower() == target_cat.lower()), target_cat)
             cat_docs[matched].extend(tokenize(src_label))
@@ -255,10 +268,17 @@ def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
 
 def main() -> None:
     raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
-    payload = json.loads(raw) if raw else {}
+    try:
+        payload = json.loads(raw) if raw else {}
+        if not isinstance(payload, dict):
+            payload = {}
+    except json.JSONDecodeError as exc:
+        sys.stdout.write(json.dumps({"error": f"invalid_json: {exc}"}))
+        return
+
     title = str(payload.get("title") or "").strip()
     description = str(payload.get("description") or "").strip()
-    top_k = int(payload.get("top_k") or 3)
+    top_k = max(1, min(10, _safe_int(payload.get("top_k"), 3)))
 
     if len(title) < 2:
         sys.stdout.write(json.dumps({"error": "title_too_short"}))

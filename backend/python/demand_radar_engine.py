@@ -45,6 +45,20 @@ def _norm_cat(raw: str | None) -> str:
     return val if val else "Rental Fleet"
 
 
+def _safe_int(val, default: int) -> int:
+    try:
+        return int(float(val))
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_float(val, default: float) -> float:
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default
+
+
 def compute_demand_radar(payload: dict) -> dict:
     products = payload.get("products") or []
     orders = payload.get("orders") or []
@@ -65,8 +79,8 @@ def compute_demand_radar(payload: dict) -> dict:
         if name:
             prod_cat_map[name.lower()] = cat
 
-        stock = max(1, int(p.get("stockCount") or 2))
-        rate = float(p.get("dailyRate") or 2500)
+        stock = max(1, _safe_int(p.get("stockCount"), 2))
+        rate = max(0.0, _safe_float(p.get("dailyRate"), 2500.0))
         cat_stock[cat] += stock
         cat_rate_sum[cat] += rate
         cat_prod_count[cat] += 1
@@ -85,7 +99,7 @@ def compute_demand_radar(payload: dict) -> dict:
             pid = str(item.get("productId") or "")
             pname = str(item.get("productName") or "").lower()
             cat = prod_cat_map.get(pid) or prod_cat_map.get(pname) or "Electronics"
-            cat_bookings[cat] += max(1, int(item.get("quantity") or 1))
+            cat_bookings[cat] += max(1, _safe_int(item.get("quantity"), 1))
 
     cat_unmet: dict[str, int] = defaultdict(int)
     for req in unmet_requests:
@@ -192,7 +206,13 @@ def compute_demand_radar(payload: dict) -> dict:
 
 def main() -> None:
     raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
-    payload = json.loads(raw) if raw else {}
+    try:
+        payload = json.loads(raw) if raw else {}
+        if not isinstance(payload, dict):
+            payload = {}
+    except json.JSONDecodeError as exc:
+        sys.stdout.write(json.dumps({"error": f"invalid_json: {exc}"}))
+        return
     result = compute_demand_radar(payload)
     sys.stdout.write(json.dumps(result, ensure_ascii=False))
 

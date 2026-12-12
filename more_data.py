@@ -283,14 +283,17 @@ def load_catalog_data_from_js() -> dict:
         "products: d.PRODUCTS || []"
         "}));"
     )
-    res = subprocess.run(
-        ["node", "-e", js_loader, str(CATALOG_DATA_JS)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=True,
-    )
-    return json.loads(res.stdout)
+    try:
+        res = subprocess.run(
+            ["node", "-e", js_loader, str(CATALOG_DATA_JS)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        return json.loads(res.stdout)
+    except (FileNotFoundError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Failed loading {CATALOG_DATA_JS.name} via Node: {exc}") from exc
 
 
 def merge_catalog(base_products: list[dict], extras: list[dict]) -> list[dict]:
@@ -300,16 +303,18 @@ def merge_catalog(base_products: list[dict], extras: list[dict]) -> list[dict]:
         pid = str(p.get("id", "")).strip()
         if not pid:
             continue
+        stock = p.get("stockCount") if p.get("stockCount") is not None else 1
+        avail = p.get("availableUnits") if p.get("availableUnits") is not None else stock
         by_id[pid] = {
             "id": pid,
             "name": p.get("name", ""),
             "category": p.get("category", "Rental Fleet"),
             "categoryId": p.get("categoryId", ""),
-            "dailyRate": p.get("dailyRate", 0),
-            "securityDeposit": p.get("securityDeposit", 0),
-            "stockCount": p.get("stockCount", 1),
-            "availableUnits": p.get("availableUnits", p.get("stockCount", 1)),
-            "maintenanceBufferHours": p.get("maintenanceBufferHours", 4),
+            "dailyRate": p.get("dailyRate") if p.get("dailyRate") is not None else 0,
+            "securityDeposit": p.get("securityDeposit") if p.get("securityDeposit") is not None else 0,
+            "stockCount": stock,
+            "availableUnits": avail,
+            "maintenanceBufferHours": p.get("maintenanceBufferHours") if p.get("maintenanceBufferHours") is not None else 4,
             "imageUrl": p.get("imageUrl", ""),
             "shortDesc": p.get("shortDesc") or p.get("description", ""),
             "productUrl": f"/product.html?id={pid}",

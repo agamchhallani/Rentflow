@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import py_compile
 import re
 import subprocess
 import sys
@@ -116,6 +117,30 @@ def audit_sitemap_and_scripts() -> tuple[bool, list[str]]:
         for tag in script_src_re.findall(txt):
             if "defer" not in tag.lower() and "async" not in tag.lower():
                 issues.append(f"{html_file.name}: external script missing defer/async: {tag[:80]}")
+
+    rel_nested_re = re.compile(
+        r'\b(?:href|src)=["\'](?!(/|https?://|#|data:|mailto:|tel:|upi:|javascript:))([^"\']+)["\']',
+        re.IGNORECASE,
+    )
+    for nested_name in ("product.html", "checkout.html", "admin-inventory.html", "admin-operations.html", "admin-pricelists.html", "admin-reports.html"):
+        nf = FRONTEND_DIR / nested_name
+        if not nf.exists():
+            continue
+        for idx, line in enumerate(nf.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            for match in rel_nested_re.finditer(line):
+                issues.append(f"{nested_name}:{idx} uses relative URL '{match.group(2)}' on nested route")
+    return (len(issues) == 0, issues)
+
+
+def audit_python_syntax() -> tuple[bool, list[str]]:
+    issues: list[str] = []
+    for py_file in ROOT_DIR.rglob("*.py"):
+        if any(part in IGNORE_DIR_NAMES for part in py_file.parts):
+            continue
+        try:
+            py_compile.compile(str(py_file), doraise=True)
+        except py_compile.PyCompileError as exc:
+            issues.append(f"{py_file.relative_to(ROOT_DIR)}: {exc}")
     return (len(issues) == 0, issues)
 
 
@@ -125,7 +150,11 @@ def audit_catalog_parity() -> tuple[bool, list[str]]:
         issues.append("Missing backend/data/more_data.json (run python more_data.py)")
         return (False, issues)
 
-    more_data = json.loads(MORE_DATA_JSON.read_text(encoding="utf-8"))
+    try:
+        more_data = json.loads(MORE_DATA_JSON.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        issues.append(f"Invalid backend/data/more_data.json: {exc}")
+        return (False, issues)
     js_loader = (
         "const d = require(process.argv[1]);"
         "process.stdout.write(JSON.stringify({"
@@ -159,7 +188,8 @@ def main() -> int:
     checks = [
         ("Secret-Hygiene Scan", audit_secrets),
         ("Terms & Conditions Sync Parity", audit_terms_parity),
-        ("Sitemap & Script Defer Audit", audit_sitemap_and_scripts),
+        ("Sitemap, Nested Paths & Script Defer Audit", audit_sitemap_and_scripts),
+        ("Python Bytecode Compile Audit", audit_python_syntax),
         ("Catalog & AI Data Coverage", audit_catalog_parity),
     ]
 

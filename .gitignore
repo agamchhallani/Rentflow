@@ -53,3 +53,8 @@ uploads/
 *.zip
 *.tar.gz
 *.bak
+
+# 7. Python Bytecode
+__pycache__/
+*/__pycache__/
+*.py[cod]

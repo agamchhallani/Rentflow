@@ -9,7 +9,7 @@ and updates:
 
 Usage:
   python backend/python/sync_terms.py
-  python backend/python/sync_terms.py --docx "E:\\WIT\\TechMinds_Rental_Platform_Terms_and_Conditions.docx"
+  python backend/python/sync_terms.py --docx "../TechMinds_Rental_Platform_Terms_and_Conditions.docx"
 """
 
 from __future__ import annotations
@@ -233,9 +233,10 @@ def sync_checkout_html(paragraphs: list[str]) -> bool:
     s_idx = content.index(start_marker)
     e_idx = content.index(end_marker)
     new_box = render_checkout_terms_box(paragraphs)
-    updated = content[:s_idx] + new_box + "\n\n" + content[e_idx:]
-    CHECKOUT_HTML.write_text(updated, encoding="utf-8")
-    return updated != content
+    changed = updated != content
+    if changed:
+        CHECKOUT_HTML.write_text(updated, encoding="utf-8")
+    return changed
 
 
 def sync_terms_html(parsed: dict) -> bool:
@@ -248,9 +249,10 @@ def sync_terms_html(parsed: dict) -> bool:
     s_idx = content.index(start_marker)
     e_idx = content.index(end_marker) + len(end_marker)
     new_main = render_terms_page_main(parsed)
-    updated = content[:s_idx] + new_main + content[e_idx:]
-    TERMS_HTML.write_text(updated, encoding="utf-8")
-    return updated != content
+    changed = updated != content
+    if changed:
+        TERMS_HTML.write_text(updated, encoding="utf-8")
+    return changed
 
 
 def main() -> None:
