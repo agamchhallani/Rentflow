@@ -1,4 +1,4 @@
-import io, json, sys, tempfile, unittest
+import io, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np, pandas as pd
@@ -138,7 +138,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 200); self.assertIsNotNone(r.get_json()["text"])
 
     def test_size_limit(self):
-        import rentique_ai.config as cfg, os
+        import os
         os.environ["RENTIQUE_AI_MAX_UPLOAD_MB"] = "0.001"
         try:
             c = create_app(MODELS, KEY, data_dir=self.tmp.name).test_client()

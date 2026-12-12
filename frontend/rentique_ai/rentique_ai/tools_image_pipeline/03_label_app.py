@@ -73,7 +73,7 @@ function render(){
 function go(d){page=Math.max(0,page+d);render();window.scrollTo(0,0);document.getElementById("main").scrollTop=0;}
 function selPage(){vis().slice(page*PER,page*PER+PER).forEach(i=>sel.add(i.id));render();}
 document.getElementById("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();});
-document.getElementById("grid").addEventListener("dblclick",e=>{const c=e.target.closest(".card");if(c)window.open("/image/"+c.dataset.id,"_blank");});
+document.getElementById("grid").addEventListener("dblclick",e=>{const c=e.target.closest(".card");if(c)window.open("/image/"+encodeURIComponent(c.dataset.id),"_blank");});
 document.getElementById("cats").addEventListener("click",e=>{const b=e.target.closest(".catbtn");if(b)apply(b.dataset.cat);});
 async function apply(cat){
  if(!sel.size){alert("Click one or more images first.");return;}
@@ -180,6 +180,8 @@ def main():
                 data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
                 ids, cat = data["ids"], data["category"]
             except Exception:  # noqa: BLE001
+                return self._send(400, {"error": "bad request"})
+            if not isinstance(ids, list) or not isinstance(cat, str):
                 return self._send(400, {"error": "bad request"})
             if cat and cat not in common.CATEGORIES:
                 return self._send(400, {"error": "unknown category"})

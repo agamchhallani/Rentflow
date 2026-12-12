@@ -3,7 +3,7 @@ Requires torch + torchvision (requirements-image.txt). UNTESTED in the authoring
 Scores are raw softmax outputs, NOT calibrated probabilities.
 """
 from __future__ import annotations
-import io, json
+import io
 from pathlib import Path
 
 MODEL_FILE = "image_classifier.pt"
@@ -45,11 +45,13 @@ class ImageCategorizer:
         self.tf = transforms(False); self.review_below, self.review_margin = review_below, review_margin
 
     def predict(self, image_bytes: bytes, top_k=3) -> dict:
-        torch, _ = _torch(); from PIL import Image
-        img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        torch, _ = _torch(); from PIL import Image, ImageOps
+        with Image.open(io.BytesIO(image_bytes)) as im:
+            img = ImageOps.exif_transpose(im).convert("RGB")
         with torch.no_grad():
             p = torch.softmax(self.model(self.tf(img).unsqueeze(0)), 1)[0]
-        v, i = torch.topk(p, min(top_k, len(self.classes)))
+        k = max(1, min(int(top_k or 1), len(self.classes)))
+        v, i = torch.topk(p, k)
         alts = [{"label": self.classes[j], "score": round(float(s), 4)} for s, j in zip(v, i)]
         margin = alts[0]["score"] - (alts[1]["score"] if len(alts) > 1 else 0)
         return {"category": alts[0]["label"], "score": alts[0]["score"], "score_is_calibrated_probability": False,

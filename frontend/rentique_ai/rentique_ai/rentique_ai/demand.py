@@ -68,14 +68,19 @@ def category_scores(ev: pd.DataFrame, window_days=14, now=None) -> pd.DataFrame:
                      "kind": "rule_based_score",
                      "explanation": f"Weighted events {n_p}->{n_c} ({', '.join(f'{k}={v}' for k, v in WEIGHTS.items())}); "
                                     + ("too few events to call a trend." if trend == "insufficient_data" else f"change {change*100:+.0f}% vs previous {window_days} days.")})
+    if not rows:
+        return pd.DataFrame()
     return pd.DataFrame(rows).sort_values("score_current", ascending=False).reset_index(drop=True)
 
 
 def unfulfilled_searches(ev: pd.DataFrame, top=20, since_days=30) -> pd.DataFrame:
     """Searches that recorded results_count == 0. Empty (with reason) if results_count was never recorded."""
     s = ev[(ev.event_type == "search") & ev.results_count.notna() & (ev.results_count == 0)]
-    if since_days: s = s[s.ts > ev.ts.max() - pd.Timedelta(days=since_days)]
-    s = s.dropna(subset=["query"]).assign(q=lambda x: x["query"].str.lower().str.strip())
+    if since_days and not s.empty: s = s[s.ts > ev.ts.max() - pd.Timedelta(days=since_days)]
+    s = s.dropna(subset=["query"]).assign(q=lambda x: x["query"].astype(str).str.lower().str.strip())
+    s = s[s["q"] != ""]
+    if s.empty:
+        return pd.DataFrame(columns=["q", "searches", "last_seen", "location", "kind"])
     out = s.groupby("q").agg(searches=("q", "size"), last_seen=("ts", "max"), location=("location", lambda x: x.mode().iat[0] if x.notna().any() else None)).reset_index()
     out["kind"] = "observed"
     return out.sort_values("searches", ascending=False).head(top)
@@ -96,7 +101,14 @@ def weekday_pattern(ev: pd.DataFrame) -> dict:
 
 def daily_series(ev, category=None) -> pd.Series:
     e = ev if category is None else ev[ev.category == category]
-    e = e.assign(w=e.event_type.map(WEIGHTS))
+    if e.empty:
+        return pd.Series(dtype=float)
+    e = e.assign(
+        ts=pd.to_datetime(e["ts"], errors="coerce", utc=True).dt.tz_localize(None),
+        w=e.event_type.map(WEIGHTS).fillna(0.0),
+    ).dropna(subset=["ts"])
+    if e.empty:
+        return pd.Series(dtype=float)
     s = e.set_index("ts").w.resample("D").sum()
     return s.asfreq("D", fill_value=0.0)
 

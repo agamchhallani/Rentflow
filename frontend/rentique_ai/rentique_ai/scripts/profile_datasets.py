@@ -39,10 +39,10 @@ def main():
     if {"productsclassified.csv", "productsfull.csv", "productsfull2.csv"} <= frames.keys():
         pc, p1, p2 = (frames[k] for k in ("productsclassified.csv", "productsfull.csv", "productsfull2.csv"))
         report["_relationships"] = {
-            "full2_urls_in_full": float(p2.url.isin(p1.url).mean()),
+            "full2_urls_in_full": float(p2.url.isin(p1.url).mean()) if len(p2) else 0.0,
             "rows_only_in_full": int((~p1.url.isin(p2.url)).sum()),
             "rows_only_in_full_with_null_name": int((~p1.url.isin(p2.url) & p1.name.isna()).sum()),
-            "classified_urls_in_full": float(pc.url.isin(p1.url).mean()),
+            "classified_urls_in_full": float(pc.url.isin(p1.url).mean()) if len(pc) else 0.0,
             "classified_unique_itemids": int(pc.itemid.nunique()),
             "full_rows_with_empty_itemid_list": int((p1.itemid == "[]").sum()),
             "classes": int(pc.Classification.nunique()),

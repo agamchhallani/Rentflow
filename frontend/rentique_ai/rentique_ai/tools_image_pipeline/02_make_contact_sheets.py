@@ -9,7 +9,6 @@ Originals are only read, never changed. Exact-duplicate images appear once (with
 import argparse
 import html
 import sys
-from pathlib import Path
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -55,6 +54,8 @@ def main():
     ap.add_argument("--cols", type=int, default=6)
     ap.add_argument("--rows", type=int, default=5)
     args = ap.parse_args()
+    if args.cols < 1 or args.rows < 1:
+        sys.exit("ERROR: --cols and --rows must be >= 1")
 
     paths = common.Paths(args.workspace)
     images_dir = common.load_images_dir(paths)

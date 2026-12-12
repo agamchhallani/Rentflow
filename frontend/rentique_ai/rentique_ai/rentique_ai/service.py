@@ -10,7 +10,7 @@ Endpoints (all JSON, header X-API-Key required except /health):
   POST /v1/price/estimate       {"kind":"furniture|electronics","name",...}
 """
 from __future__ import annotations
-import csv, hmac, json, logging, threading
+import csv, hmac, json, logging, math, threading
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
@@ -86,11 +86,19 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
         try:
             p = config.category_map_path()
             if p.exists():
-                S["text"][0].map = json.loads(p.read_text(encoding="utf-8"))
+                loaded_map = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(loaded_map, dict):
+                    S["text"][0].map = loaded_map
         except Exception as e:
             log.warning("Could not refresh category_map: %s", e)
         try:
-            top_k = min(max(int(j.get("top_k", 3)), 1), 10)
+            raw_k = j.get("top_k", 3)
+            if isinstance(raw_k, bool):
+                raise ValueError("top_k must be integer")
+            top_k = min(max(int(raw_k), 1), 10)
+        except (TypeError, ValueError):
+            return jsonify(error="invalid_input", detail="top_k must be an integer"), 400
+        try:
             return jsonify(S["text"][0].predict(title, clean_text(j.get("description")), top_k=top_k))
         except Exception as e:
             log.exception("Text prediction failed: %s", e)
@@ -110,7 +118,10 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
             except Exception as e: out["image_error"] = f"could not decode image: {type(e).__name__}"
         else: out["image_error"] = S["image"][1]
         if S["text"][0] and clean_text(request.form.get("title")):
-            out["text"] = S["text"][0].predict(clean_text(request.form.get("title"), 300), clean_text(request.form.get("description")))
+            try:
+                out["text"] = S["text"][0].predict(clean_text(request.form.get("title"), 300), clean_text(request.form.get("description")))
+            except Exception as e:
+                log.warning("Text fallback failed on image upload: %s", e)
         if out["image"] is None and out["text"] is None:
             return jsonify(error="model_unavailable", detail=out["image_error"], fallback="Let the owner choose the category manually."), 503
         out["note"] = "Suggestions only. The owner confirms the category; existing approval rules still apply."
@@ -141,7 +152,16 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
         except Exception: return jsonify(error="invalid_input"), 400
         if len(df) and not {"ts", "event_type"} <= set(df.columns):
             return jsonify(error="invalid_input", detail="each event needs ts and event_type"), 400
-        return jsonify(demand.radar(df if len(df) else pd.DataFrame(columns=["ts", "event_type"]), int(j.get("window_days", 14))))
+        try:
+            raw_w = j.get("window_days", 14)
+            if isinstance(raw_w, bool):
+                raise ValueError("window_days must be integer")
+            window_days = int(raw_w)
+            if window_days < 1 or window_days > 365:
+                raise ValueError("window_days out of range")
+        except (TypeError, ValueError):
+            return jsonify(error="invalid_input", detail="window_days must be an integer between 1 and 365"), 400
+        return jsonify(demand.radar(df if len(df) else pd.DataFrame(columns=["ts", "event_type"]), window_days))
 
     @app.post("/v1/recommend")
     def recommend():
@@ -153,10 +173,20 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
         args = {k: j.get(k) for k in keys}
         if (args["start"] is None) != (args["end"] is None): return jsonify(error="invalid_input", detail="give both start and end"), 400
         try:
-            if args["start"]: pd.Timestamp(args["start"]); pd.Timestamp(args["end"])
-            if args["budget_per_day"] is not None: args["budget_per_day"] = float(args["budget_per_day"])
-        except Exception: return jsonify(error="invalid_input", detail="bad date or budget"), 400
-        return jsonify(Recommender(pd.DataFrame(cat)).recommend(top_k=min(int(j.get("top_k", 10)), 50), **args))
+            if args["start"]:
+                s_ts, e_ts = pd.Timestamp(args["start"]), pd.Timestamp(args["end"])
+                if pd.isna(s_ts) or pd.isna(e_ts) or s_ts > e_ts:
+                    raise ValueError("invalid date range")
+            if args["budget_per_day"] is not None:
+                args["budget_per_day"] = float(args["budget_per_day"])
+                if not math.isfinite(args["budget_per_day"]):
+                    raise ValueError("non-finite budget")
+            raw_k = j.get("top_k", 10)
+            if isinstance(raw_k, bool):
+                raise ValueError("top_k must be integer")
+            top_k = max(1, min(int(raw_k), 50))
+        except Exception: return jsonify(error="invalid_input", detail="bad date, budget, or top_k"), 400
+        return jsonify(Recommender(pd.DataFrame(cat)).recommend(top_k=top_k, **args))
 
     @app.post("/v1/price/estimate")
     def price_est():
@@ -166,9 +196,18 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
         if not S[kind][0]: return unavailable(kind)
         name = clean_text(j.get("name"), 300)
         if len(name) < 2: return jsonify(error="invalid_input", detail="name required"), 400
+        def _num(k):
+            v = j.get(k)
+            if v is None:
+                return None
+            if isinstance(v, bool):
+                raise ValueError("boolean not allowed")
+            f = float(v)
+            if not math.isfinite(f):
+                raise ValueError("non-finite number")
+            return f
         try:
-            num = lambda k: float(j[k]) if j.get(k) is not None else None
-            return jsonify(S[kind][0].estimate(name, clean_text(j.get("brand"), 100), num("rate"), num("n_rate"), num("delivery")))
-        except ValueError: return jsonify(error="invalid_input", detail="numeric fields must be numbers"), 400
+            return jsonify(S[kind][0].estimate(name, clean_text(j.get("brand"), 100), _num("rate"), _num("n_rate"), _num("delivery")))
+        except (TypeError, ValueError): return jsonify(error="invalid_input", detail="numeric fields must be finite numbers"), 400
 
     return app

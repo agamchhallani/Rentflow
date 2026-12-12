@@ -30,8 +30,8 @@ def main():
     ap.add_argument("--keep-exact-duplicates", action="store_true")
     args = ap.parse_args()
 
-    if abs(args.train + args.val + args.test - 1.0) > 1e-6:
-        sys.exit("ERROR: --train, --val and --test must add up to 1.0")
+    if min(args.train, args.val, args.test) < 0 or abs(args.train + args.val + args.test - 1.0) > 1e-6:
+        sys.exit("ERROR: --train, --val and --test must be >= 0 and add up to 1.0")
 
     paths = common.Paths(args.workspace)
     images_dir = common.load_images_dir(paths)

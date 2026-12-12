@@ -4,7 +4,6 @@ Trains on ANY labelled CSV with columns title, description, category (+ optional
 Scores are raw model scores (softmax of a linear model) and are NOT calibrated probabilities.
 """
 from __future__ import annotations
-import json
 from pathlib import Path
 import joblib, numpy as np, pandas as pd
 from scipy.sparse import hstack
@@ -18,8 +17,12 @@ MODEL_FILE = "text_classifier.joblib"
 MIN_ITEMS_PER_CLASS = 2  # a class needs >=2 distinct groups to be evaluated at all
 
 
+def _clean_part(v) -> str:
+    return "" if v is None or (isinstance(v, float) and np.isnan(v)) else str(v)
+
+
 def make_text(title, description="") -> str:
-    return f"{title or ''} . {description or ''}".strip().lower()
+    return f"{_clean_part(title)} . {_clean_part(description)}".strip().lower()
 
 
 class _Model:
@@ -45,11 +48,13 @@ class _Model:
 
 
 def load_labelled(csv_path, title="title", desc="description", label="category", group=None) -> pd.DataFrame:
-    df = pd.read_csv(csv_path)
+    df = csv_path.copy() if isinstance(csv_path, pd.DataFrame) else pd.read_csv(csv_path)
+    descs = df[desc] if desc in df else [""] * len(df)
+    lbls = df[label].where(df[label].notna(), "").astype(str).str.strip()
     out = pd.DataFrame({
-        "text": [make_text(t, d) for t, d in zip(df[title], df[desc] if desc in df else [""] * len(df))],
-        "label": df[label].astype(str).str.strip(),
-        "group": df[group].astype(str) if group else df.index.astype(str),
+        "text": [make_text(t, d) for t, d in zip(df[title], descs)],
+        "label": lbls,
+        "group": df[group].astype(str) if (group and group in df) else df.index.astype(str),
     })
     return out[(out.text.str.len() > 3) & (out.label != "")].reset_index(drop=True)
 
@@ -62,8 +67,11 @@ def evaluate(df: pd.DataFrame, n_splits=5, seed=42) -> dict:
     skipped = {k: int(v) for k, v in counts[counts < MIN_ITEMS_PER_CLASS].items()}
     if d.label.nunique() < 2 or len(d) < 20:
         return {"status": "insufficient_data", "skipped_classes": skipped, "rows": int(len(d))}
-    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    y_true, y_pred, y_base, y_lin = [], [], [], []
+    effective_splits = min(n_splits, int(d.groupby("label")["group"].nunique().min()), int(d.group.nunique())) if len(d) else 0
+    if effective_splits < 2:
+        return {"status": "insufficient_data", "skipped_classes": skipped, "rows": int(len(d))}
+    sgkf = StratifiedGroupKFold(n_splits=effective_splits, shuffle=True, random_state=seed)
+    y_true, y_pred, y_base = [], [], []
     for tr, te in sgkf.split(d.text, d.label, d.group):
         tr_d, te_d = d.iloc[tr], d.iloc[te]
         m = _Model().fit(tr_d.text, tr_d.label)
@@ -72,7 +80,7 @@ def evaluate(df: pd.DataFrame, n_splits=5, seed=42) -> dict:
         y_base += list(dm.predict(te_d.text)); y_true += list(te_d.label)
     rep = classification_report(y_true, y_pred, output_dict=True, zero_division=0)
     return {
-        "status": "ok", "method": f"StratifiedGroupKFold(n_splits={n_splits}), out-of-fold predictions",
+        "status": "ok", "method": f"StratifiedGroupKFold(n_splits={effective_splits}), out-of-fold predictions",
         "rows": int(len(d)), "groups": int(d.group.nunique()), "classes": int(d.label.nunique()),
         "skipped_classes_too_few_groups": skipped,
         "model": {"accuracy": accuracy_score(y_true, y_pred),
@@ -101,8 +109,9 @@ class TextCategorizer:
         self.review_below, self.review_margin = review_below, review_margin
 
     def predict(self, title, description="", top_k=3) -> dict:
+        k = max(1, int(top_k or 1))
         p = self.m.predict_proba([make_text(title, description)])[0]
-        idx = np.argsort(-p)[:top_k]
+        idx = np.argsort(-p)[:k]
         alts = [{"label": str(self.m.classes_[i]), "score": round(float(p[i]), 4)} for i in idx]
         top = alts[0]
         margin = top["score"] - (alts[1]["score"] if len(alts) > 1 else 0)

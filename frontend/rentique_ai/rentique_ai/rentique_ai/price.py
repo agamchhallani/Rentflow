@@ -8,8 +8,6 @@ import re
 from pathlib import Path
 import joblib, numpy as np, pandas as pd
 from scipy.sparse import hstack, csr_matrix
-from sklearn.dummy import DummyRegressor
-from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, median_absolute_error
@@ -30,8 +28,9 @@ def prep_furniture(df: pd.DataFrame) -> pd.DataFrame:
     d = d[d.price > 0].dropna(subset=["price"])
     d["name"] = d["furniture"].astype(str).str.strip().str.lower()
     d["brand"] = d["type"].astype(str).str.strip().str.lower()
-    d["rated"] = (d["rate"].fillna(0) > 0).astype(int)   # rate==0 treated as 'unrated', not zero stars
-    d["rate_f"] = d["rate"].where(d["rate"] > 0, np.nan)
+    rate_num = pd.to_numeric(d["rate"], errors="coerce")
+    d["rated"] = (rate_num.fillna(0) > 0).astype(int)   # rate==0 treated as 'unrated', not zero stars
+    d["rate_f"] = rate_num.where(rate_num > 0, np.nan)
     d["delivery"] = pd.to_numeric(d["delivery"], errors="coerce")
     d["group"] = d["name"]
     d["text"] = d["name"] + " brand_" + d["brand"].str.replace(r"\W+", "_", regex=True)
@@ -77,14 +76,15 @@ class _Reg:
 
 
 def evaluate(d: pd.DataFrame, numeric, n_splits=5) -> dict:
-    if len(d) < 200:
+    splits = min(n_splits, int(d.group.nunique())) if len(d) else 0
+    if len(d) < 200 or splits < 2:
         return {"status": "insufficient_data", "rows": int(len(d))}
     pred, base, true = np.zeros(len(d)), np.zeros(len(d)), d.target.values
-    for tr, te in GroupKFold(n_splits=n_splits).split(d, groups=d.group):
+    for tr, te in GroupKFold(n_splits=splits).split(d, groups=d.group):
         m = _Reg(numeric).fit(d.iloc[tr]); pred[te] = m.predict(d.iloc[te])
         base[te] = np.median(true[tr])
     mape = lambda p: float(np.median(np.abs(p - true) / true))
-    return {"status": "ok", "rows": int(len(d)), "method": f"GroupKFold({n_splits}) by product name",
+    return {"status": "ok", "rows": int(len(d)), "method": f"GroupKFold({splits}) by product name",
             "model": {"MAE": float(mean_absolute_error(true, pred)), "MedAE": float(median_absolute_error(true, pred)),
                       "median_abs_pct_error": mape(pred)},
             "baseline_median_price": {"MAE": float(mean_absolute_error(true, base)),
@@ -115,8 +115,9 @@ class PriceEstimator:
         self.b = joblib.load(Path(models_dir) / f"price_{kind}.joblib"); self.kind = kind
 
     def estimate(self, name, brand="", rate=None, n_rate=None, delivery=None) -> dict:
+        has_rate = rate is not None and float(rate) > 0
         row = pd.DataFrame([{"text": f"{name} brand_{brand}".lower().strip() if self.kind == "furniture" else str(name).lower(),
-                             "rated": int(bool(rate)), "rate_f": rate if rate else np.nan,
+                             "rated": int(has_rate), "rate_f": float(rate) if has_rate else np.nan,
                              "delivery": delivery, "n_rate": n_rate}])
         for c in self.b["model"].numeric:
             if c not in row: row[c] = np.nan

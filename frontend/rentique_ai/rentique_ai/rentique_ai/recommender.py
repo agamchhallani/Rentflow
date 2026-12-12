@@ -15,20 +15,25 @@ def _ranges(s):
     for part in str(s or "").split(";"):
         if ".." in part:
             a, b = part.split("..", 1)
-            try: out.append((pd.Timestamp(a.strip()), pd.Timestamp(b.strip())))
+            try:
+                ta, tb = pd.Timestamp(a.strip()), pd.Timestamp(b.strip())
+                if pd.notna(ta) and pd.notna(tb):
+                    out.append((ta, tb))
             except Exception: pass
     return out
 
 
 def is_available(booked_ranges, start, end) -> bool:
     s, e = pd.Timestamp(start), pd.Timestamp(end)
+    if pd.isna(s) or pd.isna(e) or s > e:
+        return False
     return not any(s <= b and a <= e for a, b in _ranges(booked_ranges))
 
 
 class Recommender:
     def __init__(self, catalogue: pd.DataFrame):
         c = catalogue.copy()
-        for col in ("title", "description", "category", "location", "delivery_options", "tags", "booked_ranges"):
+        for col in ("product_id", "title", "description", "category", "location", "delivery_options", "tags", "booked_ranges"):
             if col not in c: c[col] = ""
             c[col] = c[col].fillna("").astype(str)
         if "approved" not in c: c["approved"] = True
@@ -70,4 +75,5 @@ class Recommender:
                         "rental_price_per_day": None if np.isnan(r.rental_price_per_day) else float(r.rental_price_per_day),
                         "bookable_for_requested_dates": bookable, "availability_note": avail_note, "reasons": why})
         res.sort(key=lambda x: -x["score"])
-        return {"results": res[:top_k], "excluded_counts": excluded, "method": "tfidf_content_based_with_rule_filters"}
+        k = max(1, int(top_k or 1))
+        return {"results": res[:k], "excluded_counts": excluded, "method": "tfidf_content_based_with_rule_filters"}
