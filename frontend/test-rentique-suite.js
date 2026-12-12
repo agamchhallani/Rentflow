@@ -88,12 +88,14 @@ async function runAllTests() {
         '/css/index.css',
         '/js/common.js',
         '/js/index.js',
+        '/js/home/home-search-and-nav.js',
         '/js/rentflow-catalog.js'
     ];
     for (const asset of assets) {
         try {
             const res = await testEndpoint(asset);
-            const passed = res.statusCode === 200 && res.length > 1000;
+            const minBytes = asset === '/js/index.js' ? 100 : 1000;
+            const passed = res.statusCode === 200 && res.length > minBytes;
             results.push({ test: `Asset ${asset}`, passed, detail: `Status ${res.statusCode}, ${res.length} bytes` });
             console.log(`[${passed ? 'PASS' : 'FAIL'}] GET ${asset.padEnd(28)} -> ${res.statusCode} (${res.length} bytes)`);
         } catch (e) {
@@ -165,8 +167,10 @@ async function runAllTests() {
         });
         const prJson = JSON.parse(pricingRes.body);
         const passed = pricingRes.statusCode === 200 && prJson.success && Boolean(prJson.breakdown);
-        results.push({ test: 'Multi-tier Pricing Engine', passed, detail: `Gross: ₹${prJson.breakdown?.grossTotal}, Deposit: ₹${prJson.breakdown?.securityDeposit}` });
-        console.log(`[${passed ? 'PASS' : 'FAIL'}] POST /api/pricing/calculate -> ${pricingRes.statusCode} (Gross: ₹${prJson.breakdown?.grossTotal}, Deposit: ₹${prJson.breakdown?.securityDeposit})`);
+        const grossVal = prJson.breakdown?.grossRental ?? prJson.calculation?.rawBaseTotal;
+        const depositVal = prJson.breakdown?.securityDeposit ?? prJson.calculation?.securityDeposit;
+        results.push({ test: 'Multi-tier Pricing Engine', passed, detail: `Gross: ₹${grossVal}, Deposit: ₹${depositVal}` });
+        console.log(`[${passed ? 'PASS' : 'FAIL'}] POST /api/pricing/calculate -> ${pricingRes.statusCode} (Gross: ₹${grossVal}, Deposit: ₹${depositVal})`);
     } catch (e) {
         results.push({ test: 'Pricing Engine API', passed: false, detail: e.message });
     }

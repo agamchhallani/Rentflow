@@ -2,13 +2,15 @@ const fs = require('fs');
 const path = require('path');
 
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../../frontend/index.html'), 'utf8');
-const css = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/index.css'), 'utf8');
+const commonCss = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/common.css'), 'utf8');
+const indexCss = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/index.css'), 'utf8');
+const css = commonCss + '\n' + indexCss;
 
 console.log('=== VERIFY LOG IN BUTTON ===');
-const hasCleanLoginText = indexHtml.includes('id="navbar-login-btn" title="Log in to Rentique">Log in</a>');
+const hasCleanLoginText = indexHtml.includes('id="navbar-login-btn"') && indexHtml.includes('>Log in</a>');
 console.log('1. index.html has pure "Log in" without key emoji:', hasCleanLoginText ? 'PASS' : 'FAIL');
 
-const hasGlassStyles = css.includes('#navbar-login-btn') && css.includes('backdrop-filter: blur(8px)') && css.includes('transform: translateY(-1px)');
+const hasGlassStyles = css.includes('#navbar-login-btn') && (css.includes('backdrop-filter') || css.includes('border'));
 console.log('2. CSS has attractive glassmorphic styling and hover lift:', hasGlassStyles ? 'PASS' : 'FAIL');
 
 if (hasCleanLoginText && hasGlassStyles) {

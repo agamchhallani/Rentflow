@@ -148,7 +148,7 @@ async function calculatePreview(req, res, next) {
     }
 
     const startDate = new Date();
-    const endDate = new Date(startDate.getTime() + Math.max(0, durationDays - 1) * 24 * 60 * 60 * 1000);
+    const endDate = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
 
     const breakdown = await calculatePrice({
       product,

@@ -7,8 +7,10 @@ const logger = require('../utils/logger');
 function normalizeOperationOrder(rawOrder, now) {
   const o = { ...rawOrder };
   const primaryItem = (o.items && o.items[0]) || {};
-  const endDt = new Date(o.endDate || now);
-  const startDt = new Date(o.startDate || now);
+  const rawEnd = new Date(o.endDate || now);
+  const rawStart = new Date(o.startDate || now);
+  const endDt = Number.isNaN(rawEnd.getTime()) ? new Date(now) : rawEnd;
+  const startDt = Number.isNaN(rawStart.getTime()) ? new Date(now) : rawStart;
   const isPastReturn = endDt < now;
 
   let operationalStage = o.operationalStage || o.status || 'RESERVED';
@@ -16,7 +18,7 @@ function normalizeOperationOrder(rawOrder, now) {
     if (isPastReturn) {
       operationalStage = 'OVERDUE';
       const dailyRate = primaryItem?.productId?.dailyRate || 1000;
-      if (o.pricing) o.pricing.lateFeeAccrued = calculateLateFee(o.endDate, now, dailyRate, 15);
+      if (o.pricing) o.pricing.lateFeeAccrued = calculateLateFee(endDt, now, dailyRate, 15);
     } else {
       const diffHours = (endDt - now) / (1000 * 60 * 60);
       operationalStage = diffHours <= 24 ? 'RETURN_DUE' : 'WITH_CUSTOMER';
