@@ -164,7 +164,7 @@ INSTRUCTIONS:
     const parsed = JSON.parse(cleanedJson);
 
     return {
-      source: 'gemini-1.5-flash',
+      source: process.env.GEMINI_MODEL && !process.env.GEMINI_MODEL.includes('1.5') ? process.env.GEMINI_MODEL : 'gemini-2.5-flash',
       prompt,
       targetBudget,
       durationDays,
@@ -256,7 +256,7 @@ User Question: "${userMessage}"
     const result = await generativeModel.generateContent(prompt);
     return {
       reply: result.response.text().trim(),
-      source: 'gemini-1.5-flash'
+      source: process.env.GEMINI_MODEL && !process.env.GEMINI_MODEL.includes('1.5') ? process.env.GEMINI_MODEL : 'gemini-2.5-flash'
     };
   } catch (err) {
     logger.warn('Gemini chat error:', err.message);

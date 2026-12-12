@@ -2,8 +2,9 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const logger = require('../utils/logger');
 
 const apiKey = process.env.GEMINI_API_KEY;
-const rawModel = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
-const modelName = rawModel.includes('3.5') ? 'gemini-1.5-flash' : rawModel;
+const rawModel = String(process.env.GEMINI_MODEL || '').trim();
+const isDeprecatedModel = !rawModel || rawModel.includes('1.5') || rawModel.includes('3.5');
+const modelName = isDeprecatedModel ? 'gemini-2.5-flash' : rawModel;
 
 let geminiClient = null;
 let generativeModel = null;
@@ -24,5 +25,6 @@ if (apiKey && !apiKey.includes('YourGemini')) {
 module.exports = {
   geminiClient,
   generativeModel,
+  modelName,
   hasGeminiKey: () => Boolean(apiKey && !apiKey.includes('YourGemini'))
 };
