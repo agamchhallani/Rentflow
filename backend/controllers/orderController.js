@@ -6,6 +6,69 @@ const { generateRentalContract, generateHandoverSlip } = require('../services/co
 const { addDays, addHours } = require('../utils/dateUtils');
 const logger = require('../utils/logger');
 
+function mapCustomerOrder(raw) {
+  const catalog = orderStore.getAllCatalogProducts();
+  const item0 = (raw.items && raw.items[0]) || {};
+  const popProd = (item0.productId && typeof item0.productId === 'object') ? item0.productId : null;
+  const prodId = String(popProd?._id || popProd?.id || item0.productId || '1');
+  const catalogMatch = catalog.find(
+    (p) => String(p.id) === prodId || String(p._id) === prodId || String(p.name || '').toLowerCase() === String(item0.productName || raw.productName || '').toLowerCase()
+  );
+
+  const backendStatus = String(raw.status || raw.operationalStage || 'RESERVED').toUpperCase();
+  const mappedStatus = (backendStatus === 'RESERVED' || backendStatus === 'PICKUP_SCHEDULED')
+    ? 'CONFIRMED'
+    : ((backendStatus === 'WITH_CUSTOMER' || backendStatus === 'RETURN_DUE') ? 'PICKED_UP' : backendStatus);
+
+  const startMs = new Date(raw.startDate || Date.now()).getTime();
+  const endMs = new Date(raw.endDate || Date.now() + 3 * 86400000).getTime();
+  const durationDays = Number(raw.durationDays) || Math.max(1, Math.round((endMs - startMs) / 86400000));
+  const daysRemaining = Math.round((endMs - Date.now()) / 86400000);
+
+  const totalAmount = Number(raw.totalAmount ?? raw.pricing?.totalAmount ?? 0);
+  const amountPaid = Number(raw.amountPaid ?? raw.pricing?.amountPaid ?? 0);
+  const balancePending = Number(raw.balancePending ?? raw.pricing?.balanceDue ?? 0);
+  const lateFeeAmount = Number(raw.lateFeeAmount ?? raw.pricing?.lateFeeAccrued ?? 0);
+  const securityDeposit = Number(raw.securityDeposit ?? raw.pricing?.securityDeposit ?? 0);
+  const productName = raw.productName || popProd?.name || item0.productName || catalogMatch?.name || 'Rental Equipment';
+
+  return {
+    ...raw,
+    id: String(raw.orderNumber || raw.id || raw._id),
+    orderNumber: String(raw.orderNumber || raw.id || raw._id),
+    productId: catalogMatch?.id || prodId,
+    productName,
+    productCategory: popProd?.category || catalogMatch?.category || 'Rental Fleet',
+    productImage: popProd?.imageUrl || catalogMatch?.imageUrl || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg',
+    orderStatus: mappedStatus,
+    startDate: new Date(startMs).toISOString(),
+    endDate: new Date(endMs).toISOString(),
+    durationDays,
+    daysRemaining,
+    quantity: Number(raw.quantity || item0.quantity || 1),
+    rentalRateDaily: Number(popProd?.dailyRate || catalogMatch?.dailyRate || 3500),
+    securityDeposit,
+    totalAmount,
+    amountPaid,
+    balancePending,
+    lateFeeAmount,
+    customerName: raw.customerName || raw.customerDetails?.name || 'Valued Customer',
+    pickupDocumentId: raw.pickupDocumentId || ('DOC-PK-' + String(raw.orderNumber || raw.id || '001').replace('ORD-', '')),
+    returnDocumentId: backendStatus === 'RETURNED' ? ('DOC-RT-' + String(raw.orderNumber || raw.id || '001').replace('ORD-', '')) : '',
+    availableDocuments: {
+      pickupPass: true,
+      returnSlip: backendStatus === 'RETURNED'
+    },
+    quotation: {
+      grossTotal: totalAmount,
+      baseRental: Number(raw.pricing?.subtotal || totalAmount),
+      discountAmount: Number(raw.pricing?.discounts || 0),
+      securityDeposit,
+      balancePending
+    }
+  };
+}
+
 /**
  * Customer Dashboard: Active rentals, past orders, and spend statistics
  */
@@ -24,12 +87,12 @@ async function getCustomerDashboard(req, res, next) {
       };
 
       if (query.$or.length > 0) {
-        orders = await Order.find(query).sort({ createdAt: -1 }).populate('items.productId');
+        orders = await Order.find(query).sort({ createdAt: -1 }).populate('items.productId').lean();
       }
     }
 
     const memOrders = orderStore.getOrders().filter(o =>
-      !userEmail || String(o.customerEmail || '').toLowerCase() === userEmail.toLowerCase()
+      !userEmail || String(o.customerEmail || o.customerDetails?.email || '').toLowerCase() === userEmail.toLowerCase()
     );
     if (memOrders.length > 0) {
       orders = [...memOrders, ...orders];
@@ -49,6 +112,7 @@ async function getCustomerDashboard(req, res, next) {
             quantity: 1,
             unitId: 'CAM-FX3-U1',
             productId: {
+              id: '1',
               name: 'Pro Cinema Camera Rig (Sony FX3)',
               imageUrl: 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg',
               category: 'Cinema & Video',
@@ -75,6 +139,7 @@ async function getCustomerDashboard(req, res, next) {
             quantity: 1,
             unitId: 'GLAMP-YURT-U1',
             productId: {
+              id: '2',
               name: 'Luxury 4-Person Glamping Canvas Yurt',
               imageUrl: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
               category: 'Glamping & Outdoors',
@@ -93,19 +158,26 @@ async function getCustomerDashboard(req, res, next) {
       ];
     }
 
-    const activeRentals = orders.filter(o =>
-      ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'].includes(o.status)
+    const mappedOrders = orders.map(mapCustomerOrder);
+    const activeRentals = mappedOrders.filter(o =>
+      ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE', 'CONFIRMED', 'PICKED_UP'].includes(o.status || o.orderStatus)
     );
 
-    const pastOrders = orders.filter(o =>
-      ['RETURNED', 'CANCELLED'].includes(o.status)
+    const pastOrders = mappedOrders.filter(o =>
+      ['RETURNED', 'CANCELLED'].includes(o.status || o.orderStatus)
     );
 
-    const totalSpent = orders
-      .filter(o => o.status !== 'CANCELLED')
-      .reduce((sum, o) => sum + (o.pricing?.totalAmount || 0), 0);
+    const totalSpent = mappedOrders
+      .filter(o => (o.status || o.orderStatus) !== 'CANCELLED')
+      .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
 
     const rewardPoints = Math.round(totalSpent / 25);
+    const summary = {
+      activeRentals: activeRentals.length,
+      upcomingPickups: mappedOrders.filter(o => o.orderStatus === 'CONFIRMED').length,
+      returnsDueSoon: mappedOrders.filter(o => o.orderStatus === 'PICKED_UP' && o.daysRemaining <= 2).length,
+      outstandingBalance: mappedOrders.reduce((s, o) => s + (o.balancePending || 0) + (o.lateFeeAmount || 0), 0)
+    };
 
     res.json({
       success: true,
@@ -115,6 +187,8 @@ async function getCustomerDashboard(req, res, next) {
         pastRentalCount: pastOrders.length,
         rewardPoints
       },
+      summary,
+      orders: mappedOrders,
       activeRentals,
       pastOrders
     });

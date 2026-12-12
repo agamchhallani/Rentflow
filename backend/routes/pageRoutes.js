@@ -89,6 +89,7 @@ function createPageRoutes(frontendPath) {
     ['/terms', 'terms.html'],
     ['/terms.html', 'terms.html'],
     ['/terms-and-conditions', 'terms.html'],
+    ['/admin', 'admin.html'],
     ['/admin.html', 'admin.html'],
     ['/admin/inventory', 'admin-inventory.html'],
     ['/admin-inventory.html', 'admin-inventory.html'],

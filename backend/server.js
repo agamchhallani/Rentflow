@@ -105,6 +105,10 @@ const noStoreHeaders = (res) => {
 app.use('/css', express.static(minAssets.distCssDir, { maxAge: 0, setHeaders: noStoreHeaders }));
 app.use('/js', express.static(minAssets.distJsDir, { maxAge: 0, setHeaders: noStoreHeaders }));
 app.use(express.static(frontendPath, { setHeaders: noStoreHeaders }));
+app.get(['/admin', '/admin/'], (req, res) => {
+  noStoreHeaders(res);
+  res.sendFile(path.join(frontendPath, 'admin.html'));
+});
 app.use('/admin', express.static(frontendPath, { setHeaders: noStoreHeaders }));
 app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0, setHeaders: noStoreHeaders }));
 app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: 0, setHeaders: noStoreHeaders }));

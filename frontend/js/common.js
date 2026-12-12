@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="auth-overlay" class="modal-overlay">
             <div class="auth-modal" style="text-align: center;">
                 <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 12px;">
-                    <img src="images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 52px; width: auto; border-radius: 10px; border: 1.5px solid var(--gold-500, #d4af37); background: #ffffff; padding: 3px; box-shadow: 0 2px 12px rgba(212, 175, 55, 0.22);">
+                    <img src="/images/rentique-logo.jpg" alt="Rentique" class="brand-logo-img" style="height: 52px; width: auto; border-radius: 10px; border: 1.5px solid var(--gold-500, #d4af37); background: #ffffff; padding: 3px; box-shadow: 0 2px 12px rgba(212, 175, 55, 0.22);">
                 </div>
                 <div class="brand-tagline" style="font-size: 0.68rem; letter-spacing: 0.18em; color: var(--gold-600); margin-bottom: 16px;">THE CURATED SHARING NETWORK</div>
 

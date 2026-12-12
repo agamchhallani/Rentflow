@@ -8,6 +8,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('rental-search-input');
     const sortSelect = document.getElementById('rental-sort-select');
 
+    const getAuthHeaders = () => {
+        const tok = localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token') || '';
+        return tok ? { Authorization: `Bearer ${tok}` } : {};
+    };
+
     // -----------------------------------------------------------------
     // 1. Fetch Rentals from Backend
     // -----------------------------------------------------------------
@@ -16,10 +21,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         emptyEl.style.display = 'none';
 
         try {
-            const res = await fetch('/api/customer/rentals');
+            const res = await fetch('/api/customer/rentals', { headers: getAuthHeaders() });
             if (res.ok) {
                 const data = await res.json();
-                allRentals = data.orders || [];
+                allRentals = data.orders || data.activeRentals || [];
                 updateSummaryCounters(data.summary);
             } else {
                 throw new Error('Fallback to demo rentals');
@@ -84,10 +89,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // -----------------------------------------------------------------
     const updateSummaryCounters = (summary) => {
         if (!summary) return;
-        document.getElementById('stat-active-rentals').innerText = `${summary.activeRentals} Units`;
-        document.getElementById('stat-upcoming-pickups').innerText = `${summary.upcomingPickups} Bookings`;
-        document.getElementById('stat-due-soon').innerText = `${summary.returnsDueSoon} Units`;
-        document.getElementById('stat-outstanding-balance').innerText = `₹${summary.outstandingBalance.toLocaleString()}`;
+        document.getElementById('stat-active-rentals').innerText = `${summary.activeRentals || 0} Units`;
+        document.getElementById('stat-upcoming-pickups').innerText = `${summary.upcomingPickups || 0} Bookings`;
+        document.getElementById('stat-due-soon').innerText = `${summary.returnsDueSoon || 0} Units`;
+        document.getElementById('stat-outstanding-balance').innerText = `₹${Number(summary.outstandingBalance || 0).toLocaleString()}`;
     };
 
     // -----------------------------------------------------------------
@@ -251,13 +256,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 </div>
                                 <div>
                                     <span style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Deposit Escrow</span>
-                                    <strong style="color: var(--gold-700);">₹${order.securityDeposit?.toLocaleString()}</strong>
+                                    <strong style="color: var(--gold-700);">₹${Number(order.securityDeposit || 0).toLocaleString()}</strong>
                                     <span style="color: #10b981; display: block; font-size: 0.78rem;">✦ 100% Refundable Escrow</span>
                                 </div>
                                 <div>
                                     <span style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Total Invoiced</span>
-                                    <strong style="color: var(--text-main); font-size: 1.05rem;">₹${order.totalAmount?.toLocaleString()}</strong>
-                                    <span style="color: var(--text-muted); display: block; font-size: 0.78rem;">Paid: ₹${order.amountPaid?.toLocaleString()}</span>
+                                    <strong style="color: var(--text-main); font-size: 1.05rem;">₹${Number(order.totalAmount || 0).toLocaleString()}</strong>
+                                    <span style="color: var(--text-muted); display: block; font-size: 0.78rem;">Paid: ₹${Number(order.amountPaid || 0).toLocaleString()}</span>
                                 </div>
                             </div>
 
@@ -332,7 +337,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (conf) {
                     btn.disabled = true;
                     btn.innerText = 'Settling...';
-                    const res = await fetch(`/api/customer/rentals/${orderId}/pay-balance`, { method: 'POST' });
+                    const res = await fetch(`/api/customer/rentals/${orderId}/pay-balance`, { method: 'POST', headers: getAuthHeaders() });
                     const data = await res.json();
                     alert(data.message || "Balance settled successfully!");
                     fetchRentals();
@@ -348,7 +353,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (conf) {
                     btn.disabled = true;
                     btn.innerText = 'Settling...';
-                    const res = await fetch(`/api/customer/rentals/${orderId}/pay-late-fee`, { method: 'POST' });
+                    const res = await fetch(`/api/customer/rentals/${orderId}/pay-late-fee`, { method: 'POST', headers: getAuthHeaders() });
                     const data = await res.json();
                     alert(data.message || "Late fee settled successfully!");
                     fetchRentals();
@@ -507,7 +512,7 @@ Settlement Status:  ${order.orderStatus === 'RETURNED' ? 'SETTLED & RESTOCKED' :
             try {
                 const res = await fetch('/api/customer/settings/reminder-lead-time', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
                     body: JSON.stringify({ leadTimeDays: days })
                 });
                 const data = await res.json();

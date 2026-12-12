@@ -129,7 +129,7 @@ let pricingState = {
 
             tbody.innerHTML = rules.map(r => {
                 const statusClass = r.status === 'ACTIVE' ? 'status-active' : 'status-scheduled';
-                const valueText = r.type === 'PERCENTAGE' ? `${r.value}% Off` : `₹${r.value.toLocaleString()} Fixed Off`;
+                const valueText = r.type === 'PERCENTAGE' ? `${r.value || 0}% Off` : `₹${Number(r.value || 0).toLocaleString()} Fixed Off`;
 
                 return `
                     <tr>
