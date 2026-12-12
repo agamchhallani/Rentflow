@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span class="stock-status">${p.availableUnits || 1} Available</span>
                             </div>
                             <div style="height: 170px; overflow: hidden; border-radius: var(--radius-sm); margin-bottom: 14px; background: var(--bg-surface); cursor: pointer;" onclick="window.location.href='${prodUrl}'">
-                                <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='images/rentique-logo.jpg'">
+                                <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/images/rentique-logo.jpg'">
                             </div>
                             <div class="product-info">
                                 <h3 onclick="window.location.href='${prodUrl}'" style="cursor: pointer;">${p.name}</h3>
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                             <div class="card-bottom">
                                 <div class="price-box">
-                                    <span class="price-val">₹${(p.dailyRate || p.price).toLocaleString()}</span>
+                                    <span class="price-val">₹${Number(p.dailyRate || p.price || 0).toLocaleString()}</span>
                                     <span class="price-sub">per day</span>
                                 </div>
                                 <div style="display: flex; gap: 6px;">
@@ -66,7 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             window.moveToCart = (id) => {
-                const p = catalog.products.find(prod => prod.id === id);
+                const list = catalog.products || catalog.rawProducts || [];
+                const p = list.find(prod => prod.id === id);
                 if (p) {
                     catalog.addToCart({
                         productId: p.id,

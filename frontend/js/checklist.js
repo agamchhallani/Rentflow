@@ -29,31 +29,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Checklist Template Definitions for Occasions
             const occasionTemplates = {
-                'birthday': [
+                'birthday-party': [
                     { name: 'Sound System & Bluetooth Party Speaker', cat: 'Event & Wedding Items', catId: 'event-wedding', qty: '1 Set', status: 'needed' },
-                    { name: 'Fairy Lights & Aesthetic Backdrop', cat: 'Decoration & Aesthetic', catId: 'decoration', qty: '2 Sets', status: 'needed' },
+                    { name: 'Fairy Lights & Aesthetic Backdrop', cat: 'Decoration & Aesthetic', catId: 'decoration-aesthetic', qty: '2 Sets', status: 'needed' },
                     { name: 'Bistro Chairs & Folding Buffet Tables', cat: 'Furniture', catId: 'furniture', qty: '20 Chairs + 3 Tables', status: 'needed' },
                     { name: 'Projector & Screen for Video Montage', cat: 'Electronics', catId: 'electronics', qty: '1 Kit', status: 'needed' },
-                    { name: 'Photo Booth Props & Polaroid Camera', cat: 'Party Items', catId: 'party', qty: '1 Set', status: 'already' }
+                    { name: 'Photo Booth Props & Polaroid Camera', cat: 'Party Items', catId: 'party-items', qty: '1 Set', status: 'already' }
                 ],
-                'wedding': [
-                    { name: 'Bridal Designer Lehenga / Sherwani Set', cat: 'Occasion-Based Clothing', catId: 'clothing', qty: '1 Complete Set', status: 'needed' },
-                    { name: 'Kundan & Polki Bridal Jewellery Set', cat: 'Jewellery & Accessories', catId: 'jewellery', qty: '1 Full Set', status: 'needed' },
+                'wedding-engagement': [
+                    { name: 'Bridal Designer Lehenga / Sherwani Set', cat: 'Occasion-Based Clothing', catId: 'occasion-clothing', qty: '1 Complete Set', status: 'needed' },
+                    { name: 'Kundan & Polki Bridal Jewellery Set', cat: 'Jewellery & Accessories', catId: 'jewellery-accessories', qty: '1 Full Set', status: 'needed' },
                     { name: 'Grand Mandap Setup & Red Carpet', cat: 'Event & Wedding Items', catId: 'event-wedding', qty: '1 Mandap + 2 Carpets', status: 'needed' },
                     { name: '4K Cinema Sony FX3 Camera & Gimbal', cat: 'Electronics', catId: 'electronics', qty: '2 Rigs', status: 'needed' },
-                    { name: 'Buffet Warmers & Large Catering Vessels', cat: 'Kitchen & Household', catId: 'kitchen', qty: '6 Warmers', status: 'needed' }
+                    { name: 'Buffet Warmers & Large Catering Vessels', cat: 'Kitchen & Household Equipment', catId: 'kitchen-household', qty: '6 Warmers', status: 'needed' }
                 ],
-                'farewell': [
+                'farewell-freshers': [
                     { name: 'High-Power DJ Set & Dual Wireless Mics', cat: 'Event & Wedding Items', catId: 'event-wedding', qty: '1 DJ Rig', status: 'needed' },
-                    { name: 'Formal Suits & Designer Tuxedos', cat: 'Occasion-Based Clothing', catId: 'clothing', qty: '5 Outfits', status: 'needed' },
-                    { name: 'Fog Machine & Party Strobe Lights', cat: 'Party Items', catId: 'party', qty: '1 Machine + 4 Lights', status: 'needed' },
+                    { name: 'Formal Suits & Designer Tuxedos', cat: 'Occasion-Based Clothing', catId: 'occasion-clothing', qty: '5 Outfits', status: 'needed' },
+                    { name: 'Fog Machine & Party Strobe Lights', cat: 'Party Items', catId: 'party-items', qty: '1 Machine + 4 Lights', status: 'needed' },
                     { name: 'Pro Sony Camera for Group Photoshoot', cat: 'Electronics', catId: 'electronics', qty: '1 Kit', status: 'needed' }
                 ],
                 'photoshoot': [
                     { name: 'Sony FX3 Cinema Line Full-Frame Rig', cat: 'Electronics', catId: 'electronics', qty: '1 Rig', status: 'needed' },
                     { name: '70-200mm f/2.8 GM Telephoto Lens', cat: 'Electronics', catId: 'electronics', qty: '1 Lens', status: 'needed' },
                     { name: 'Continuous LED Video Lights & Softboxes', cat: 'Electronics', catId: 'electronics', qty: '2 Lights', status: 'needed' },
-                    { name: 'Designer Couture Gown / Saree', cat: 'Occasion-Based Clothing', catId: 'clothing', qty: '2 Outfits', status: 'needed' }
+                    { name: 'Designer Couture Gown / Saree', cat: 'Occasion-Based Clothing', catId: 'occasion-clothing', qty: '2 Outfits', status: 'needed' }
                 ]
             };
 
@@ -64,12 +64,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 const occObj = catalog.occasions.find(o => o.id === occ);
                 titleDisplay.innerText = `${occObj ? occObj.name : 'Occasion'} Checklist`;
 
-                const template = occasionTemplates[occ] || [
-                    { name: 'Sound System & Microphones', cat: 'Event & Wedding Items', catId: 'event-wedding', qty: '1 Set', status: 'needed' },
-                    { name: 'Atmosphere Lighting & Backdrops', cat: 'Decoration & Aesthetic', catId: 'decoration', qty: '1 Set', status: 'needed' },
-                    { name: 'Guest Seating & Tables', cat: 'Furniture', catId: 'furniture', qty: 'As Needed', status: 'needed' },
-                    { name: 'Capture Gear (Camera / Tripod)', cat: 'Electronics', catId: 'electronics', qty: '1 Kit', status: 'needed' }
-                ];
+                let template = occasionTemplates[occ];
+                if (!template) {
+                    const lowerOcc = String(occ || '').toLowerCase();
+                    if (lowerOcc.includes('wedding') || lowerOcc.includes('bridal')) template = occasionTemplates['wedding-engagement'];
+                    else if (lowerOcc.includes('birthday')) template = occasionTemplates['birthday-party'];
+                    else if (lowerOcc.includes('farewell') || lowerOcc.includes('college')) template = occasionTemplates['farewell-freshers'];
+                    else if (lowerOcc.includes('photo')) template = occasionTemplates['photoshoot'];
+                }
+                if (!template) {
+                    template = [
+                        { name: 'Sound System & Microphones', cat: 'Event & Wedding Items', catId: 'event-wedding', qty: '1 Set', status: 'needed' },
+                        { name: 'Atmosphere Lighting & Backdrops', cat: 'Decoration & Aesthetic', catId: 'decoration-aesthetic', qty: '1 Set', status: 'needed' },
+                        { name: 'Guest Seating & Tables', cat: 'Furniture', catId: 'furniture', qty: 'As Needed', status: 'needed' },
+                        { name: 'Capture Gear (Camera / Tripod)', cat: 'Electronics', catId: 'electronics', qty: '1 Kit', status: 'needed' }
+                    ];
+                }
 
                 currentChecklist = template.map((item, i) => ({ ...item, id: `chk-${Date.now()}-${i}` }));
                 renderChecklistRows();

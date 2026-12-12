@@ -155,6 +155,7 @@
         tagline: 'THE CURATED SHARING NETWORK',
         categories: CATEGORIES,
         occasions: OCCASIONS,
+        products: PRODUCTS,
         rawProducts: PRODUCTS,
         durationTiers: DURATION_TIERS,
 

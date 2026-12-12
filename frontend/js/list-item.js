@@ -96,7 +96,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     owner: localStorage.getItem('rentique_user') || 'Partner Owner'
                 };
 
-                // Add to client catalog
+                // Persist listing on backend & add to client catalog
+                try {
+                    await fetch('/api/admin/products', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name,
+                            category: catObj ? catObj.name : 'Electronics',
+                            stockCount: stock || 1,
+                            dailyRate: dailyRate || 1000,
+                            securityDeposit: securityDeposit || 2000,
+                            maintenanceBufferHours: bufferHours || 4,
+                            description,
+                            imageUrl
+                        })
+                    });
+                } catch (_) { }
+
                 if (catalog.products) {
                     catalog.products.unshift(newListing);
                 }
