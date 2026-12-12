@@ -3,8 +3,8 @@ const logger = require('../utils/logger');
 
 const apiKey = process.env.GEMINI_API_KEY;
 const rawModel = String(process.env.GEMINI_MODEL || '').trim();
-const isDeprecatedModel = !rawModel || rawModel.includes('1.5') || rawModel.includes('3.5');
-const modelName = isDeprecatedModel ? 'gemini-2.5-flash' : rawModel;
+const isDeprecatedModel = !rawModel || rawModel.includes('1.5') || rawModel === 'gemini-2.5-flash';
+const modelName = isDeprecatedModel ? 'gemini-3.5-flash-lite' : rawModel;
 
 let geminiClient = null;
 let generativeModel = null;

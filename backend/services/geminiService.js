@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { generativeModel, hasGeminiKey } = require('../config/gemini');
+const { generativeModel, hasGeminiKey, modelName: activeGeminiModel } = require('../config/gemini');
 const Product = require('../models/Product');
 const logger = require('../utils/logger');
 
@@ -164,7 +164,7 @@ INSTRUCTIONS:
     const parsed = JSON.parse(cleanedJson);
 
     return {
-      source: process.env.GEMINI_MODEL && !process.env.GEMINI_MODEL.includes('1.5') ? process.env.GEMINI_MODEL : 'gemini-2.5-flash',
+      source: activeGeminiModel || 'gemini-3.5-flash-lite',
       prompt,
       targetBudget,
       durationDays,
@@ -256,7 +256,7 @@ User Question: "${userMessage}"
     const result = await generativeModel.generateContent(prompt);
     return {
       reply: result.response.text().trim(),
-      source: process.env.GEMINI_MODEL && !process.env.GEMINI_MODEL.includes('1.5') ? process.env.GEMINI_MODEL : 'gemini-2.5-flash'
+      source: activeGeminiModel || 'gemini-3.5-flash-lite'
     };
   } catch (err) {
     logger.warn('Gemini chat error:', err.message);
