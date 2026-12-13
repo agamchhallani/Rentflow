@@ -4,7 +4,6 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { JWT_SECRET } = require('../middleware/auth');
 const { sendOtpEmail } = require('../services/emailService');
-const { sendOtpSms } = require('../services/smsService');
 const {
   isAppwriteConfigured,
   createAppwriteEmailToken,
@@ -174,6 +173,13 @@ async function sendOtp(req, res, next) {
 
     const cleanIdentifier = identifier.trim().toLowerCase();
     const isEmail = cleanIdentifier.includes('@');
+    if (!isEmail) {
+      return res.status(400).json({
+        success: false,
+        error: 'EMAIL_REQUIRED',
+        message: 'Please enter a valid email address. OTP verification is delivered via Email.'
+      });
+    }
 
     // Enforce per-identifier resend cooldown
     const now = Date.now();
@@ -249,36 +255,19 @@ async function sendOtp(req, res, next) {
 
     logger.info(`🔑 6-digit OTP Generated for ${cleanIdentifier}: [${otp}] (Active pool count: ${currentList.length})`);
 
-    // 4. Dispatch OTP via Email or SMS
-    let deliveryStatus = {};
-    let deliveryMessage = '';
-
-    if (isEmail) {
-      logger.info(`📨 Initiating real email delivery to ${cleanIdentifier}...`);
-      deliveryStatus = await sendOtpEmail(cleanIdentifier, otp);
-      if (deliveryStatus.success) {
-        deliveryMessage = `A 6-digit verification code has been sent to your Gmail inbox (${cleanIdentifier}). Please check your inbox and spam folder.`;
-      } else {
-        deliveryMessage = `Failed to send email via SMTP (${deliveryStatus.error}). Please verify SMTP_USER and SMTP_PASS.`;
-      }
-    } else {
-      logger.info(`📱 Initiating SMS delivery to ${cleanIdentifier}...`);
-      deliveryStatus = await sendOtpSms(cleanIdentifier, otp);
-      if (deliveryStatus.provider === 'Simulated') {
-        deliveryMessage = `SMS dispatched (Simulation: logged to server console). Add FAST2SMS_API_KEY or TWILIO credentials in rentflow-secrets/.env for live cellular dispatch.`;
-      } else if (deliveryStatus.success) {
-        deliveryMessage = `A 6-digit verification code has been sent via SMS to ${cleanIdentifier}.`;
-      } else {
-        deliveryMessage = `SMS dispatch failed: ${deliveryStatus.error || 'Network error'}.`;
-      }
-    }
+    // 4. Dispatch OTP via Email (Gmail SMTP)
+    logger.info(`📨 Initiating real email delivery to ${cleanIdentifier}...`);
+    const deliveryStatus = await sendOtpEmail(cleanIdentifier, otp);
+    const deliveryMessage = deliveryStatus.success
+      ? `A 6-digit verification code has been sent to your Gmail inbox (${cleanIdentifier}). Please check your inbox and spam folder.`
+      : `Failed to send email via SMTP (${deliveryStatus.error}). Please verify SMTP_USER and SMTP_PASS.`;
 
     // 5. Response (only expose otpPreview in non-production or simulated fallback)
     const exposePreview = shouldExposeOtpPreview(deliveryStatus);
     res.json({
       success: true,
       provider: 'rentique_otp',
-      channel: isEmail ? 'EMAIL' : 'SMS',
+      channel: 'EMAIL',
       identifier: cleanIdentifier,
       message: deliveryMessage,
       deliveryStatus,
@@ -1108,44 +1097,11 @@ async function getVerificationStatus(req, res, next) {
  * Verify a mobile phone number via 6-digit OTP and mark isPhoneVerified = true
  */
 async function verifyPhone(req, res, next) {
-  try {
-    const phone = String(req.body?.phone || req.body?.identifier || '').trim();
-    const otp = String(req.body?.otp || '').replace(/\D/g, '');
-    if (!phone || !otp) {
-      return res.status(400).json({
-        success: false,
-        error: 'INVALID_INPUT',
-        message: 'Phone number and 6-digit OTP are required.'
-      });
-    }
-
-    const check = await consumeOtpForIdentifier(phone.toLowerCase(), otp);
-    if (!check.ok) {
-      return res.status(check.locked ? 429 : 400).json({
-        success: false,
-        error: check.locked ? 'OTP_MAX_ATTEMPTS' : 'INVALID_OTP',
-        attemptsRemaining: check.attemptsRemaining,
-        message: check.locked
-          ? 'Too many incorrect OTP attempts. Please request a new phone verification code.'
-          : `Incorrect or expired phone OTP (${check.attemptsRemaining} attempt${check.attemptsRemaining === 1 ? '' : 's'} remaining).`
-      });
-    }
-
-    if (req.user?.email && memoryUsers.has(req.user.email.toLowerCase())) {
-      const memUser = memoryUsers.get(req.user.email.toLowerCase());
-      memUser.phone = phone;
-      memUser.isPhoneVerified = true;
-    }
-
-    res.json({
-      success: true,
-      isPhoneVerified: true,
-      phone,
-      message: 'Mobile number verified successfully.'
-    });
-  } catch (err) {
-    next(err);
-  }
+  return res.status(400).json({
+    success: false,
+    error: 'SMS_DISABLED',
+    message: 'SMS OTP providers have been removed. Please use Email verification.'
+  });
 }
 
 /**

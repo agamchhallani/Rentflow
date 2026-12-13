@@ -25,11 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 
                 <h2 id="auth-title" style="margin-bottom: 8px; font-size: 1.65rem; font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em;">Log in to Rentique</h2>
-                <p id="auth-subtitle" style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.92rem;">Enter your email or phone number to receive an instant OTP.</p>
+                <p id="auth-subtitle" style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.92rem;">Enter your email address to receive an instant OTP.</p>
                 
                 <!-- Step 1: Login -->
                 <div id="auth-step-1">
-                    <input type="text" class="auth-input" id="auth-identifier" placeholder="Email or Mobile Number (e.g., member@rentique.com)" autocomplete="username">
+                    <input type="email" class="auth-input" id="auth-identifier" placeholder="Email Address (e.g., member@rentique.com)" autocomplete="username">
                     <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 6px;" id="login-continue">Continue →</button>
                     <p style="margin-top: 18px; font-size: 0.88rem; color: var(--text-muted);">
                         New here? <span id="switch-to-signup" style="color: var(--gold-600); cursor: pointer; font-weight: 700; text-decoration: underline;">Create an account</span>
@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- Step 1b: Sign-up Flow -->
                 <div id="auth-signup" style="display: none;">
                     <input type="text" class="auth-input" id="auth-name" placeholder="Full Legal Name" autocomplete="name">
-                    <input type="text" class="auth-input" id="auth-new-identifier" placeholder="Email or Mobile Number" autocomplete="email">
+                    <input type="email" class="auth-input" id="auth-new-identifier" placeholder="Email Address (e.g., member@rentique.com)" autocomplete="email">
                     <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 6px;" id="signup-continue">Send Verification Code →</button>
                     <p style="margin-top: 18px; font-size: 0.88rem; color: var(--text-muted);">
                         Already have an account? <span id="switch-to-login" style="color: var(--gold-600); cursor: pointer; font-weight: 700; text-decoration: underline;">Log in</span>
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div id="auth-step-2" style="display: none;">
                     <div id="otp-helper-container" style="display: none;" class="otp-helper-card">
                         <div>
-                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Simulated SMS / Email OTP</div>
+                            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Email OTP Verification</div>
                             <div class="otp-helper-code" id="otp-code-preview">123456</div>
                         </div>
                         <button type="button" class="otp-autofill-btn" id="btn-autofill-otp">Auto-Fill Code</button>
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnUser.classList.add('active');
             btnSeller.classList.remove('active');
             authTitle.innerText = 'Log in to Rentique';
-            authSubtitle.innerText = 'Enter your email or phone number to receive an instant OTP.';
+            authSubtitle.innerText = 'Enter your email address to receive an instant OTP.';
         }
     };
 

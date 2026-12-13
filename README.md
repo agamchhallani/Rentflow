@@ -30,7 +30,7 @@ RENTFLOW_FOR_GITPUSH/
 │   ├── controllers/      # Auth, Products, Orders, KYC, Analytics, Webhooks
 │   ├── middleware/       # JWT Auth, Role Verification, Rate Limiting, Error Handler
 │   ├── models/           # Mongoose Schemas (User, Product, Order, Rental, Review)
-│   ├── services/         # Email (Nodemailer), SMS (Fast2SMS/MSG91), AI (Gemini)
+│   ├── services/         # Email (Nodemailer), PDF, Export, AI (Gemini)
 │   └── server.js         # Central Express application entry point
 │
 ├── .gitignore            # Strict rules preventing secret and dependency leaks
@@ -50,7 +50,6 @@ RENTFLOW_FOR_GITPUSH/
 2. **Dual-Factor Authentication & Verification**:
    - Google Sign-In & Google One-Tap powered by Google Identity Services (GIS).
    - Mandatory 6-digit OTP delivery to user's registered Gmail with branded luxury HTML templates.
-   - Fast2SMS & MSG91 mobile verification.
 
 3. **Dynamic Pricing & Flexible Durations**:
    - Tiered daily, weekend, weekly, and monthly rates with auto-calculated duration discounts.
