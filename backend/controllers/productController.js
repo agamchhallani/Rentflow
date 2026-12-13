@@ -521,6 +521,14 @@ async function getProductCalendar(req, res, next) {
   }
 }
 
+const ALLOWED_UNIT_STATUSES = new Set(['AVAILABLE', 'RESERVED', 'WITH_CUSTOMER', 'MAINTENANCE', 'RETIRED']);
+
+function _safeImageUrl(url, fallback) {
+  const raw = String(url || '').trim();
+  if (!raw) return fallback;
+  return /^(https?:\/\/|\/images\/|images\/)/i.test(raw) ? raw : fallback;
+}
+
 /**
  * Create a new product and provision serialized inventory units (Admin Portal & Quick Admin)
  */
@@ -532,23 +540,35 @@ async function createAdminProduct(req, res, next) {
       return res.status(400).json({ success: false, error: 'Product name is required.' });
     }
 
-    const stockCount = Math.max(1, Number(body.stockCount ?? body.stock ?? 1));
-    const dailyRate = Math.max(0, Number(body.dailyRate ?? body.price ?? 1000));
+    const parsedStock = Number(body.stockCount ?? body.stock ?? 1);
+    const parsedRate = Number(body.dailyRate ?? body.price ?? 1000);
+    const parsedDeposit = Number(body.securityDeposit ?? 2000);
+    const parsedBuffer = Number(body.maintenanceBufferHours ?? 4);
+    if (!Number.isFinite(parsedStock) || parsedStock < 1 || parsedStock > 10000
+      || !Number.isFinite(parsedRate) || parsedRate < 0
+      || !Number.isFinite(parsedDeposit) || parsedDeposit < 0
+      || !Number.isFinite(parsedBuffer) || parsedBuffer < 0) {
+      return res.status(400).json({ success: false, error: 'INVALID_INPUT', message: 'Product stock, pricing, deposit, and buffer must be valid non-negative numbers.' });
+    }
+
+    const stockCount = Math.min(10000, Math.max(1, Math.round(parsedStock)));
+    const dailyRate = Math.max(0, parsedRate);
     const sku = String(body.sku || `SKU-${Date.now().toString(36)}`).toUpperCase();
+    const safeImg = _safeImageUrl(body.imageUrl, 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80');
 
     if (Product.db && Product.db.readyState === 1) {
       const product = await Product.create({
         name,
         sku,
-        category: body.category || 'Electronics',
+        category: String(body.category || 'Electronics').trim(),
         stockCount,
-        imageUrl: body.imageUrl || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
-        description: body.description || 'Verified luxury rental asset.',
+        imageUrl: safeImg,
+        description: String(body.description || 'Verified luxury rental asset.').trim(),
         dailyRate,
-        hourlyRate: Number(body.hourlyRate) || Math.round(dailyRate / 6),
-        weeklyRate: Number(body.weeklyRate) || Math.round(dailyRate * 5.5),
-        securityDeposit: Number(body.securityDeposit ?? 2000),
-        maintenanceBufferHours: Number(body.maintenanceBufferHours ?? 4),
+        hourlyRate: (Number.isFinite(Number(body.hourlyRate)) && Number(body.hourlyRate) >= 0) ? Number(body.hourlyRate) : Math.round(dailyRate / 6),
+        weeklyRate: (Number.isFinite(Number(body.weeklyRate)) && Number(body.weeklyRate) >= 0) ? Number(body.weeklyRate) : Math.round(dailyRate * 5.5),
+        securityDeposit: parsedDeposit,
+        maintenanceBufferHours: parsedBuffer,
         isRentable: body.isRentable !== false && body.isRentable !== 'false'
       });
 
@@ -570,7 +590,20 @@ async function createAdminProduct(req, res, next) {
       });
     }
 
-    const created = orderStore.addCustomProduct({ ...body, name, sku, stockCount, dailyRate });
+    const created = orderStore.addCustomProduct({
+      name,
+      category: String(body.category || 'Electronics').trim(),
+      description: String(body.description || 'Verified luxury rental asset.').trim(),
+      imageUrl: safeImg,
+      hourlyRate: body.hourlyRate,
+      weeklyRate: body.weeklyRate,
+      securityDeposit: parsedDeposit,
+      maintenanceBufferHours: parsedBuffer,
+      isRentable: body.isRentable,
+      sku,
+      stockCount,
+      dailyRate
+    });
     return res.json({ success: true, product: created });
   } catch (error) {
     next(error);
@@ -584,24 +617,40 @@ async function updateAdminProduct(req, res, next) {
   try {
     const { id } = req.params;
     const body = req.body || {};
+    const updates = {};
+
+    if (body.name !== undefined) updates.name = String(body.name).trim();
+    if (body.category !== undefined) updates.category = String(body.category).trim();
+    if (body.stockCount !== undefined) {
+      const s = Number(body.stockCount);
+      if (!Number.isFinite(s) || s < 1 || s > 10000) return res.status(400).json({ success: false, error: 'INVALID_INPUT', message: 'stockCount must be 1..10000.' });
+      updates.stockCount = Math.round(s);
+    }
+    if (body.dailyRate !== undefined) {
+      const r = Number(body.dailyRate);
+      if (!Number.isFinite(r) || r < 0) return res.status(400).json({ success: false, error: 'INVALID_INPUT', message: 'dailyRate must be >= 0.' });
+      updates.dailyRate = r;
+    }
+    if (body.maintenanceBufferHours !== undefined) {
+      const b = Number(body.maintenanceBufferHours);
+      if (!Number.isFinite(b) || b < 0 || b > 720) return res.status(400).json({ success: false, error: 'INVALID_INPUT', message: 'maintenanceBufferHours must be 0..720.' });
+      updates.maintenanceBufferHours = b;
+    }
+    if (body.securityDeposit !== undefined) {
+      const d = Number(body.securityDeposit);
+      if (!Number.isFinite(d) || d < 0) return res.status(400).json({ success: false, error: 'INVALID_INPUT', message: 'securityDeposit must be >= 0.' });
+      updates.securityDeposit = d;
+    }
+    if (body.description !== undefined) updates.description = String(body.description).trim();
+    if (body.isRentable !== undefined) updates.isRentable = body.isRentable !== false && body.isRentable !== 'false';
 
     if (Product.db && Product.db.readyState === 1 && /^[0-9a-fA-F]{24}$/.test(id)) {
-      const updates = {};
-      if (body.name !== undefined) updates.name = body.name;
-      if (body.category !== undefined) updates.category = body.category;
-      if (body.stockCount !== undefined) updates.stockCount = Math.max(1, Number(body.stockCount));
-      if (body.dailyRate !== undefined) updates.dailyRate = Number(body.dailyRate);
-      if (body.maintenanceBufferHours !== undefined) updates.maintenanceBufferHours = Math.max(0, Number(body.maintenanceBufferHours));
-      if (body.securityDeposit !== undefined) updates.securityDeposit = Math.max(0, Number(body.securityDeposit));
-      if (body.description !== undefined) updates.description = body.description;
-      if (body.isRentable !== undefined) updates.isRentable = body.isRentable !== false && body.isRentable !== 'false';
-
       const updated = await Product.findByIdAndUpdate(id, updates, { new: true }).lean();
       if (!updated) return res.status(404).json({ success: false, error: 'Product not found' });
       return res.json({ success: true, product: { ...updated, id: String(updated._id) } });
     }
 
-    const updated = orderStore.updateCatalogProduct(id, body);
+    const updated = orderStore.updateCatalogProduct(id, updates);
     return res.json({ success: true, product: updated });
   } catch (error) {
     next(error);
@@ -656,17 +705,21 @@ async function updateUnitStatus(req, res, next) {
   try {
     const { unitId } = req.params;
     const { status = 'AVAILABLE', maintenanceStatus = '' } = req.body || {};
+    const cleanStatus = String(status).trim().toUpperCase();
+    if (!ALLOWED_UNIT_STATUSES.has(cleanStatus)) {
+      return res.status(400).json({ success: false, error: 'INVALID_STATUS', message: 'Unsupported inventory unit status.' });
+    }
 
     if (InventoryUnit.db && InventoryUnit.db.readyState === 1) {
       const updated = await InventoryUnit.findOneAndUpdate(
         { unitId },
-        { status, maintenanceNotes: maintenanceStatus },
+        { status: cleanStatus, maintenanceNotes: String(maintenanceStatus || '') },
         { new: true }
       ).lean();
       if (updated) return res.json({ success: true, unit: updated });
     }
 
-    const unit = orderStore.setUnitStatus(unitId, status, maintenanceStatus);
+    const unit = orderStore.setUnitStatus(unitId, cleanStatus, String(maintenanceStatus || ''));
     res.json({ success: true, unit });
   } catch (error) {
     next(error);

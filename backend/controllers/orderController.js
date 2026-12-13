@@ -223,6 +223,15 @@ async function extendOrder(req, res, next) {
     const { id } = req.params;
     const { additionalDays = 1 } = req.body;
 
+    const daysNum = Number(additionalDays);
+    if (!Number.isInteger(daysNum) || daysNum < 1 || daysNum > 365) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_EXTENSION_DAYS',
+        message: 'additionalDays must be a whole integer between 1 and 365.'
+      });
+    }
+
     const order = await Order.findById(id).populate('items.productId');
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'Order not found.' });
@@ -240,7 +249,7 @@ async function extendOrder(req, res, next) {
     }
 
     const currentEnd = new Date(order.endDate);
-    const newEnd = addDays(currentEnd, Number(additionalDays));
+    const newEnd = addDays(currentEnd, daysNum);
     const primaryItem = order.items[0];
     const bufferHours = primaryItem?.productId?.maintenanceBufferHours || 4;
     const newBufferEnd = addHours(newEnd, bufferHours);
@@ -263,7 +272,7 @@ async function extendOrder(req, res, next) {
 
     // Calculate incremental daily cost
     const dailyRate = primaryItem.productId.dailyRate || 1000;
-    const additionalFee = dailyRate * Number(additionalDays);
+    const additionalFee = dailyRate * daysNum;
 
     order.endDate = newEnd;
     order.bufferEndDate = newBufferEnd;

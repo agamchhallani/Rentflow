@@ -275,12 +275,16 @@ async function getPricelistsOverview(req, res, next) {
 async function createPricelist(req, res, next) {
   try {
     const { name, segment, discountPercent, validFrom, validTo, durationRules, description } = req.body || {};
+    const discPct = Number(discountPercent ?? 0);
+    if (!Number.isFinite(discPct) || discPct < 0 || discPct > 100) {
+      return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: 'discountPercent must be between 0 and 100.' });
+    }
 
     if (Pricelist.db && Pricelist.db.readyState === 1) {
       const pricelist = await Pricelist.create({
         name,
         segment: segment || 'ALL',
-        discountPercent: Number(discountPercent) || 0,
+        discountPercent: discPct,
         validFrom: validFrom ? new Date(validFrom) : new Date(),
         validTo: validTo ? new Date(validTo) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
         durationRules: durationRules || []
@@ -313,6 +317,12 @@ async function updatePricelist(req, res, next) {
   try {
     const { id } = req.params;
     const { name, segment, discountPercent, validFrom, validTo, description } = req.body || {};
+    if (discountPercent !== undefined) {
+      const d = Number(discountPercent);
+      if (!Number.isFinite(d) || d < 0 || d > 100) {
+        return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: 'discountPercent must be between 0 and 100.' });
+      }
+    }
 
     if (Pricelist.db && Pricelist.db.readyState === 1 && /^[0-9a-fA-F]{24}$/.test(id)) {
       const updated = await Pricelist.findByIdAndUpdate(
@@ -403,6 +413,11 @@ async function togglePricelistStatus(req, res, next) {
 async function createDiscountRule(req, res, next) {
   try {
     const { name, type, value, targetSegment, targetCategory, minDurationDays, startDate, endDate, description } = req.body || {};
+    const ruleType = String(type || 'PERCENTAGE').toUpperCase();
+    const ruleVal = Number(value ?? 0);
+    if (!Number.isFinite(ruleVal) || ruleVal < 0 || (ruleType === 'PERCENTAGE' && ruleVal > 100)) {
+      return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: 'Discount value must be non-negative (and <= 100 for percentage).' });
+    }
 
     if (DiscountRule.db && DiscountRule.db.readyState === 1) {
       const rule = await DiscountRule.create({
@@ -442,6 +457,13 @@ async function updateDiscountRule(req, res, next) {
   try {
     const { id } = req.params;
     const { name, type, value, targetSegment, targetCategory, minDurationDays, startDate, endDate, description } = req.body || {};
+    if (value !== undefined) {
+      const v = Number(value);
+      const t = String(type || 'PERCENTAGE').toUpperCase();
+      if (!Number.isFinite(v) || v < 0 || (t === 'PERCENTAGE' && v > 100)) {
+        return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: 'Invalid discount rule value.' });
+      }
+    }
 
     if (DiscountRule.db && DiscountRule.db.readyState === 1 && /^[0-9a-fA-F]{24}$/.test(id)) {
       const updated = await DiscountRule.findByIdAndUpdate(

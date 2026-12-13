@@ -62,11 +62,20 @@ function getAllCatalogProducts() {
   return [...customList, ...baseList];
 }
 
+function _finiteNonNeg(v, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
 function addCustomProduct(payload = {}) {
   const id = String(payload.id || `PROD-${Date.now().toString(36).toUpperCase()}`);
   const sku = String(payload.sku || id).toUpperCase();
-  const stockCount = Math.max(1, Number(payload.stockCount ?? payload.stock ?? 1));
-  const dailyRate = Math.max(0, Number(payload.dailyRate ?? payload.price ?? 1000));
+  const stockCount = Math.min(10000, Math.max(1, Math.round(_finiteNonNeg(payload.stockCount ?? payload.stock, 1) || 1)));
+  const dailyRate = _finiteNonNeg(payload.dailyRate ?? payload.price, 1000);
+  const rawImg = String(payload.imageUrl || '').trim();
+  const safeImg = /^(https?:\/\/|\/images\/|images\/)/i.test(rawImg)
+    ? rawImg
+    : 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80';
   const prod = {
     id,
     _id: id,
@@ -77,13 +86,13 @@ function addCustomProduct(payload = {}) {
     availableUnits: stockCount,
     dailyRate,
     price: dailyRate,
-    hourlyRate: Number(payload.hourlyRate) || Math.round(dailyRate / 6),
-    weeklyRate: Number(payload.weeklyRate) || Math.round(dailyRate * 5.5),
-    securityDeposit: Number(payload.securityDeposit ?? 2000),
-    maintenanceBufferHours: Number(payload.maintenanceBufferHours ?? 4),
+    hourlyRate: _finiteNonNeg(payload.hourlyRate, Math.round(dailyRate / 6)) || Math.round(dailyRate / 6),
+    weeklyRate: _finiteNonNeg(payload.weeklyRate, Math.round(dailyRate * 5.5)) || Math.round(dailyRate * 5.5),
+    securityDeposit: _finiteNonNeg(payload.securityDeposit, 2000),
+    maintenanceBufferHours: _finiteNonNeg(payload.maintenanceBufferHours, 4),
     isRentable: payload.isRentable !== false && payload.isRentable !== 'false',
     description: String(payload.description || 'Verified luxury rental asset.').trim(),
-    imageUrl: String(payload.imageUrl || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80').trim(),
+    imageUrl: safeImg,
     createdAt: new Date().toISOString()
   };
   customProducts.unshift(prod);
@@ -92,17 +101,19 @@ function addCustomProduct(payload = {}) {
 
 function updateCatalogProduct(id, updates = {}) {
   const key = String(id || '').trim();
+  if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') return null;
   const prev = productOverrides.get(key) || {};
   const next = { ...prev };
   if (updates.name !== undefined) next.name = String(updates.name).trim();
   if (updates.category !== undefined) next.category = String(updates.category).trim();
-  if (updates.stockCount !== undefined) next.stockCount = Math.max(1, Number(updates.stockCount));
+  if (updates.stockCount !== undefined) next.stockCount = Math.min(10000, Math.max(1, Math.round(_finiteNonNeg(updates.stockCount, 1) || 1)));
   if (updates.dailyRate !== undefined) {
-    next.dailyRate = Number(updates.dailyRate);
-    next.price = Number(updates.dailyRate);
+    const r = _finiteNonNeg(updates.dailyRate, prev.dailyRate ?? 0);
+    next.dailyRate = r;
+    next.price = r;
   }
-  if (updates.maintenanceBufferHours !== undefined) next.maintenanceBufferHours = Math.max(0, Number(updates.maintenanceBufferHours));
-  if (updates.securityDeposit !== undefined) next.securityDeposit = Math.max(0, Number(updates.securityDeposit));
+  if (updates.maintenanceBufferHours !== undefined) next.maintenanceBufferHours = _finiteNonNeg(updates.maintenanceBufferHours, 4);
+  if (updates.securityDeposit !== undefined) next.securityDeposit = _finiteNonNeg(updates.securityDeposit, 0);
   if (updates.description !== undefined) next.description = String(updates.description).trim();
   if (updates.isRentable !== undefined) next.isRentable = updates.isRentable !== false && updates.isRentable !== 'false';
   productOverrides.set(key, next);

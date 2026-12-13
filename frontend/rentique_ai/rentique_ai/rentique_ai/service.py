@@ -182,7 +182,13 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
                 raise ValueError("window_days out of range")
         except (TypeError, ValueError):
             return jsonify(error="invalid_input", detail="window_days must be an integer between 1 and 365"), 400
-        return jsonify(demand.radar(df if len(df) else pd.DataFrame(columns=["ts", "event_type"]), window_days))
+        try:
+            return jsonify(demand.radar(df if len(df) else pd.DataFrame(columns=["ts", "event_type"]), window_days))
+        except ValueError as e:
+            return jsonify(error="invalid_input", detail=f"invalid demand payload: {type(e).__name__}"), 400
+        except Exception as e:
+            log.exception("Demand radar failed: %s", e)
+            return jsonify(error="radar_failed", detail=f"radar error: {type(e).__name__}"), 500
 
     @app.post("/v1/recommend")
     def recommend():
@@ -209,7 +215,13 @@ def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) 
                 raise ValueError("top_k must be integer")
             top_k = max(1, min(int(raw_k), 50))
         except Exception: return jsonify(error="invalid_input", detail="bad date, budget, or top_k"), 400
-        return jsonify(Recommender(pd.DataFrame(cat)).recommend(top_k=top_k, **args))
+        try:
+            return jsonify(Recommender(pd.DataFrame(cat)).recommend(top_k=top_k, **args))
+        except ValueError as e:
+            return jsonify(error="invalid_input", detail=f"invalid recommendation input: {type(e).__name__}"), 400
+        except Exception as e:
+            log.exception("Recommender failed: %s", e)
+            return jsonify(error="recommendation_failed", detail=f"recommendation error: {type(e).__name__}"), 500
 
     @app.post("/v1/price/estimate")
     def price_est():

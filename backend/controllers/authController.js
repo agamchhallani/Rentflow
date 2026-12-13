@@ -699,25 +699,37 @@ async function googleAuth(req, res, next) {
 
     // 1. If Google Credential JWT is provided (from Google GIS button or One-Tap)
     if (credential && typeof credential === 'string') {
+      let parsedPayload = null;
       try {
         const parts = credential.split('.');
-        if (parts.length >= 2) {
-          // Normalize base64url to base64
-          let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-          while (base64.length % 4) {
-            base64 += '=';
-          }
-          const decodedJson = Buffer.from(base64, 'base64').toString('utf8');
-          const payload = JSON.parse(decodedJson);
-          userEmail = (payload.email || '').trim().toLowerCase();
-          userName = payload.name || payload.given_name || (userEmail ? userEmail.split('@')[0] : 'Google User');
-          userPicture = payload.picture || userPicture;
-          googleId = payload.sub || '';
-          logger.info(`✨ Successfully decoded Google JWT ID token for: ${userEmail}`);
+        if (parts.length !== 3) {
+          return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Malformed Google ID token.' });
         }
+        let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        parsedPayload = JSON.parse(Buffer.from(base64, 'base64').toString('utf8'));
       } catch (decodeErr) {
-        logger.warn(`⚠️ Could not parse Google JWT token directly: ${decodeErr.message}`);
+        return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Malformed Google ID token.' });
       }
+      const iss = String(parsedPayload.iss || '');
+      if (iss && iss !== 'https://accounts.google.com' && iss !== 'accounts.google.com') {
+        return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Untrusted Google token issuer.' });
+      }
+      if (parsedPayload.exp && Number(parsedPayload.exp) <= Math.floor(Date.now() / 1000)) {
+        return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Google token has expired. Please sign in again.' });
+      }
+      const configuredClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+      if (configuredClientId && parsedPayload.aud && String(parsedPayload.aud) !== configuredClientId) {
+        return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_AUDIENCE', message: 'Google token audience mismatch.' });
+      }
+      if (parsedPayload.email_verified === false) {
+        return res.status(401).json({ success: false, error: 'UNVERIFIED_GOOGLE_EMAIL', message: 'Google account email is not verified.' });
+      }
+      userEmail = (parsedPayload.email || '').trim().toLowerCase();
+      userName = parsedPayload.name || parsedPayload.given_name || (userEmail ? userEmail.split('@')[0] : 'Google User');
+      userPicture = parsedPayload.picture || userPicture;
+      googleId = parsedPayload.sub || '';
+      logger.info(`✨ Successfully validated Google JWT claims for: ${userEmail}`);
     }
 
     // 2. Direct email fallback

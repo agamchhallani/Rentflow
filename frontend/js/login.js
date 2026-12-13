@@ -71,6 +71,21 @@ let selectedRole = 'renter';
             document.getElementById('auth-error-banner').style.display = 'none';
         }
 
+        function getSafeRedirectTarget() {
+            try {
+                const raw = new URLSearchParams(window.location.search).get('redirect');
+                if (!raw || typeof raw !== 'string') return '';
+                const t = raw.trim();
+                if (!t || /[\r\n\0]/.test(t)) return '';
+                if (/^(https?:|javascript:|data:|vbscript:|\/\/|\\\\)/i.test(t) || t.includes('://')) return '';
+                if (t.toLowerCase().includes('login') || t.toLowerCase().includes('signup')) return '';
+                if (/^(\/[a-zA-Z0-9_/?=&.%#-]*|[a-zA-Z0-9_-]+\.html([?#][a-zA-Z0-9_=&.%#/-]*)?)$/.test(t)) {
+                    return t;
+                }
+            } catch (_) {}
+            return '';
+        }
+
         function switchToOtpTab() {
             const authOverlay = document.getElementById('auth-overlay');
             if (authOverlay) {
@@ -360,9 +375,8 @@ let selectedRole = 'renter';
 
                 setTimeout(() => {
                     closeGoogleDirectModal();
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const redirectTarget = urlParams.get('redirect');
-                    if (redirectTarget && !redirectTarget.includes('login') && !redirectTarget.includes('signup')) {
+                    const redirectTarget = getSafeRedirectTarget();
+                    if (redirectTarget) {
                         window.location.href = redirectTarget;
                     } else if (selectedRole === 'owner') {
                         // User explicitly selected Owner / Partner portal login
@@ -488,11 +502,10 @@ let selectedRole = 'renter';
                 }
 
                 // Handle Redirect
-                const urlParams = new URLSearchParams(window.location.search);
-                const redirectTarget = urlParams.get('redirect');
+                const redirectTarget = getSafeRedirectTarget();
 
                 setTimeout(() => {
-                    if (redirectTarget && !redirectTarget.includes('login') && !redirectTarget.includes('signup')) {
+                    if (redirectTarget) {
                         window.location.href = redirectTarget;
                     } else if (selectedRole === 'owner') {
                         // User explicitly selected Owner / Partner portal login
@@ -562,11 +575,10 @@ let selectedRole = 'renter';
                 localStorage.setItem('rentflow_role', userRole);
 
                 // Handle Redirect
-                const urlParams = new URLSearchParams(window.location.search);
-                const redirectTarget = urlParams.get('redirect');
+                const redirectTarget = getSafeRedirectTarget();
 
                 setTimeout(() => {
-                    if (redirectTarget && !redirectTarget.includes('login') && !redirectTarget.includes('signup')) {
+                    if (redirectTarget) {
                         window.location.href = redirectTarget;
                     } else if (selectedRole === 'owner') {
                         // User explicitly selected Owner / Partner portal login
