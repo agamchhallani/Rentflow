@@ -70,7 +70,7 @@ function runPythonScript(scriptName, payload, timeoutMs = 4000) {
  */
 async function handleAssistant(req, res, next) {
   try {
-    const { query, history = [] } = req.body;
+    const { query, history = [] } = req.body || {};
 
     if (!query || typeof query !== 'string') {
       return res.status(400).json({
@@ -80,7 +80,15 @@ async function handleAssistant(req, res, next) {
       });
     }
 
-    const response = await chatWithAssistant(query, history);
+    const cleanQuery = query.trim().slice(0, 2000);
+    const cleanHistory = Array.isArray(history)
+      ? history
+          .slice(-12)
+          .filter(h => h && typeof h === 'object' && typeof h.content === 'string')
+          .map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.content.slice(0, 1000) }))
+      : [];
+
+    const response = await chatWithAssistant(cleanQuery, cleanHistory);
 
     res.json({
       success: true,
@@ -96,9 +104,9 @@ async function handleAssistant(req, res, next) {
  */
 async function handleBasketBuilder(req, res, next) {
   try {
-    const { prompt, targetBudget = 15000, durationDays = 2 } = req.body;
+    const { prompt, targetBudget = 15000, durationDays = 2 } = req.body || {};
 
-    if (!prompt) {
+    if (!prompt || typeof prompt !== 'string') {
       return res.status(400).json({
         success: false,
         error: 'INVALID_INPUT',
@@ -106,10 +114,15 @@ async function handleBasketBuilder(req, res, next) {
       });
     }
 
+    const budgetNum = Number(targetBudget);
+    const safeBudget = Number.isFinite(budgetNum) && budgetNum > 0 ? Math.min(10000000, budgetNum) : 15000;
+    const daysNum = Math.round(Number(durationDays) || 2);
+    const safeDays = Math.min(365, Math.max(1, Number.isFinite(daysNum) ? daysNum : 2));
+
     const bundle = await buildBasketWithAI({
-      prompt,
-      targetBudget: Number(targetBudget),
-      durationDays: Number(durationDays)
+      prompt: prompt.trim().slice(0, 1000),
+      targetBudget: safeBudget,
+      durationDays: safeDays
     });
 
     res.json({
@@ -247,22 +260,25 @@ const unmetDemandRequests = [
  */
 async function recordUnmetDemand(req, res, next) {
   try {
-    const { productType, location = 'Global', startDate, endDate, notes = '' } = req.body;
-    if (!productType) {
+    const { productType, location = 'Global', startDate, endDate, notes = '' } = req.body || {};
+    if (!productType || typeof productType !== 'string' || !productType.trim()) {
       return res.status(400).json({ success: false, error: 'MISSING_PRODUCT_TYPE', message: 'productType is required.' });
     }
 
     const item = {
       id: 'req_' + Date.now(),
-      productType: String(productType).trim(),
-      location: String(location).trim(),
-      startDate: startDate || _localYmd(new Date()),
-      endDate: endDate || _localYmd(new Date(Date.now() + 3 * 86400000)),
-      notes: String(notes).trim(),
+      productType: productType.trim().slice(0, 120),
+      location: String(location || 'Global').trim().slice(0, 120),
+      startDate: _localYmd(startDate || new Date()),
+      endDate: _localYmd(endDate || new Date(Date.now() + 3 * 86400000)),
+      notes: String(notes || '').trim().slice(0, 300),
       createdAt: new Date().toISOString()
     };
 
     unmetDemandRequests.unshift(item);
+    if (unmetDemandRequests.length > 200) {
+      unmetDemandRequests.length = 200;
+    }
     logger.info(`📡 New Unmet Demand telemetry logged: ${item.productType} in ${item.location}`);
 
     res.json({

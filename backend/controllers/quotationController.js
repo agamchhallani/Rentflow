@@ -26,7 +26,8 @@ async function createQuotation(req, res, next) {
     } = req.body;
 
     const productId = rawProductId || (Array.isArray(bodyItems) && bodyItems[0]?.productId);
-    const quantity = rawQuantity || (Array.isArray(bodyItems) && bodyItems[0]?.quantity) || 1;
+    const rawQty = rawQuantity || (Array.isArray(bodyItems) && bodyItems[0]?.quantity) || 1;
+    const quantity = Math.min(1000, Math.max(1, parseInt(rawQty, 10) || 1));
 
     if (!productId || !startDate || !endDate) {
       return res.status(400).json({
@@ -159,6 +160,11 @@ async function createQuotation(req, res, next) {
       status: 'DRAFT'
     };
 
+    while (fallbackQuotations.size >= 2000) {
+      const oldestKey = fallbackQuotations.keys().next().value;
+      if (!oldestKey) break;
+      fallbackQuotations.delete(oldestKey);
+    }
     fallbackQuotations.set(String(quotationNumber).toUpperCase(), fallbackRecord);
     if (quotation?._id) {
       fallbackQuotations.set(String(quotation._id).toUpperCase(), fallbackRecord);

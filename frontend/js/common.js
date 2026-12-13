@@ -190,17 +190,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     b.remove();
                 });
 
-                const firstLetter = (userName.charAt(0) || user.charAt(0) || 'U').toUpperCase();
+                const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                const safeFirstLetter = esc((userName.charAt(0) || user.charAt(0) || 'U').toUpperCase());
+                const shortName = userName.length > 14 ? userName.substring(0, 12) + '...' : userName;
                 const roleLabel = (role === 'seller' || role === 'owner') ? 'Owner' : (role === 'admin' ? 'Admin' : 'Renter');
                 const isDark = document.body.classList.contains('dark-theme');
 
                 const profileMenuHTML = `
                     <div class="user-profile-menu-container" id="nav-user-menu-container">
                         <button type="button" class="user-profile-btn" id="nav-user-profile-btn" aria-haspopup="true" aria-expanded="false" title="Account profile & options">
-                            <div class="user-avatar-circle">${firstLetter}</div>
+                            <div class="user-avatar-circle">${safeFirstLetter}</div>
                             <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.15;">
-                                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">${userName.length > 14 ? userName.substring(0, 12) + '...' : userName}</span>
-                                <span class="user-badge-role" style="font-size: 0.68rem; color: var(--gold-600); font-weight: 700; letter-spacing: 0.03em;">${roleLabel}</span>
+                                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">${esc(shortName)}</span>
+                                <span class="user-badge-role" style="font-size: 0.68rem; color: var(--gold-600); font-weight: 700; letter-spacing: 0.03em;">${esc(roleLabel)}</span>
                             </div>
                             <span style="font-size: 0.72rem; color: var(--gold-600); margin-left: 2px;">▾</span>
                         </button>
@@ -208,8 +210,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="user-profile-dropdown" id="nav-profile-dropdown">
                             <!-- User Account Details -->
                             <div style="padding: 12px 18px 10px; border-bottom: 1px solid var(--border-color, rgba(197, 161, 90, 0.25)); margin-bottom: 6px;">
-                                <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); line-height: 1.2;">${userName}</div>
-                                <div style="font-size: 0.76rem; color: var(--text-muted); word-break: break-all; margin-top: 2px;">${user}</div>
+                                <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); line-height: 1.2;">${esc(userName)}</div>
+                                <div style="font-size: 0.76rem; color: var(--text-muted); word-break: break-all; margin-top: 2px;">${esc(user)}</div>
                                 <div style="margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; background: rgba(212,175,55,0.15); color: var(--gold-600); text-transform: uppercase;">
                                     ${isOwner ? '👑 Verified Fleet Partner' : '✦ Curated Member'}
                                 </div>

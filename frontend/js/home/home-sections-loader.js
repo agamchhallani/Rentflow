@@ -10,7 +10,7 @@
         await Promise.all(
             Array.from(targets).map(async (el) => {
                 const src = el.getAttribute('data-home-section');
-                if (!src) return;
+                if (!src || !/^(\/)?pages\/[a-zA-Z0-9_/-]+\.html$/.test(src.trim())) return;
                 try {
                     const res = await fetch(src);
                     if (res.ok) el.innerHTML = await res.text();

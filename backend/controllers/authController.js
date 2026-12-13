@@ -1024,7 +1024,12 @@ async function getGoogleConfig(req, res, next) {
  */
 async function getRecentGoogleAccounts(req, res) {
   try {
-    const list = Array.from(activeGoogleAccounts.values()).reverse();
+    if (!req.user) {
+      return res.json({ success: true, accounts: [] });
+    }
+    const reqEmail = String(req.user.email || '').trim().toLowerCase();
+    const list = Array.from(activeGoogleAccounts.values())
+      .filter(a => String(a.email || '').trim().toLowerCase() === reqEmail);
     res.json({
       success: true,
       accounts: list

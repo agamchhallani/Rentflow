@@ -64,6 +64,26 @@ function verifyYoupiSignature(payload, receivedSignature) {
   return crypto.timingSafeEqual(a, b);
 }
 
+function _pruneYoupiSessions() {
+  const now = Date.now();
+  for (const [k, s] of youpiSessions.entries()) {
+    if (s.expiresAt && new Date(s.expiresAt).getTime() < now) {
+      youpiSessions.delete(k);
+    }
+  }
+  while (youpiSessions.size >= 2000) {
+    const oldestKey = youpiSessions.keys().next().value;
+    if (!oldestKey) break;
+    youpiSessions.delete(oldestKey);
+  }
+}
+
+function _safeSvgMarkup(rawSvg) {
+  if (typeof rawSvg !== 'string') return null;
+  if (/<script|on\w+\s*=|javascript:|<foreignObject/i.test(rawSvg)) return null;
+  return rawSvg.trim().startsWith('<svg') ? rawSvg : null;
+}
+
 /**
  * Create a YouPI-PG UPI payment session (external YouPI server if configured,
  * otherwise Sovereign Direct UPI + dynamic SVG QR engine, including ₹0 demo mode).
@@ -112,7 +132,7 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail =
           note: `Rentique ${quotationNumber}`,
           amount: cleanAmount
         });
-        const qrSvg = data.qrSvg || await generateQrSvg(upiUri);
+        const qrSvg = _safeSvgMarkup(data.qrSvg) || await generateQrSvg(upiUri);
         const session = {
           sessionId: data.sessionId || sessionId,
           transactionRef: data.transactionRef || transactionRef,
@@ -134,6 +154,7 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail =
           expiresAt: expiresAt.toISOString(),
           utr: null
         };
+        _pruneYoupiSessions();
         youpiSessions.set(session.sessionId, session);
         return session;
       }
@@ -175,6 +196,7 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail =
     utr: null
   };
 
+  _pruneYoupiSessions();
   youpiSessions.set(sessionId, session);
   logger.info(`🪙 [YouPI-PG] Session created: ${sessionId} | ₹${cleanAmount} | VPA: ${youpiUpiId} | Mode: ${session.mode}`);
   return session;

@@ -14,7 +14,7 @@ router.post('/google', authAttemptLimiter, authController.googleAuth);
 router.post('/google/verify-otp', otpLimiter, authController.verifyGoogleOtp);
 router.get('/google/config', authController.getGoogleConfig);
 router.post('/google/config', auth, requireAdmin, authController.saveGoogleConfig);
-router.get('/google/accounts', authController.getRecentGoogleAccounts);
+router.get('/google/accounts', optionalAuth, authController.getRecentGoogleAccounts);
 
 // Email OTP & Verification
 router.post('/send-otp', otpLimiter, authController.sendOtp);
