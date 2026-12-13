@@ -16,10 +16,9 @@ router.get('/google/config', authController.getGoogleConfig);
 router.post('/google/config', auth, requireAdmin, authController.saveGoogleConfig);
 router.get('/google/accounts', authController.getRecentGoogleAccounts);
 
-// Email / Phone OTP & Verification
+// Email OTP & Verification
 router.post('/send-otp', otpLimiter, authController.sendOtp);
 router.post('/verify-otp', authController.verifyOtp);
-router.post('/verify-phone', auth, otpLimiter, authController.verifyPhone);
 router.get('/verification-status', auth, authController.getVerificationStatus);
 
 // Password Reset via OTP

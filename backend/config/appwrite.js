@@ -64,37 +64,6 @@ async function createAppwriteEmailToken(email, userId = null) {
 }
 
 /**
- * Request an Appwrite Phone SMS OTP Token (account.createPhoneToken)
- */
-async function createAppwritePhoneToken(phone, userId = null) {
-  if (!isAppwriteConfigured()) {
-    throw new Error('APPWRITE_NOT_CONFIGURED');
-  }
-  const { endpoint } = getAppwriteSettings();
-  const targetUserId = userId || `usr_${crypto.randomBytes(8).toString('hex')}`;
-
-  const res = await fetch(`${endpoint}/account/tokens/phone`, {
-    method: 'POST',
-    headers: appwriteHeaders(false),
-    body: JSON.stringify({
-      userId: targetUserId,
-      phone: String(phone).trim()
-    })
-  });
-
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.message || `Appwrite createPhoneToken failed (${res.status})`);
-  }
-
-  logger.info(`📱 [Appwrite OTP] Phone token created for ${phone} (userId: ${data.userId})`);
-  return {
-    userId: data.userId,
-    expire: data.expire
-  };
-}
-
-/**
  * Verify Appwrite OTP Secret & Create Session (account.createSession)
  */
 async function verifyAppwriteTokenSession(userId, secret) {
@@ -128,7 +97,6 @@ async function verifyAppwriteTokenSession(userId, secret) {
 module.exports = {
   isAppwriteConfigured,
   createAppwriteEmailToken,
-  createAppwritePhoneToken,
   verifyAppwriteTokenSession,
   getAppwriteConfig: () => {
     const { endpoint, projectId } = getAppwriteSettings();

@@ -7,7 +7,6 @@ const { sendOtpEmail } = require('../services/emailService');
 const {
   isAppwriteConfigured,
   createAppwriteEmailToken,
-  createAppwritePhoneToken,
   verifyAppwriteTokenSession,
   getAppwriteConfig
 } = require('../config/appwrite');
@@ -96,7 +95,7 @@ async function consumeOtpForIdentifier(cleanIdentifier, rawOtp) {
 
   try {
     if (User.db && User.db.readyState === 1) {
-      user = await User.findOne(isEmail ? { email: cleanIdentifier } : { phone: cleanIdentifier });
+      user = await User.findOne({ email: cleanIdentifier });
       if (user && !isValid && user.otpHash) {
         if ((user.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
           user.otpHash = undefined;
@@ -124,8 +123,7 @@ async function consumeOtpForIdentifier(cleanIdentifier, rawOtp) {
         user.otpHash = undefined;
         user.otpExpiresAt = undefined;
         user.otpAttempts = 0;
-        if (isEmail) user.isEmailVerified = true;
-        else user.isPhoneVerified = true;
+        user.isEmailVerified = true;
         await user.save();
       } catch (e) { }
     }
@@ -198,18 +196,16 @@ async function sendOtp(req, res, next) {
 
     // Optional Appwrite OTP mode when requested and configured
     if (req.body?.provider === 'appwrite' && isAppwriteConfigured()) {
-      const tokenInfo = isEmail
-        ? await createAppwriteEmailToken(cleanIdentifier)
-        : await createAppwritePhoneToken(cleanIdentifier);
+      const tokenInfo = await createAppwriteEmailToken(cleanIdentifier);
       appwritePendingTokens.set(tokenInfo.userId, {
         identifier: cleanIdentifier,
-        channel: isEmail ? 'EMAIL' : 'SMS',
+        channel: 'EMAIL',
         expiresAt: now + OTP_TTL_MS
       });
       return res.json({
         success: true,
         provider: 'appwrite',
-        channel: isEmail ? 'EMAIL' : 'SMS',
+        channel: 'EMAIL',
         identifier: cleanIdentifier,
         appwriteUserId: tokenInfo.userId,
         phrase: tokenInfo.phrase || null,
@@ -298,7 +294,13 @@ async function verifyOtp(req, res, next) {
 
     const cleanIdentifier = String(identifier).trim().toLowerCase();
     const cleanOtp = String(otp).replace(/\D/g, '');
-    const isEmail = cleanIdentifier.includes('@');
+    if (!cleanIdentifier.includes('@')) {
+      return res.status(400).json({
+        success: false,
+        error: 'EMAIL_REQUIRED',
+        message: 'A valid email address is required for OTP verification.'
+      });
+    }
 
     logger.info(`🔍 Verifying OTP for ${cleanIdentifier}. Received input: "${cleanOtp}"`);
 
@@ -335,13 +337,12 @@ async function verifyOtp(req, res, next) {
       if (User.db && User.db.readyState === 1) {
         try {
           user = new User({
-            email: isEmail ? cleanIdentifier : `${cleanIdentifier.replace(/\D/g, '')}@phone.rentflow.io`,
-            phone: !isEmail ? cleanIdentifier : '+91 98765 43210',
+            email: cleanIdentifier,
+            phone: '+91 98765 43210',
             name: cleanName,
             role: cleanRole,
             customerSegment: 'Standard',
-            isEmailVerified: isEmail,
-            isPhoneVerified: !isEmail
+            isEmailVerified: true
           });
           await user.save();
         } catch (dbErr) {
@@ -352,13 +353,12 @@ async function verifyOtp(req, res, next) {
       if (!user || !user._id) {
         user = {
           _id: 'usr_' + Date.now(),
-          email: isEmail ? cleanIdentifier : `${cleanIdentifier.replace(/\D/g, '')}@phone.rentflow.io`,
-          phone: !isEmail ? cleanIdentifier : '+91 98765 43210',
+          email: cleanIdentifier,
+          phone: '+91 98765 43210',
           name: cleanName,
           role: cleanRole,
           customerSegment: 'Standard',
-          isEmailVerified: isEmail,
-          isPhoneVerified: !isEmail
+          isEmailVerified: true
         };
         memoryUsers.set(cleanIdentifier, user);
       }
@@ -384,8 +384,7 @@ async function verifyOtp(req, res, next) {
       message: 'Authentication successful',
       token,
       verification: {
-        isEmailVerified: Boolean(user.isEmailVerified || isEmail),
-        isPhoneVerified: Boolean(user.isPhoneVerified || !isEmail)
+        isEmailVerified: true
       },
       user: {
         id: user._id,
@@ -394,8 +393,7 @@ async function verifyOtp(req, res, next) {
         phone: user.phone,
         role: user.role,
         customerSegment: user.customerSegment,
-        isEmailVerified: Boolean(user.isEmailVerified || isEmail),
-        isPhoneVerified: Boolean(user.isPhoneVerified || !isEmail)
+        isEmailVerified: true
       }
     });
   } catch (error) {
@@ -1074,7 +1072,7 @@ async function getMe(req, res, next) {
 }
 
 /**
- * Get current user's email/phone verification status & Appwrite readiness
+ * Get current user's email verification status & Appwrite readiness
  */
 async function getVerificationStatus(req, res, next) {
   try {
@@ -1085,23 +1083,11 @@ async function getVerificationStatus(req, res, next) {
       email: email || null,
       phone: req.user?.phone || mem?.phone || null,
       isEmailVerified: Boolean(req.user?.isEmailVerified ?? mem?.isEmailVerified ?? false),
-      isPhoneVerified: Boolean(req.user?.isPhoneVerified ?? mem?.isPhoneVerified ?? false),
       appwrite: getAppwriteConfig()
     });
   } catch (error) {
     next(error);
   }
-}
-
-/**
- * Verify a mobile phone number via 6-digit OTP and mark isPhoneVerified = true
- */
-async function verifyPhone(req, res, next) {
-  return res.status(400).json({
-    success: false,
-    error: 'SMS_DISABLED',
-    message: 'SMS OTP providers have been removed. Please use Email verification.'
-  });
 }
 
 /**
@@ -1145,10 +1131,10 @@ async function resetPassword(req, res, next) {
     let updated = false;
 
     if (User.db && User.db.readyState === 1) {
-      const user = await User.findOne(identifier.includes('@') ? { email: identifier } : { phone: identifier });
+      const user = await User.findOne({ email: identifier });
       if (user) {
         user.passwordHash = passwordHash;
-        user.isEmailVerified = identifier.includes('@') ? true : user.isEmailVerified;
+        user.isEmailVerified = true;
         await user.save();
         updated = true;
       }
@@ -1157,7 +1143,7 @@ async function resetPassword(req, res, next) {
     if (!updated && memoryUsers.has(identifier)) {
       const mem = memoryUsers.get(identifier);
       mem.passwordHash = passwordHash;
-      if (identifier.includes('@')) mem.isEmailVerified = true;
+      mem.isEmailVerified = true;
       updated = true;
     }
 
@@ -1165,7 +1151,7 @@ async function resetPassword(req, res, next) {
       return res.status(404).json({
         success: false,
         error: 'USER_NOT_FOUND',
-        message: 'No registered account found for that email or phone.'
+        message: 'No registered account found for that email address.'
       });
     }
 
@@ -1190,42 +1176,38 @@ async function getAppwriteStatus(req, res) {
 
 async function appwriteSendOtp(req, res, next) {
   try {
-    const identifier = String(req.body?.identifier || req.body?.email || req.body?.phone || '').trim().toLowerCase();
-    if (!identifier) {
+    const identifier = String(req.body?.identifier || req.body?.email || '').trim().toLowerCase();
+    if (!identifier || !identifier.includes('@')) {
       return res.status(400).json({
         success: false,
         error: 'INVALID_INPUT',
-        message: 'Email or phone is required for Appwrite OTP.'
+        message: 'A valid email address is required for Appwrite OTP.'
       });
     }
 
     if (!isAppwriteConfigured()) {
-      // Seamless fallback to Rentique built-in OTP when Appwrite env vars are not configured
       req.body.identifier = identifier;
       return sendOtp(req, res, next);
     }
 
-    const isEmail = identifier.includes('@');
-    const tokenInfo = isEmail
-      ? await createAppwriteEmailToken(identifier)
-      : await createAppwritePhoneToken(identifier);
+    const tokenInfo = await createAppwriteEmailToken(identifier);
 
     appwritePendingTokens.set(tokenInfo.userId, {
       identifier,
-      channel: isEmail ? 'EMAIL' : 'SMS',
+      channel: 'EMAIL',
       expiresAt: Date.now() + OTP_TTL_MS
     });
 
     res.json({
       success: true,
       provider: 'appwrite',
-      channel: isEmail ? 'EMAIL' : 'SMS',
+      channel: 'EMAIL',
       identifier,
       appwriteUserId: tokenInfo.userId,
       phrase: tokenInfo.phrase || null,
       expiresAt: tokenInfo.expire || new Date(Date.now() + OTP_TTL_MS).toISOString(),
       expiresInSeconds: 600,
-      message: `Appwrite ${isEmail ? 'Email' : 'SMS'} OTP sent to ${identifier}.`
+      message: `Appwrite Email OTP sent to ${identifier}.`
     });
   } catch (err) {
     next(err);
@@ -1254,32 +1236,29 @@ async function appwriteVerifyOtp(req, res, next) {
     const session = await verifyAppwriteTokenSession(userId, code);
     const pending = appwritePendingTokens.get(userId);
     const cleanIdentifier = (identifier || pending?.identifier || `${userId}@appwrite.local`).trim().toLowerCase();
-    const isEmail = cleanIdentifier.includes('@');
     appwritePendingTokens.delete(userId);
 
     let user = null;
     if (User.db && User.db.readyState === 1) {
-      user = await User.findOne(isEmail ? { email: cleanIdentifier } : { phone: cleanIdentifier });
+      user = await User.findOne({ email: cleanIdentifier });
       if (!user) {
         user = await User.create({
-          email: isEmail ? cleanIdentifier : `${cleanIdentifier.replace(/\D/g, '')}@phone.rentflow.io`,
-          phone: !isEmail ? cleanIdentifier : '+91 98765 43210',
+          email: cleanIdentifier,
+          phone: '+91 98765 43210',
           name: cleanIdentifier.split('@')[0] || 'Appwrite Member',
           role: 'CUSTOMER',
-          isEmailVerified: isEmail,
-          isPhoneVerified: !isEmail
+          isEmailVerified: true
         });
       }
     } else {
       user = memoryUsers.get(cleanIdentifier) || {
         _id: `aw_${userId}`,
         email: cleanIdentifier,
-        phone: !isEmail ? cleanIdentifier : '+91 98765 43210',
+        phone: '+91 98765 43210',
         name: cleanIdentifier.split('@')[0] || 'Appwrite Member',
         role: 'CUSTOMER',
         customerSegment: 'Standard',
-        isEmailVerified: isEmail,
-        isPhoneVerified: !isEmail
+        isEmailVerified: true
       };
       memoryUsers.set(cleanIdentifier, user);
     }
@@ -1300,8 +1279,7 @@ async function appwriteVerifyOtp(req, res, next) {
         email: user.email,
         name: user.name,
         role: user.role,
-        isEmailVerified: Boolean(user.isEmailVerified),
-        isPhoneVerified: Boolean(user.isPhoneVerified)
+        isEmailVerified: Boolean(user.isEmailVerified)
       }
     });
   } catch (err) {
@@ -1321,7 +1299,6 @@ module.exports = {
   getRecentGoogleAccounts,
   saveGoogleConfig,
   getVerificationStatus,
-  verifyPhone,
   forgotPassword,
   resetPassword,
   getAppwriteStatus,

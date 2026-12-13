@@ -513,10 +513,10 @@ document.addEventListener('DOMContentLoaded', () => {
         loginCont.addEventListener('click', () => {
             const idInput = document.getElementById('auth-identifier');
             const val = idInput ? idInput.value.trim() : '';
-            if (val.length >= 3) {
+            if (val.includes('@') && val.includes('.')) {
                 handleSendOtp(val);
             } else {
-                alert("Please enter a valid email or mobile number.");
+                alert("Please enter a valid email address.");
             }
         });
     }
@@ -529,11 +529,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const idInput = document.getElementById('auth-identifier');
             const val = newIdInput ? newIdInput.value.trim() : '';
             const name = nameInput ? nameInput.value.trim() : '';
-            if (val.length >= 3 && name.length >= 2) {
+            if (val.includes('@') && val.includes('.') && name.length >= 2) {
                 if (idInput) idInput.value = val;
                 handleSendOtp(val);
             } else {
-                alert("Please provide both your name and email/mobile number.");
+                alert("Please provide both your name and a valid email address.");
             }
         });
     }
@@ -590,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.setItem('rentique_user', userEmail);
                     localStorage.setItem('rentique_user_name', userName);
                     localStorage.setItem('rentique_role', currentRole);
-                    localStorage.setItem('rentique_verified', String(Boolean(data.verification?.isEmailVerified || data.verification?.isPhoneVerified || true)));
+                    localStorage.setItem('rentique_verified', String(Boolean(data.verification?.isEmailVerified ?? true)));
                     localStorage.setItem('rentflow_user', userEmail);
                     localStorage.setItem('rentflow_role', currentRole);
                     if (window._rentiqueOtpExpiryTimer) clearInterval(window._rentiqueOtpExpiryTimer);

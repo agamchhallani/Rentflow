@@ -72,7 +72,7 @@ function renderRemindersSection() {
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">${esc(o.productName)} (${esc(o.unitId)})</div>
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
-                <span style="color: #10b981;">✓ SMS / Email Alert Sent</span>
+                <span style="color: #10b981;">✓ Email Alert Sent</span>
                 <span style="color: var(--text-dim);">${esc(new Date(o.endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</span>
             </div>
         </div>

@@ -19,7 +19,7 @@ const NotificationLogSchema = new mongoose.Schema({
   },
   channel: {
     type: String,
-    enum: ['EMAIL', 'SMS'],
+    enum: ['EMAIL'],
     default: 'EMAIL'
   },
   recipient: {

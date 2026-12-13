@@ -640,8 +640,8 @@ let selectedRole = 'renter';
             const btn = document.getElementById('fp-send-btn');
             errEl.style.display = 'none';
             okEl.style.display = 'none';
-            if (!idVal || idVal.length < 3) {
-                errEl.innerText = 'Please enter your registered email or mobile number.';
+            if (!idVal || !idVal.includes('@')) {
+                errEl.innerText = 'Please enter your registered email address.';
                 errEl.style.display = 'block';
                 return;
             }
