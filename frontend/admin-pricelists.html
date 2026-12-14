@@ -15,7 +15,6 @@
 </head>
 <body>
 
-    <!-- Admin Navigation (Reusable Master Component) -->
     <nav class="navbar">
         <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
             <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
@@ -44,10 +43,8 @@
         </div>
     </nav>
 
-    <!-- Main Container -->
     <main class="admin-page-container">
 
-        <!-- Top Header & Primary Actions -->
         <div class="admin-header-flex">
             <div>
                 <span class="admin-nav-badge">REVENUE ARCHITECTURE • PAGE 6</span>
@@ -67,7 +64,6 @@
             </div>
         </div>
 
-        <!-- 4 Summary Overview Cards (Live Calculated) -->
         <div class="summary-grid">
             <div class="summary-card">
                 <div class="summary-card-label">
@@ -106,9 +102,6 @@
             </div>
         </div>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 1: CUSTOMER SEGMENT PRICELISTS -->
-        <!-- ============================================================== -->
         <section class="admin-panel">
             <div class="panel-header">
                 <div>
@@ -120,7 +113,6 @@
                     </p>
                 </div>
 
-                <!-- Segment Filter Tabs -->
                 <div class="segment-tabs">
                     <button class="segment-tab-btn active" onclick="filterPricelistsBySegment('ALL', this)">All Segments</button>
                     <button class="segment-tab-btn" onclick="filterPricelistsBySegment('Standard', this)">Standard</button>
@@ -129,7 +121,6 @@
                 </div>
             </div>
 
-            <!-- Pricelists Grid -->
             <div class="pricelists-grid" id="pricelists-cards-container">
                 <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
                     Loading pricelists...
@@ -137,9 +128,6 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 2: TIME-DEPENDENT PRICING MATRIX -->
-        <!-- ============================================================== -->
         <section class="admin-panel">
             <div class="panel-header">
                 <div>
@@ -153,7 +141,6 @@
                 <span class="product-tag">Currency: INR (₹)</span>
             </div>
 
-            <!-- Matrix Visualization -->
             <div class="matrix-grid" id="pricing-matrix-container">
                 <div class="matrix-tier-card">
                     <div class="tier-header">
@@ -197,9 +184,6 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 3: DISCOUNT RULES & SEASONAL PROMOTIONS -->
-        <!-- ============================================================== -->
         <section class="admin-panel">
             <div class="panel-header">
                 <div>
@@ -238,9 +222,6 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 4: REAL-TIME PRICING PREVIEW & OPTIMIZER -->
-        <!-- ============================================================== -->
         <section class="admin-panel" style="background: var(--bg-surface-elevated); border: 2px solid var(--border-color);">
             <div class="panel-header">
                 <div>
@@ -255,14 +236,12 @@
             </div>
 
             <div class="calculator-layout">
-                <!-- Inputs Box -->
                 <div class="calc-form-box">
                     <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 14px;">Simulation Parameters</h3>
 
                     <div class="form-group">
                         <label class="form-label">Rental Equipment Model</label>
                         <select id="calc-product" class="filter-select" style="width: 100%; padding: 10px;" onchange="runPricingPreview()">
-                            <!-- Populated dynamically -->
                         </select>
                     </div>
 
@@ -296,7 +275,6 @@
                     </div>
                 </div>
 
-                <!-- Calculation Receipt & Optimization Box -->
                 <div class="calc-receipt-box">
                     <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between;">
                         <span>Itemized Calculation</span>
@@ -344,7 +322,6 @@
                         <strong id="receipt-deposit-amount" style="font-size: 1.05rem; color: var(--text-main);">₹0</strong>
                     </div>
 
-                    <!-- Rule-Based Smart Recommendation Banner (Requirement 8) -->
                     <div id="recommendation-box" class="recommendation-banner" style="display: none;">
                         <div class="recommendation-icon">💡</div>
                         <div style="flex: 1;">
@@ -365,9 +342,6 @@
 
     </main>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 1: CREATE / EDIT PRICELIST -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-pricelist">
         <div class="auth-modal" style="max-width: 580px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -423,9 +397,6 @@
         </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 2: CREATE / EDIT DISCOUNT RULE -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-rule">
         <div class="auth-modal" style="max-width: 580px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -507,7 +478,6 @@
         </div>
     </div>
 
-    <!-- Luxury Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -544,7 +514,6 @@
         </div>
     </footer>
 
-    <!-- Logic Script -->
 
     <script src="/js/common.js" defer></script>
     <script src="/js/owner/pricelists-calculator.js" defer></script>

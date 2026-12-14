@@ -13,9 +13,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         return tok ? { Authorization: `Bearer ${tok}` } : {};
     };
 
-    // -----------------------------------------------------------------
-    // 1. Fetch Rentals from Backend
-    // -----------------------------------------------------------------
     const fetchRentals = async () => {
         loadingEl.style.display = 'block';
         emptyEl.style.display = 'none';
@@ -84,9 +81,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderRentals();
     };
 
-    // -----------------------------------------------------------------
-    // 2. Summary Counters
-    // -----------------------------------------------------------------
     const updateSummaryCounters = (summary) => {
         if (!summary) return;
         document.getElementById('stat-active-rentals').innerText = `${summary.activeRentals || 0} Units`;
@@ -95,22 +89,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('stat-outstanding-balance').innerText = `₹${Number(summary.outstandingBalance || 0).toLocaleString()}`;
     };
 
-    // -----------------------------------------------------------------
-    // 3. Render Rental Order Cards
-    // -----------------------------------------------------------------
     const renderRentals = () => {
         const query = (searchInput.value || '').trim().toLowerCase();
         const sortBy = sortSelect.value;
 
-        // Filter
         let filtered = allRentals.filter(o => {
-            // Category/status tab
             if (activeFilter === 'CONFIRMED' && o.orderStatus !== 'CONFIRMED') return false;
             if (activeFilter === 'PICKED_UP' && (o.orderStatus !== 'PICKED_UP' && o.orderStatus !== 'RETURN_APPROACHING')) return false;
             if (activeFilter === 'RETURNED' && o.orderStatus !== 'RETURNED') return false;
             if (activeFilter === 'OVERDUE' && o.orderStatus !== 'OVERDUE') return false;
 
-            // Query search
             if (query) {
                 const matchId = o.id.toLowerCase().includes(query);
                 const matchName = o.productName.toLowerCase().includes(query);
@@ -120,13 +108,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             return true;
         });
 
-        // Sort
         if (sortBy === 'return-soonest') {
             filtered.sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
         } else if (sortBy === 'highest-amount') {
             filtered.sort((a, b) => b.totalAmount - a.totalAmount);
         } else {
-            // Newest first by default
             filtered.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
         }
 
@@ -139,11 +125,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         emptyEl.style.display = 'none';
 
         containerEl.innerHTML = filtered.map(order => {
-            // Format dates
             const s = new Date(order.startDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             const e = new Date(order.endDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-            // Status pill styling
             let statusLabel = 'Reserved';
             let statusBg = 'var(--gold-gradient-soft)';
             let statusColor = 'var(--gold-700)';
@@ -164,7 +148,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 statusColor = '#ef4444';
             }
 
-            // 5. Return Countdown Calculation
             let countdownHtml = '';
             if (order.orderStatus === 'PICKED_UP' || order.orderStatus === 'RETURN_APPROACHING') {
                 if (order.daysRemaining > 1) {
@@ -179,23 +162,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 countdownHtml = `<span class="countdown-pill overdue">⚠️ Return Overdue by ${daysLate} day(s)</span>`;
             }
 
-            // 4. Lifecycle Progress Tracker
             const isReservedDone = true;
             const isPickedUpDone = (order.orderStatus === 'PICKED_UP' || order.orderStatus === 'RETURN_APPROACHING' || order.orderStatus === 'RETURNED' || order.orderStatus === 'OVERDUE');
             const isReturnedDone = (order.orderStatus === 'RETURNED');
 
-            // Stepper CSS classes
             const step1Class = isReservedDone ? 'completed' : 'active';
             const step2Class = isReturnedDone ? 'completed' : (isPickedUpDone ? 'active' : '');
             const step3Class = isReturnedDone ? 'completed' : '';
 
-            // 7. Payment Balances
             const hasPendingBalance = (order.balancePending > 0);
             const hasLateFee = (order.lateFeeAmount > 0);
 
             return `
                         <div class="rental-card">
-                            <!-- Top Bar -->
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px;">
                                 <div style="display: flex; align-items: center; gap: 14px;">
                                     <img src="${order.productImage}" alt="${order.productName}" style="width: 58px; height: 58px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--border-color);">
@@ -216,7 +195,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 </div>
                             </div>
 
-                            <!-- 4. Lifecycle Stepper -->
                             <div class="lifecycle-stepper">
                                 <div class="lifecycle-line"></div>
                                 <div class="lifecycle-step ${step1Class}">
@@ -242,7 +220,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 </div>
                             </div>
 
-                            <!-- Schedule & Financial Details -->
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; font-size: 0.85rem;">
                                 <div>
                                     <span style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Rental Period</span>
@@ -266,7 +243,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 </div>
                             </div>
 
-                            <!-- Outstanding Alert (if any) -->
                             ${hasPendingBalance || hasLateFee ? `
                                 <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm); padding: 10px 14px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                                     <div>
@@ -283,27 +259,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 </div>
                             ` : ''}
 
-                            <!-- 6. Documents Action Row -->
                             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 14px; flex-wrap: wrap; gap: 10px;">
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                     <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Documents:</span>
                                     
-                                    <!-- Rental Contract -->
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="contract">
                                         📄 Rental Agreement
                                     </button>
                                     
-                                    <!-- Invoice -->
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="invoice">
                                         🧾 Tax Invoice
                                     </button>
                                     
-                                    <!-- Pickup Pass -->
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="pickupPass" ${order.availableDocuments?.pickupPass ? '' : 'disabled title="Available upon confirmation"'}>
                                         🎫 Handover Pass (${order.pickupDocumentId || 'Pending'})
                                     </button>
                                     
-                                    <!-- Return Slip -->
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="returnSlip" ${order.availableDocuments?.returnSlip ? '' : 'disabled title="Generated upon return inspection"'}>
                                         📋 Return Slip (${order.returnDocumentId || 'Pending'})
                                     </button>
@@ -320,7 +291,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     `;
         }).join('');
 
-        // Wire Document Viewers
         containerEl.querySelectorAll('.btn-view-doc').forEach(btn => {
             btn.addEventListener('click', () => {
                 const orderId = btn.getAttribute('data-id');
@@ -329,7 +299,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
-        // Wire Balance Payment
         containerEl.querySelectorAll('.btn-pay-balance').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const orderId = btn.getAttribute('data-id');
@@ -356,7 +325,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         });
 
-        // Wire Late Fee Payment
         containerEl.querySelectorAll('.btn-pay-latefee').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const orderId = btn.getAttribute('data-id');
@@ -384,9 +352,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
-    // -----------------------------------------------------------------
-    // 4. Document Viewer Modal Logic
-    // -----------------------------------------------------------------
     const docOverlay = document.getElementById('doc-modal-overlay');
     const docTitle = document.getElementById('doc-modal-title');
     const docSubtitle = document.getElementById('doc-modal-subtitle');
@@ -499,9 +464,6 @@ Settlement Status:  ${order.orderStatus === 'RETURNED' ? 'SETTLED & RESTOCKED' :
         if (e.target === docOverlay) docOverlay.classList.remove('active');
     });
 
-    // -----------------------------------------------------------------
-    // 5. Filter Tab Clicks
-    // -----------------------------------------------------------------
     document.querySelectorAll('.filter-tab').forEach(tab => {
         tab.addEventListener('click', () => {
             document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
@@ -511,13 +473,9 @@ Settlement Status:  ${order.orderStatus === 'RETURNED' ? 'SETTLED & RESTOCKED' :
         });
     });
 
-    // Search and Sort Listeners
     searchInput.addEventListener('input', renderRentals);
     sortSelect.addEventListener('change', renderRentals);
 
-    // -----------------------------------------------------------------
-    // 6. Return Reminder Lead Time Preference
-    // -----------------------------------------------------------------
     const reminderBtns = document.querySelectorAll('.reminder-lead-btn');
     const reminderFeedback = document.getElementById('reminder-feedback');
 
@@ -549,6 +507,5 @@ Settlement Status:  ${order.orderStatus === 'RETURNED' ? 'SETTLED & RESTOCKED' :
         });
     });
 
-    // Initial fetch
     fetchRentals();
 });

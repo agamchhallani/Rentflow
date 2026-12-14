@@ -1,8 +1,4 @@
 async function initProductPage() {
-            // -----------------------------------------------------------------
-            // 1. URL Route & Parameter Resolution
-            // -----------------------------------------------------------------
-            // Supports /product/:id (path parameter) and /product.html?id=:id (query parameter)
             const pathname = window.location.pathname;
             const pathParts = pathname.split('/').filter(Boolean);
             let productId = null;
@@ -21,9 +17,6 @@ async function initProductPage() {
             let calCurrentMonth = new Date().getMonth();
             let calCurrentYear = new Date().getFullYear();
 
-            // -----------------------------------------------------------------
-            // 2. Fetch Product Data from Existing Backend
-            // -----------------------------------------------------------------
             try {
                 const res = await fetch(`/api/products/${productId}`);
                 if (!res.ok) throw new Error("Product not found");
@@ -66,9 +59,6 @@ async function initProductPage() {
             if (loadingEl) loadingEl.style.display = 'none';
             if (contentEl) contentEl.style.display = 'block';
 
-            // -----------------------------------------------------------------
-            // 3. Render Product Information & Gallery
-            // -----------------------------------------------------------------
             document.title = `${product.name} • Rentique`;
             if (window.RentiqueSEO && typeof window.RentiqueSEO.setProductSchema === 'function') {
                 window.RentiqueSEO.setProductSchema(product);
@@ -85,7 +75,6 @@ async function initProductPage() {
             const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
             const safeUrl = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg') : (u || ''));
 
-            // Gallery Images
             const galleryImages = (product.gallery && product.gallery.length > 0)
                 ? product.gallery 
                 : [product.imageUrl || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'];
@@ -109,7 +98,6 @@ async function initProductPage() {
                 });
             });
 
-            // Multi-Unit Schedule Display (guarded)
             const hourlyEl = document.getElementById('rate-hourly');
             const dailyEl = document.getElementById('rate-daily');
             const weeklyEl = document.getElementById('rate-weekly');
@@ -121,7 +109,6 @@ async function initProductPage() {
             const sidebarUnitRateEl = document.getElementById('sidebar-unit-rate');
             if (sidebarUnitRateEl) sidebarUnitRateEl.innerText = `₹${(product.dailyRate || 3500).toLocaleString()}`;
 
-            // Technical Specifications Render
             const specsContainer = document.getElementById('specs-grid-container');
             const specs = product.specifications || [
                 { label: 'Category Tier', value: product.category },
@@ -136,7 +123,6 @@ async function initProductPage() {
                 </div>
             `).join('');
 
-            // Compatible Accessories Render
             const accessories = product.accessories || [];
             const accContainer = document.getElementById('accessories-list-container');
             if (accessories.length > 0) {
@@ -183,9 +169,6 @@ async function initProductPage() {
                 `;
             }
 
-            // -----------------------------------------------------------------
-            // 4. Rental Dates & Duration Engine (Delegated to RentiqueProductDates)
-            // -----------------------------------------------------------------
             const {
                 toDateInputValue,
                 parseLocalDate,
@@ -244,7 +227,6 @@ async function initProductPage() {
             const endDateInput = document.getElementById('input-end-date');
             const endTimeInput = document.getElementById('input-end-time');
 
-            // Ensure initial dates don't land on reserved dates
             if (getReservedStatus(initStart).isBlocked) {
                 initStart = getNextAvailableDate(initStart);
             }
@@ -284,7 +266,6 @@ async function initProductPage() {
                     btn.classList.toggle('active', bDays === curDays);
                 });
 
-                // Auto-sync schedule card and billing button if duration changed via preset/calendar
                 if (typeof syncPeriodFromDuration === 'function') {
                     syncPeriodFromDuration(curDays);
                 }
@@ -338,7 +319,6 @@ async function initProductPage() {
                 recalculateEstimate();
             }
 
-            // Duration Stepper & Preset Event Handlers
             document.getElementById('cal-duration-dec')?.addEventListener('click', () => setDesiredDuration(selectedDurationDays - 1));
             document.getElementById('cal-duration-inc')?.addEventListener('click', () => setDesiredDuration(selectedDurationDays + 1));
             document.getElementById('sidebar-duration-dec')?.addEventListener('click', () => setDesiredDuration(selectedDurationDays - 1));
@@ -351,9 +331,6 @@ async function initProductPage() {
                 });
             });
 
-            // -----------------------------------------------------------------
-            // 5. Quantity Stepper Controls
-            // -----------------------------------------------------------------
             const qtyDisplay = document.getElementById('qty-display');
             const btnDec = document.getElementById('qty-decrement-btn');
             const btnInc = document.getElementById('qty-increment-btn');
@@ -374,9 +351,6 @@ async function initProductPage() {
             btnInc.addEventListener('click', () => updateQty(1));
             btnDec.disabled = true;
 
-            // -----------------------------------------------------------------
-            // 6. Billing Period Selection & Interactive Multi-Unit Schedule Sync
-            // -----------------------------------------------------------------
             function updateBillingPeriodVisibility(curDays) {
                 const showWeekly = curDays > 7;
                 const weeklyBtn = document.querySelector('.billing-period-btn[data-period="weekly"]');
@@ -399,7 +373,6 @@ async function initProductPage() {
 
                 updateBillingPeriodVisibility(curDays);
 
-                // 1. Sync right-side billing period buttons
                 const billingButtons = document.querySelectorAll('.billing-period-btn');
                 billingButtons.forEach(btn => {
                     const match = btn.getAttribute('data-period') === period;
@@ -407,7 +380,6 @@ async function initProductPage() {
                     btn.classList.toggle('btn-secondary', !match);
                 });
 
-                // 2. Sync left-side Multi-Unit Pricing Schedule cards
                 document.querySelectorAll('.price-matrix-card').forEach(c => c.classList.remove('active'));
                 const targetCard = document.getElementById(`tier-${period}-card`);
                 if (targetCard) targetCard.classList.add('active');
@@ -436,7 +408,6 @@ async function initProductPage() {
                 selectBillingPeriod(target, false);
             }
 
-            // Bind click listeners on the right sidebar billing buttons (keeps dates unchanged)
             const billingButtons = document.querySelectorAll('.billing-period-btn');
             billingButtons.forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -445,7 +416,6 @@ async function initProductPage() {
                 });
             });
 
-            // Bind click and keyboard listeners on the Daily & Weekly schedule cards
             const tierCardMap = [
                 { id: 'tier-daily-card', period: 'daily' },
                 { id: 'tier-weekly-card', period: 'weekly' }
@@ -466,9 +436,6 @@ async function initProductPage() {
                 }
             });
 
-            // -----------------------------------------------------------------
-            // 7. Dynamic Pricing Calculator Engine
-            // -----------------------------------------------------------------
             const recalculateEstimate = async () => {
                 const sDate = startDateInput.value;
                 const sTime = startTimeInput.value || '10:00';
@@ -483,7 +450,6 @@ async function initProductPage() {
                     return;
                 }
 
-                // Validation: End must be after Start
                 if (endDateTime <= startDateTime) {
                     validationBox.style.display = 'block';
                     validationBox.style.background = 'rgba(239, 68, 68, 0.1)';
@@ -494,7 +460,6 @@ async function initProductPage() {
                     return;
                 }
 
-                // Validation 2: Anti-Overbooking Conflict with Reserved Dates / Turnaround Buffer
                 const conflictCheck = isRangeOverlappingReserved(startDateTime, endDateTime);
                 if (conflictCheck.overlap) {
                     validationBox.style.display = 'block';
@@ -513,7 +478,6 @@ async function initProductPage() {
                 validationBox.style.display = 'none';
                 document.getElementById('btn-continue-quotation').disabled = false;
 
-                // Check live conflict with backend
                 try {
                     const checkRes = await fetch('/api/products/check-availability', {
                         method: 'POST',
@@ -541,7 +505,6 @@ async function initProductPage() {
                     console.log("Availability check demo fallback active");
                 }
 
-                // Duration Calculation
                 const diffMs = endDateTime - startDateTime;
                 const diffHours = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60)));
                 const diffDays = Math.max(1, Math.ceil(diffHours / 24));
@@ -551,7 +514,6 @@ async function initProductPage() {
 
                 updateDurationUI();
 
-                // Base Rate depending on period
                 let baseRental = 0;
                 let discountPercent = 0;
                 let discountName = '';
@@ -560,7 +522,6 @@ async function initProductPage() {
                     const weeks = Math.max(1, Math.ceil(diffDays / 7));
                     baseRental = (product.weeklyRate || 18000) * weeks * selectedQuantity;
                 } else {
-                    // Daily with duration tier discounts (from MAIN_PLAN.md)
                     baseRental = (product.dailyRate || 3500) * diffDays * selectedQuantity;
 
                     if (diffDays >= 14) {
@@ -581,7 +542,6 @@ async function initProductPage() {
                 const discountAmount = Math.round(baseRental * (discountPercent / 100));
                 const discountedBase = baseRental - discountAmount;
 
-                // Accessories Total
                 let accessoriesSubtotal = 0;
                 let accCount = 0;
                 accessories.forEach(acc => {
@@ -595,11 +555,9 @@ async function initProductPage() {
                 const unitDeposit = product.securityDeposit || 5000;
                 const totalDeposit = unitDeposit * selectedQuantity;
 
-                // Net Totals
                 const netRentalTotal = discountedBase + accessoriesSubtotal;
                 const grandTotal = netRentalTotal + totalDeposit;
 
-                // Update UI Breakdown
                 document.getElementById('breakdown-base-label').innerText = 
                     `Base Equipment (${selectedQuantity} Unit${selectedQuantity > 1 ? 's' : ''} × ${diffDays} Days)`;
                 document.getElementById('breakdown-base-val').innerText = `₹${baseRental.toLocaleString()}`;
@@ -626,9 +584,6 @@ async function initProductPage() {
                 document.getElementById('breakdown-deposit-val').innerText = `₹${totalDeposit.toLocaleString()}`;
                 document.getElementById('breakdown-grand-total').innerText = `₹${grandTotal.toLocaleString()}`;
 
-                // -------------------------------------------------------------
-                // 6. AI / Deterministic Rate Optimizer Suggestions
-                // -------------------------------------------------------------
                 const aiBox = document.getElementById('ai-smart-recommendation-box');
                 const aiText = document.getElementById('ai-recommendation-text');
 
@@ -651,9 +606,6 @@ async function initProductPage() {
                 renderCalendar();
             };
 
-            // -----------------------------------------------------------------
-            // 8. Live Interactive Availability Calendar Component
-            // -----------------------------------------------------------------
             const calContainer = document.getElementById('calendar-days-container');
             const calTitle = document.getElementById('cal-month-title');
 
@@ -687,12 +639,10 @@ async function initProductPage() {
                     <div class="cal-day-header">Sa</div>
                 `;
 
-                // Blank days
                 for (let i = 0; i < firstDayIndex; i++) {
                     html += `<div></div>`;
                 }
 
-                // Days
                 for (let day = 1; day <= totalDays; day++) {
                     const thisDate = new Date(calCurrentYear, calCurrentMonth, day);
                     thisDate.setHours(0,0,0,0);
@@ -731,7 +681,6 @@ async function initProductPage() {
 
                 calContainer.innerHTML = html;
 
-                // Interactive Calendar Date Picking (Enforcing Device Today Min & Anti-Overbooking)
                 calContainer.querySelectorAll('.cal-day-cell').forEach(cell => {
                     cell.addEventListener('click', () => {
                         const day = parseInt(cell.getAttribute('data-day'), 10);
@@ -747,7 +696,6 @@ async function initProductPage() {
                             return;
                         }
 
-                        // 1. Direct block on clicking reserved or buffer date
                         const status = getReservedStatus(picked);
                         if (status.isBlocked) {
                             const dateStr = picked.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -760,7 +708,6 @@ async function initProductPage() {
                         }
 
                         if (calendarSelectionState === 'idle') {
-                            // Click 1: Pick start date & apply currently chosen duration window
                             calendarPendingStart = picked;
                             calendarSelectionState = 'pending_end';
                             startDateInput.value = toDateInputValue(picked);
@@ -768,7 +715,6 @@ async function initProductPage() {
                             let newEnd = new Date(picked);
                             newEnd.setDate(picked.getDate() + (selectedDurationDays - 1));
 
-                            // If default window overlaps reserved dates, clamp before reserved date
                             const conflict = isRangeOverlappingReserved(picked, newEnd);
                             if (conflict.overlap) {
                                 const maxAllowedEnd = new Date(conflict.blockedDate);
@@ -793,9 +739,7 @@ async function initProductPage() {
                             endDateInput.value = toDateInputValue(newEnd);
                             recalculateEstimate();
                         } else {
-                            // Click 2: Complete custom range
                             if (picked >= calendarPendingStart) {
-                                // Check if custom range spans across any reserved date
                                 const rangeConflict = isRangeOverlappingReserved(calendarPendingStart, picked);
                                 if (rangeConflict.overlap) {
                                     const blockedStr = rangeConflict.blockedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -823,7 +767,6 @@ async function initProductPage() {
                                 updateDurationUI();
                                 recalculateEstimate();
                             } else {
-                                // Clicked earlier date: make it the new start date!
                                 calendarPendingStart = picked;
                                 startDateInput.value = toDateInputValue(picked);
                                 let newEnd = new Date(picked);
@@ -849,7 +792,6 @@ async function initProductPage() {
                         }
                     });
 
-                    // Hover range preview while picking return date with conflict warning
                     cell.addEventListener('mouseenter', () => {
                         if (calendarSelectionState === 'pending_end' && calendarPendingStart) {
                             const day = parseInt(cell.getAttribute('data-day'), 10);
@@ -933,9 +875,6 @@ async function initProductPage() {
                 setTimeout(() => { btn.innerText = '↻ Refresh Live Availability'; }, 1500);
             });
 
-            // -----------------------------------------------------------------
-            // 9. Quotation Modal Trigger (Phase 3 Integration Readiness)
-            // -----------------------------------------------------------------
             const quoteOverlay = document.getElementById('quotation-summary-overlay');
             const btnContinue = document.getElementById('btn-continue-quotation');
             const closeQuoteModal = document.getElementById('close-quote-modal');
@@ -965,7 +904,6 @@ async function initProductPage() {
                 document.getElementById('modal-total').innerText = 
                     document.getElementById('breakdown-grand-total').innerText;
 
-                // Save draft quotation state to sessionStorage without altering inventory
                 sessionStorage.setItem('rentflow_active_quotation', JSON.stringify({
                     productId: product.id,
                     productName: product.name,
@@ -1006,7 +944,6 @@ async function initProductPage() {
                 });
             });
 
-            // Initial calculation & UI synchronization
             updateDurationUI();
             recalculateEstimate();
         }

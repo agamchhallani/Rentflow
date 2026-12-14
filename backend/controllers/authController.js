@@ -16,14 +16,12 @@ const MAX_OTP_ATTEMPTS = 5;
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = 30 * 1000;
 
-// Multi-OTP cache per identifier: cleanIdentifier -> Array of { otp, otpHash, expiresAt }
 // Supports out-of-order emails so that if a user requests OTP twice, both remain valid until consumed!
 const otpCache = new Map();
 const otpAttemptsMap = new Map(); // cleanIdentifier -> failed attempt count
 const otpCooldowns = new Map(); // cleanIdentifier -> last dispatch timestamp
 const appwritePendingTokens = new Map(); // userId -> { identifier, channel, expiresAt }
 
-// Emails/phones verified via /api/auth/verify-otp before submitting /api/auth/register
 const verifiedOtpEmails = new Map();
 
 // Pending Google registrations map: email -> { email, name, role, picture, googleId, expiresAt }
@@ -179,7 +177,6 @@ async function sendOtp(req, res, next) {
       });
     }
 
-    // Enforce per-identifier resend cooldown
     const now = Date.now();
     const lastSentAt = otpCooldowns.get(cleanIdentifier);
     if (lastSentAt && (now - lastSentAt) < OTP_COOLDOWN_MS) {
@@ -194,7 +191,6 @@ async function sendOtp(req, res, next) {
     otpCooldowns.set(cleanIdentifier, now);
     otpAttemptsMap.delete(cleanIdentifier);
 
-    // Optional Appwrite OTP mode when requested and configured
     if (req.body?.provider === 'appwrite' && isAppwriteConfigured()) {
       const tokenInfo = await createAppwriteEmailToken(cleanIdentifier);
       appwritePendingTokens.set(tokenInfo.userId, {
@@ -215,16 +211,13 @@ async function sendOtp(req, res, next) {
       });
     }
 
-    // 1. Generate 6-digit numeric OTP
     const otp = String(crypto.randomInt(100000, 999999));
     const otpHash = await bcrypt.hash(otp, 10);
     const expiresAt = now + OTP_TTL_MS; // 10 minutes
 
-    // 2. Save in multi-OTP in-memory cache (sliding window of valid OTPs)
     let currentList = otpCache.get(cleanIdentifier) || [];
     if (!Array.isArray(currentList)) currentList = [currentList];
 
-    // Filter out expired ones and keep at most the latest 3 active OTPs
     currentList = currentList.filter(o => o.expiresAt > now);
     currentList.push({ otpHash, expiresAt });
     if (currentList.length > 3) currentList = currentList.slice(-3);
@@ -251,7 +244,6 @@ async function sendOtp(req, res, next) {
 
     logger.info(`🔑 6-digit OTP Generated for ${cleanIdentifier}: [${otp}] (Active pool count: ${currentList.length})`);
 
-    // 4. Dispatch OTP via Email (Gmail SMTP)
     logger.info(`📨 Initiating real email delivery to ${cleanIdentifier}...`);
     const deliveryStatus = await sendOtpEmail(cleanIdentifier, otp);
     const deliveryMessage = deliveryStatus.success
@@ -325,10 +317,8 @@ async function verifyOtp(req, res, next) {
 
     let user = check.user;
 
-    // Mark email/identifier as OTP-verified for upcoming /api/auth/register completion
     verifiedOtpEmails.set(cleanIdentifier, Date.now() + 15 * 60 * 1000);
 
-    // Prepare user object for JWT session & officially register verified user
     if (!user) {
       const pending = pendingGoogleRegistrations.get(cleanIdentifier);
       const cleanName = pending?.name || cleanIdentifier.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ') || 'Rentique Member';
@@ -366,7 +356,6 @@ async function verifyOtp(req, res, next) {
       if (pending) pendingGoogleRegistrations.delete(cleanIdentifier);
     }
 
-    // Issue JWT
     const payload = {
       userId: user._id,
       email: user.email,
@@ -481,7 +470,6 @@ async function register(req, res, next) {
     const cleanPhone = (phone && typeof phone === 'string' && phone.trim()) ? phone.trim() : '+91 98765 43210';
     const cleanRole = 'CUSTOMER';
 
-    // Verify OTP if supplied with registration, or honor prior /api/auth/verify-otp confirmation
     let isEmailVerified = false;
     const preVerifiedExpiry = verifiedOtpEmails.get(cleanEmail);
     if (preVerifiedExpiry && preVerifiedExpiry > Date.now()) {
@@ -517,7 +505,6 @@ async function register(req, res, next) {
         });
       }
       if (existingUser) {
-        // Upgrade OTP-only user with password and full profile
         existingUser.passwordHash = passwordHash;
         existingUser.name = cleanName;
         existingUser.phone = cleanPhone;
@@ -559,7 +546,6 @@ async function register(req, res, next) {
       memoryUsers.set(cleanEmail, user);
     }
 
-    // Issue JWT token
     const payload = {
       userId: user._id,
       email: user.email,
@@ -640,7 +626,6 @@ async function login(req, res, next) {
       });
     }
 
-    // Issue JWT token
     const payload = {
       userId: user._id,
       email: user.email,
@@ -684,7 +669,6 @@ async function googleAuth(req, res, next) {
     let userPicture = picture || '';
     let googleId = '';
 
-    // 1. If Google Credential JWT is provided (from Google GIS button or One-Tap)
     if (credential && typeof credential === 'string') {
       let parsedPayload = null;
       try {
@@ -795,7 +779,6 @@ async function googleAuth(req, res, next) {
 
     let existingUser = null;
 
-    // 5. Check MongoDB database for existing registered user
     if (User.db && User.db.readyState === 1) {
       try {
         existingUser = await User.findOne({ email: userEmail });
@@ -809,7 +792,6 @@ async function googleAuth(req, res, next) {
       existingUser = memoryUsers.get(userEmail);
     }
 
-    // 7. If user is new, register user in database
     if (!existingUser) {
       logger.info(`✨ Registering new Google user via verified OTP: ${userEmail} (${cleanRole})`);
       if (User.db && User.db.readyState === 1) {
@@ -842,7 +824,6 @@ async function googleAuth(req, res, next) {
       }
     }
 
-    // 8. Mark verified
     if (User.db && User.db.readyState === 1 && !existingUser.isEmailVerified) {
       try {
         existingUser.isEmailVerified = true;
@@ -922,7 +903,6 @@ async function verifyGoogleOtp(req, res, next) {
       });
     }
 
-    // Retrieve pending registration profile
     const pending = pendingGoogleRegistrations.get(targetEmail) || {};
     const userName = pending.name || targetEmail.split('@')[0];
     const userRole = 'CUSTOMER';
@@ -930,7 +910,6 @@ async function verifyGoogleOtp(req, res, next) {
 
     let user = null;
 
-    // Register user in MongoDB if available
     if (User.db && User.db.readyState === 1) {
       try {
         user = await User.findOne({ email: targetEmail });
@@ -971,7 +950,6 @@ async function verifyGoogleOtp(req, res, next) {
 
     pendingGoogleRegistrations.delete(targetEmail);
 
-    // Issue JWT session token
     const tokenPayload = {
       userId: user._id,
       email: user.email,

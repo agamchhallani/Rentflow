@@ -1,7 +1,6 @@
 let selectedRole = 'renter';
         let googleClientId = '';
 
-        // Toggle password show/hide visibility
         function togglePasswordVisibility(inputId, btn) {
             const input = document.getElementById(inputId);
             if (!input) return;
@@ -98,9 +97,6 @@ let selectedRole = 'renter';
             }
         }
 
-        // =========================================================================
-        // DIRECT GOOGLE AUTHENTICATION SYSTEM
-        // =========================================================================
 
         async function initGoogleIdentity() {
             function renderGoogleButton(clientId) {
@@ -135,12 +131,10 @@ let selectedRole = 'renter';
                         }
                     }
 
-                    // Prompt Google One-Tap
                     google.accounts.id.prompt();
                 }
             }
 
-            // Attempt immediate render with configured Client ID
             if (window.google && google.accounts && google.accounts.id) {
                 renderGoogleButton(googleClientId);
             } else {
@@ -149,7 +143,6 @@ let selectedRole = 'renter';
                 });
             }
 
-            // Sync with backend /api/auth/google/config
             try {
                 const res = await fetch('/api/auth/google/config');
                 if (res.ok) {
@@ -164,16 +157,11 @@ let selectedRole = 'renter';
             }
         }
 
-        // Handle token from real Google Identity Services (GIS)
         async function handleGoogleCredentialResponse(response) {
             if (!response || !response.credential) return;
             await executeGoogleLogin({ credential: response.credential });
         }
 
-        // =========================================================================
-        // REAL GOOGLE AUTHENTICATION SYSTEM
-        // Uses official Google Identity Services in browser - Zero simulated OTP
-        // =========================================================================
 
         async function triggerDirectGoogleLogin() {
             hideAlerts();
@@ -353,7 +341,6 @@ let selectedRole = 'renter';
 
                 showGoogleModalSuccess(`✓ OTP Verified! Welcome, ${data.user?.name || 'User'}.`);
 
-                // Store authentication session
                 if (data.token) {
                     localStorage.setItem('rentique_token', data.token);
                     localStorage.setItem('rentflow_token', data.token);
@@ -379,10 +366,8 @@ let selectedRole = 'renter';
                     if (redirectTarget) {
                         window.location.href = redirectTarget;
                     } else if (selectedRole === 'owner') {
-                        // User explicitly selected Owner / Partner portal login
                         window.location.href = (userRole === 'admin') ? 'admin.html' : 'dashboard.html';
                     } else {
-                        // Standard Renter / Buyer Portal: Always go to the Rental Portal!
                         window.location.href = 'products.html';
                     }
                 }, 600);
@@ -481,7 +466,6 @@ let selectedRole = 'renter';
 
                 showSuccess(`✓ Google login successful! Welcome, ${data.user?.name || 'User'}.`);
 
-                // Save authentication session in browser
                 if (data.token) {
                     localStorage.setItem('rentique_token', data.token);
                     localStorage.setItem('rentflow_token', data.token);
@@ -501,17 +485,14 @@ let selectedRole = 'renter';
                     localStorage.setItem('rentique_avatar', data.user.picture);
                 }
 
-                // Handle Redirect
                 const redirectTarget = getSafeRedirectTarget();
 
                 setTimeout(() => {
                     if (redirectTarget) {
                         window.location.href = redirectTarget;
                     } else if (selectedRole === 'owner') {
-                        // User explicitly selected Owner / Partner portal login
                         window.location.href = (userRole === 'admin') ? 'admin.html' : 'dashboard.html';
                     } else {
-                        // Standard Renter / Buyer Portal: Always go to the Rental Portal!
                         window.location.href = 'products.html';
                     }
                 }, 600);
@@ -523,9 +504,6 @@ let selectedRole = 'renter';
             }
         }
 
-        // =========================================================================
-        // STANDARD PASSWORD LOGIN
-        // =========================================================================
 
         async function handlePasswordLogin() {
             hideAlerts();
@@ -558,7 +536,6 @@ let selectedRole = 'renter';
 
                 showSuccess("Login successful! Redirecting to your workspace...");
 
-                // Save authentication session
                 if (data.token) {
                     localStorage.setItem('rentique_token', data.token);
                     localStorage.setItem('rentflow_token', data.token);
@@ -574,17 +551,14 @@ let selectedRole = 'renter';
                 localStorage.setItem('rentflow_user', userEmail);
                 localStorage.setItem('rentflow_role', userRole);
 
-                // Handle Redirect
                 const redirectTarget = getSafeRedirectTarget();
 
                 setTimeout(() => {
                     if (redirectTarget) {
                         window.location.href = redirectTarget;
                     } else if (selectedRole === 'owner') {
-                        // User explicitly selected Owner / Partner portal login
                         window.location.href = (userRole === 'admin') ? 'admin.html' : 'dashboard.html';
                     } else {
-                        // Standard Renter / Buyer Portal: Always go to the Rental Portal!
                         window.location.href = 'products.html';
                     }
                 }, 800);
@@ -596,7 +570,6 @@ let selectedRole = 'renter';
             }
         }
 
-        // Initialize Google API and browser credential detection when window loads
         window.addEventListener('DOMContentLoaded', () => {
             initGoogleIdentity();
 
@@ -611,9 +584,6 @@ let selectedRole = 'renter';
             }
         });
 
-        // =========================================================================
-        // FORGOT / RESET PASSWORD VIA OTP
-        // =========================================================================
         function openForgotPasswordModal() {
             const modal = document.getElementById('forgot-password-modal');
             const loginEmail = (document.getElementById('login-email')?.value || '').trim();

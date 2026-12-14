@@ -11,14 +11,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     
-    <!-- Chart.js for High-Precision Rental Visualizations -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/admin-reports.css">
 </head>
 <body>
 
-    <!-- Admin Navigation (Reusable Master Component) -->
     <nav class="navbar">
         <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
             <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
@@ -47,10 +45,8 @@
         </div>
     </nav>
 
-    <!-- Main Container -->
     <main class="admin-page-container">
 
-        <!-- Top Header & Controls -->
         <div class="admin-header-flex">
             <div>
                 <span class="admin-nav-badge">EXECUTIVE INTELLIGENCE • PAGE 8</span>
@@ -70,7 +66,6 @@
             </div>
         </div>
 
-        <!-- Filter Controls Toolbar -->
         <div class="toolbar-panel">
             <div class="toolbar-row">
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -85,7 +80,6 @@
                         <button class="period-btn" onclick="selectPeriod('custom', this)">Custom Date Range</button>
                     </div>
 
-                    <!-- Custom Date Input Pickers -->
                     <div id="custom-date-box" class="custom-date-container">
                         <input type="date" id="custom-start-date" class="filter-select" style="padding: 5px 10px;">
                         <span style="font-size: 0.8rem; color: var(--text-muted);">to</span>
@@ -96,7 +90,6 @@
                     </div>
                 </div>
 
-                <!-- Secondary Category & Segment Filters -->
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <select id="filter-category" class="filter-select" onchange="applySecondaryFilters()">
                         <option value="ALL">All Categories</option>
@@ -121,9 +114,7 @@
             </div>
         </div>
 
-        <!-- SECTION 3: 6 Key Performance Indicators (Live Computed) -->
         <div class="summary-grid" id="kpi-cards-grid">
-            <!-- 1. Total Rental Revenue -->
             <div class="summary-card">
                 <div>
                     <div class="summary-card-label">
@@ -138,7 +129,6 @@
                 </div>
             </div>
 
-            <!-- 2. Total Bookings -->
             <div class="summary-card">
                 <div>
                     <div class="summary-card-label">
@@ -153,7 +143,6 @@
                 </div>
             </div>
 
-            <!-- 3. Active Rentals -->
             <div class="summary-card">
                 <div>
                     <div class="summary-card-label">
@@ -168,7 +157,6 @@
                 </div>
             </div>
 
-            <!-- 4. Equipment Utilization -->
             <div class="summary-card">
                 <div>
                     <div class="summary-card-label">
@@ -183,7 +171,6 @@
                 </div>
             </div>
 
-            <!-- 5. Average Rental Value -->
             <div class="summary-card">
                 <div>
                     <div class="summary-card-label">
@@ -198,7 +185,6 @@
                 </div>
             </div>
 
-            <!-- 6. Overdue Rentals -->
             <div class="summary-card">
                 <div>
                     <div class="summary-card-label">
@@ -214,9 +200,7 @@
             </div>
         </div>
 
-        <!-- SECTION 4: Revenue Analytics & Trends -->
         <div class="charts-grid-2">
-            <!-- Line/Bar Chart: Revenue Over Time -->
             <div class="chart-card">
                 <div class="chart-header">
                     <div>
@@ -235,7 +219,6 @@
                 </div>
             </div>
 
-            <!-- Doughnut Chart: Revenue by Customer Segment -->
             <div class="chart-card">
                 <div class="chart-header">
                     <div>
@@ -254,7 +237,6 @@
             </div>
         </div>
 
-        <!-- SECTION 5: Most Rented Equipment Leaderboard -->
         <div class="admin-header-flex" style="margin-bottom: 1rem;">
             <div>
                 <h2 style="font-size: 1.4rem; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px;">
@@ -288,9 +270,7 @@
             </table>
         </div>
 
-        <!-- SECTION 6: Equipment Fleet Utilization & Category Health -->
         <div class="charts-grid-2" style="margin-bottom: 2.5rem;">
-            <!-- Fleet Status Distribution -->
             <div class="chart-card">
                 <div class="chart-header">
                     <div>
@@ -340,7 +320,6 @@
                 </div>
             </div>
 
-            <!-- Category Utilization Progress Card -->
             <div class="chart-card">
                 <div class="chart-header">
                     <div>
@@ -354,12 +333,10 @@
                 </div>
 
                 <div id="category-utilization-list" style="display: flex; flex-direction: column; gap: 14px; justify-content: center; height: 100%;">
-                    <!-- Dynamically injected bars -->
                 </div>
             </div>
         </div>
 
-        <!-- SECTION 7: Top Customers & Client Loyalty -->
         <div class="admin-header-flex" style="margin-bottom: 1rem;">
             <div>
                 <h2 style="font-size: 1.4rem; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px;">
@@ -397,7 +374,6 @@
             </table>
         </div>
 
-        <!-- SECTION 8: Booking & Operations Quick Nav Hub -->
         <div class="admin-header-flex" style="margin-bottom: 1rem;">
             <div>
                 <h2 style="font-size: 1.4rem; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px;">
@@ -459,7 +435,6 @@
             </div>
         </div>
 
-        <!-- SECTION 9: Revenue Breakdown Definitions Card -->
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2.5rem; box-shadow: var(--shadow-sm);">
             <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
                 <span>💡</span> Accounting & Financial Metric Standards
@@ -479,7 +454,6 @@
 
     </main>
 
-    <!-- EXPORT REPORT MODAL -->
     <div id="modal-export" class="modal-backdrop">
         <div class="modal-card">
             <div class="modal-header">
@@ -491,7 +465,6 @@
                 Select your preferred format to export filtered rental operations, financial ledgers, and inventory data.
             </p>
 
-            <!-- Option 1: CSV Ledger -->
             <div class="export-option-card" onclick="downloadCsvExport()">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <span style="font-size: 1.5rem;">📄</span>
@@ -503,7 +476,6 @@
                 <span class="btn btn-primary" style="padding: 4px 10px; font-size: 0.75rem;">Download</span>
             </div>
 
-            <!-- Option 2: JSON Analytics -->
             <div class="export-option-card" onclick="downloadJsonExport()">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <span style="font-size: 1.5rem;">📊</span>
@@ -515,7 +487,6 @@
                 <span class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">Export JSON</span>
             </div>
 
-            <!-- Option 3: Executive Printable PDF -->
             <div class="export-option-card" onclick="printExecutiveReport()">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <span style="font-size: 1.5rem;">🖨️</span>
@@ -533,9 +504,7 @@
         </div>
     </div>
 
-    <!-- JAVASCRIPT STATE ENGINE -->
 
-    <!-- Luxury Admin Footer -->
     <footer class="footer" style="margin-top: 4rem;">
         <div class="footer-content">
             <div class="footer-brand">

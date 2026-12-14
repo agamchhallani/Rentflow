@@ -3,13 +3,9 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Prevent double initialization
     if (window.RentiqueScriptInitialized) return;
     window.RentiqueScriptInitialized = true;
 
-    // -------------------------------------------------------------------------
-    // 1. Dynamic Auth Modal Injection (Rentique Gold Edition)
-    // -------------------------------------------------------------------------
     const modalHTML = `
         <div id="auth-overlay" class="modal-overlay">
             <div class="auth-modal" style="text-align: center;">
@@ -27,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h2 id="auth-title" style="margin-bottom: 8px; font-size: 1.65rem; font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em;">Log in to Rentique</h2>
                 <p id="auth-subtitle" style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.92rem;">Enter your email address to receive an instant OTP.</p>
                 
-                <!-- Step 1: Login -->
                 <div id="auth-step-1">
                     <input type="email" class="auth-input" id="auth-identifier" placeholder="Email Address (e.g., member@rentique.com)" autocomplete="username">
                     <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 6px;" id="login-continue">Continue →</button>
@@ -36,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     </p>
                 </div>
 
-                <!-- Step 1b: Sign-up Flow -->
                 <div id="auth-signup" style="display: none;">
                     <input type="text" class="auth-input" id="auth-name" placeholder="Full Legal Name" autocomplete="name">
                     <input type="email" class="auth-input" id="auth-new-identifier" placeholder="Email Address (e.g., member@rentique.com)" autocomplete="email">
@@ -46,7 +40,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     </p>
                 </div>
 
-                <!-- Step 2: OTP Verification -->
                 <div id="auth-step-2" style="display: none;">
                     <div id="otp-helper-container" style="display: none;" class="otp-helper-card">
                         <div>
@@ -83,9 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const otpCodePreview = document.getElementById('otp-code-preview');
     const btnAutofillOtp = document.getElementById('btn-autofill-otp');
 
-    // -------------------------------------------------------------------------
-    // 2. Role Toggle Logic (User vs Seller sliding pill)
-    // -------------------------------------------------------------------------
     const btnUser = document.getElementById('btn-user');
     const btnSeller = document.getElementById('btn-seller');
     const roleSlider = document.getElementById('role-slider');
@@ -111,16 +101,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnUser) btnUser.addEventListener('click', () => setRole('user'));
     if (btnSeller) btnSeller.addEventListener('click', () => setRole('seller'));
 
-    // -------------------------------------------------------------------------
-    // 3. User Profile State in Navbar & Owner Portal Role Guard
-    // -------------------------------------------------------------------------
     const updateNavbarAuthStatus = () => {
         const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
         const userName = localStorage.getItem('rentique_user_name') || (user ? user.split('@')[0] : 'Member');
         const role = (localStorage.getItem('rentique_role') || localStorage.getItem('rentflow_role') || 'user').toLowerCase();
         const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin'));
 
-        // Synchronize auth and owner classes on html and body for immediate CSS activation
         if (user) {
             document.documentElement.classList.add('is-authenticated', 'user-logged-in');
             document.body.classList.add('is-authenticated', 'user-logged-in');
@@ -137,7 +123,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.classList.remove('is-owner');
         }
 
-        // Toggle Owner-Only items in all navbar links ("Demand Radar", "Owner Portal", "Operations")
         document.querySelectorAll('.nav-links li').forEach(li => {
             const link = li.querySelector('a');
             if (!link) return;
@@ -153,7 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Globally guarantee all login/signup buttons are completely removed and hidden when logged in
         document.querySelectorAll('#navbar-login-btn, #navbar-signup-btn').forEach(btn => {
             if (user) {
                 btn.style.setProperty('display', 'none', 'important');
@@ -165,25 +149,21 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Update nav-actions buttons & user profile menu
         document.querySelectorAll('.nav-actions').forEach(nav => {
             const authBtns = Array.from(nav.querySelectorAll('button, a')).filter(b =>
                 b.id === 'navbar-login-btn' || b.id === 'navbar-signup-btn' ||
                 b.innerText.trim() === 'Log in' || b.innerText.trim() === 'Sign in' || b.innerText.trim() === 'Sign up'
             );
 
-            // Remove any pre-existing profile menu to re-render cleanly
             const existingMenu = nav.querySelector('#nav-user-menu-container');
             if (existingMenu) existingMenu.remove();
 
             if (!user) {
-                // User is logged out -> Show Log in and Sign up buttons
                 authBtns.forEach(b => {
                     b.style.removeProperty('display');
                     b.classList.remove('hidden');
                 });
             } else {
-                // User is logged in -> Remove Log in / Sign up buttons
                 authBtns.forEach(b => {
                     b.style.setProperty('display', 'none', 'important');
                     b.classList.add('hidden');
@@ -208,7 +188,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         </button>
 
                         <div class="user-profile-dropdown" id="nav-profile-dropdown">
-                            <!-- User Account Details -->
                             <div style="padding: 12px 18px 10px; border-bottom: 1px solid var(--border-color, rgba(197, 161, 90, 0.25)); margin-bottom: 6px;">
                                 <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); line-height: 1.2;">${esc(userName)}</div>
                                 <div style="font-size: 0.76rem; color: var(--text-muted); word-break: break-all; margin-top: 2px;">${esc(user)}</div>
@@ -217,9 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </div>
                             </div>
 
-                            <!-- Options List -->
                             <div style="padding: 4px 0;">
-                                <!-- 1. Theme Toggle Option (Working) -->
                                 <button type="button" class="profile-menu-item" id="menu-btn-theme" title="Toggle Light and Dark Theme">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span id="menu-theme-icon" style="font-size: 1.05rem;">${isDark ? '🌙' : '☀️'}</span>
@@ -228,7 +205,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <span id="menu-theme-badge" style="font-size: 0.72rem; font-weight: 700; color: var(--gold-600); background: rgba(212,175,55,0.12); padding: 2px 8px; border-radius: 10px;">${isDark ? 'Dark' : 'Light'}</span>
                                 </button>
 
-                                <!-- 2. Analysis Option (Working) -->
                                 <a href="${isOwner ? 'demand-radar.html' : 'my-rentals.html'}" class="profile-menu-item" id="menu-btn-analysis" title="${isOwner ? 'AI Demand Radar & Market Analysis' : 'My Rentals & Usage Analytics'}">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.05rem;">📊</span>
@@ -238,7 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </a>
 
                                 ${isOwner ? `
-                                <!-- 3. Owner Fleet Portal (Working for Owner) -->
                                 <a href="dashboard.html" class="profile-menu-item" id="menu-btn-owner-portal" title="Manage listed equipment, returns & payouts">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.05rem;">👑</span>
@@ -247,7 +222,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <span style="font-size: 0.72rem; color: var(--gold-600); font-weight: 700;">Manage ↗</span>
                                 </a>
 
-                                <!-- 3b. Seller & Fleet Console (Owner & Admin) -->
                                 <a href="admin.html" class="profile-menu-item" id="menu-btn-admin-console" title="Seller & Fleet Management Console">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.05rem;">🚚</span>
@@ -256,7 +230,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <span style="font-size: 0.72rem; color: var(--gold-600); font-weight: 700;">Console ↗</span>
                                 </a>
 
-                                <!-- 3c. Executive Financial Reports (Working for Owner) -->
                                 <a href="admin-reports.html" class="profile-menu-item" id="menu-btn-reports" title="Executive Financial & Payout Reports">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.05rem;">📈</span>
@@ -265,7 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <span style="font-size: 0.72rem; color: var(--gold-600); font-weight: 700;">Reports ↗</span>
                                 </a>
                                 ` : `
-                                <!-- 3d. List Item Opportunity for Renter -->
                                 <a href="list-item.html" class="profile-menu-item" id="menu-btn-list-item" title="Monetize equipment as an owner">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.05rem;">✨</span>
@@ -277,7 +249,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                                 <div style="height: 1px; background: var(--border-color, rgba(197, 161, 90, 0.25)); margin: 6px 0;"></div>
 
-                                <!-- 4. Logout Option (Working) -->
                                 <button type="button" class="profile-menu-item logout-item" id="menu-btn-logout" title="Sign out of Rentique">
                                     <span style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.05rem;">🚪</span>
@@ -292,7 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 nav.insertAdjacentHTML('beforeend', profileMenuHTML);
 
-                // Setup Dropdown Interactive Listeners
                 const profileBtn = nav.querySelector('#nav-user-profile-btn');
                 const dropdownMenu = nav.querySelector('#nav-profile-dropdown');
                 const themeBtn = nav.querySelector('#menu-btn-theme');
@@ -307,7 +277,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
 
-                // Theme Toggle from Dropdown
                 if (themeBtn) {
                     themeBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -316,19 +285,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         localStorage.setItem('rentique_theme', isNowDark ? 'dark' : 'light');
                         localStorage.setItem('rentflow_theme', isNowDark ? 'dark' : 'light');
 
-                        // Update dropdown theme item
                         const icon = document.getElementById('menu-theme-icon');
                         const badge = document.getElementById('menu-theme-badge');
                         if (icon) icon.innerText = isNowDark ? '🌙' : '☀️';
                         if (badge) badge.innerText = isNowDark ? 'Dark' : 'Light';
 
-                        // Update main navbar theme button if present
                         const mainThemeBtn = document.getElementById('theme-toggle');
                         if (mainThemeBtn) mainThemeBtn.innerText = isNowDark ? '🌙' : '☀️';
                     });
                 }
 
-                // Logout Handler
                 if (logoutBtn) {
                     logoutBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -341,11 +307,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         localStorage.removeItem('rentflow_role');
                         localStorage.removeItem('rentflow_token');
 
-                        // Reset owner styling
                         document.documentElement.classList.remove('is-owner');
                         document.body.classList.remove('is-owner');
 
-                        // Re-run navbar update
                         updateNavbarAuthStatus();
 
                         // If user is currently on an owner-only or restricted page, redirect to index
@@ -361,7 +325,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
         if (!e.target.closest('#nav-user-menu-container')) {
             document.querySelectorAll('#nav-profile-dropdown').forEach(dd => dd.classList.remove('open'));
@@ -371,9 +334,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateNavbarAuthStatus();
 
-    // -------------------------------------------------------------------------
-    // 4. Modal Open & Close Triggers
-    // -------------------------------------------------------------------------
     const openModal = () => {
         if (step1) step1.style.display = 'block';
         if (step2) step2.style.display = 'none';
@@ -382,7 +342,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (authOverlay) authOverlay.classList.add('active');
     };
 
-    // Only intercept specific triggers with data-open-auth-modal="true" or #bento-test-auth
     document.querySelectorAll('[data-open-auth-modal="true"], #bento-test-auth').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
@@ -427,9 +386,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // -------------------------------------------------------------------------
-    // 5. OTP Dispatch & Verification
-    // -------------------------------------------------------------------------
     let lastGeneratedOtp = '';
 
     const handleSendOtp = async (identifier) => {
@@ -451,7 +407,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (signupStep) signupStep.style.display = 'none';
             if (step2) step2.style.display = 'block';
 
-            // Show test OTP helper only when preview/simulated code is provided
             if (otpHelperContainer && otpCodePreview) {
                 if (lastGeneratedOtp) {
                     otpCodePreview.innerText = lastGeneratedOtp;
@@ -464,7 +419,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const fb = document.getElementById('auth-otp-feedback');
             if (fb) fb.style.display = 'none';
 
-            // Live OTP expiry countdown
             const expiryEl = document.getElementById('otp-expiry-timer');
             let remainingSec = Number(data.expiresInSeconds || 600);
             if (window._rentiqueOtpExpiryTimer) clearInterval(window._rentiqueOtpExpiryTimer);
@@ -481,7 +435,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (remainingSec <= 0) clearInterval(window._rentiqueOtpExpiryTimer);
             }, 1000);
 
-            // 30s Resend Cooldown
             const rBtn = document.getElementById('resend-otp-btn');
             if (rBtn) {
                 let cd = 30;
@@ -502,7 +455,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 1000);
             }
 
-            // Focus OTP field
             const otpInput = document.getElementById('auth-otp');
             if (otpInput) otpInput.focus();
         } catch (err) {
@@ -599,11 +551,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (window._rentiqueResendTimer) clearInterval(window._rentiqueResendTimer);
                     updateNavbarAuthStatus();
 
-                    // Clear fields
                     document.getElementById('auth-otp').value = '';
                     document.getElementById('auth-identifier').value = '';
 
-                    // Subtle feedback
                     setTimeout(() => {
                         alert(`Welcome to Rentique, ${identifier}! You are logged in as a ${currentRole.toUpperCase()}.`);
                     }, 100);
@@ -623,9 +573,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // -------------------------------------------------------------------------
-    // 6. Theme Toggle (Warm Ivory Default <-> Obsidian & Gold)
-    // -------------------------------------------------------------------------
     const themeToggleBtn = document.getElementById('theme-toggle');
     const savedTheme = localStorage.getItem('rentique_theme') || localStorage.getItem('rentflow_theme');
 
@@ -647,9 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // -------------------------------------------------------------------------
-    // 10. Navbar Glass Scroll Elevation
-    // -------------------------------------------------------------------------
     window.addEventListener('scroll', () => {
         const navbar = document.querySelector('.navbar');
         if (navbar) {

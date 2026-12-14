@@ -1,27 +1,11 @@
-/**
- * RentFlow Unified Rental Management & GenAI Platform
- * AI Rental Copilot • Neural Gear Concierge (Client-Side Intelligence Engine)
- * 
- * Features:
- * - Deterministic Natural Language Understanding (NLU) matching engine
- * - 6 Core Demonstration Prompts + Keyword/Intent Extractor
- * - Contextual Awareness (Product Configurator, Checkout, Reports, Storefront)
- * - Interactive Product Recommendation Cards & Comparison Sheets
- * - Floating Launcher FAB with Smooth Micro-Transitions
- * - Strict adherence to White & Gold Luxury Design System (21st.dev Tokens)
- * - 100% Client-Side • Zero Backend or Paid API Key Requirements
- */
 
 (function () {
     'use strict';
 
-    // Prevent double initialization
     if (window.RentFlowCopilotInitialized) return;
     window.RentFlowCopilotInitialized = true;
 
-    // =========================================================================
     // 1. CENTRALIZED PRODUCT CATALOG & MORE DATA (Managed by more_data.py)
-    // =========================================================================
     // <MORE_DATA_START>
     const MOCK_CATALOG = [
         {
@@ -852,11 +836,8 @@
 ];
     // <MORE_DATA_END>
 
-    // =========================================================================
     // 2. STYLESHEET INJECTION (Scoped strictly to .copilot-* to preserve UI)
-    // =========================================================================
     const COPILOT_CSS = `
-        /* Copilot Floating Launcher FAB */
         .copilot-launcher-fab {
             position: fixed;
             bottom: 24px;
@@ -899,7 +880,6 @@
             100% { transform: scale(0.95); opacity: 0.85; }
         }
 
-        /* Copilot Floating Panel */
         .copilot-panel {
             position: fixed;
             bottom: 84px;
@@ -935,7 +915,6 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Header */
         .copilot-header {
             padding: 14px 18px;
             background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(212, 175, 55, 0.02) 100%);
@@ -1011,7 +990,6 @@
             color: #ffffff;
         }
 
-        /* Conversation Body */
         .copilot-body {
             flex: 1;
             padding: 16px;
@@ -1022,7 +1000,6 @@
             scroll-behavior: smooth;
         }
 
-        /* Message Bubbles */
         .copilot-msg-row {
             display: flex;
             flex-direction: column;
@@ -1074,7 +1051,6 @@
             padding: 0 4px;
         }
 
-        /* Recommendation Product Card in Chat */
         .copilot-product-card {
             background: var(--bg-surface, #ffffff);
             border: 1px solid var(--border-color, #e7e5e4);
@@ -1354,7 +1330,6 @@
             border-color: rgba(255, 255, 255, 0.1);
         }
 
-        /* Comparison Table in Chat */
         .copilot-compare-table {
             width: 100%;
             border-collapse: collapse;
@@ -1386,7 +1361,6 @@
         }
         body.dark-theme .copilot-compare-table th { color: #e5c158; }
 
-        /* Typing Indicator Animation */
         .copilot-typing {
             display: none;
             align-items: center;
@@ -1423,7 +1397,6 @@
             40% { transform: scale(1); opacity: 1; }
         }
 
-        /* Suggested Prompts Shelf */
         .copilot-prompts-shelf {
             padding: 8px 14px;
             border-top: 1px solid var(--border-color, #e7e5e4);
@@ -1463,7 +1436,6 @@
             transform: translateY(-1px);
         }
 
-        /* Input Bar */
         .copilot-input-area {
             padding: 12px 14px;
             border-top: 1px solid var(--border-color, #e7e5e4);
@@ -1528,7 +1500,6 @@
             box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
         }
 
-        /* Disclaimer Footer */
         .copilot-disclaimer {
             font-size: 0.65rem;
             text-align: center;
@@ -1541,15 +1512,11 @@
         }
     `;
 
-    // Inject Scoped Stylesheet
     const styleEl = document.createElement('style');
     styleEl.id = 'rentflow-copilot-styles';
     styleEl.innerHTML = COPILOT_CSS;
     document.head.appendChild(styleEl);
 
-    // =========================================================================
-    // 3. CONTEXT DETECTION ENGINE
-    // =========================================================================
     function detectPageContext() {
         const path = window.location.pathname.toLowerCase();
 
@@ -1601,7 +1568,6 @@
                 ]
             };
         } else {
-            // General Storefront or Other Pages
             return {
                 type: 'STOREFRONT_CONCIERGE',
                 badge: '✦ AI Rental Concierge',
@@ -1619,7 +1585,6 @@
         }
     }
 
-    // Helper to get active catalog (merges live RentFlowCatalog with enriched MOCK_CATALOG)
     function getActiveCatalog() {
         const merged = new Map();
         MOCK_CATALOG.forEach(p => merged.set(String(p.id), p));
@@ -1807,16 +1772,12 @@
         window.location.href = checkoutBase;
     }
 
-    // =========================================================================
-    // 4. DETERMINISTIC NLU RESPONSE GENERATOR (Demo Mode Adapter)
-    // =========================================================================
     function generateCopilotResponse(query, context) {
         const q = query.toLowerCase().trim();
         const catalog = getActiveCatalog();
 
         const findProd = (id) => catalog.find(p => p.id === String(id)) || catalog[0];
 
-        // Availability, Direct Booking & Direct Buy Queries
         if (q.includes('availab') || q.includes('in stock') || q.includes('buy ') || q.includes('book') || q.includes('reserve')) {
             const words = q.split(/\s+/).filter(w => w.length > 2 && !['check', 'availability', 'available', 'direct', 'directly', 'buy', 'book', 'booking', 'reserve', 'right', 'here', 'now', 'for', 'the', 'and', 'can'].includes(w));
             const matched = catalog.filter(p => {
@@ -1835,7 +1796,6 @@
             };
         }
 
-        // 1. "Find a professional camera for a weekend."
         if (
             (q.includes('camera') && (q.includes('weekend') || q.includes('professional') || q.includes('3 day') || q.includes('three'))) ||
             q.includes('find a professional camera')
@@ -1852,7 +1812,6 @@
             };
         }
 
-        // 2. "I need furniture for a student hostel."
         if (
             (q.includes('furniture') && (q.includes('hostel') || q.includes('student'))) ||
             q.includes('student hostel')
@@ -1868,7 +1827,6 @@
             };
         }
 
-        // 3. "Suggest event equipment for a wedding."
         if (
             q.includes('wedding') || (q.includes('event') && (q.includes('wedding') || q.includes('marriage') || q.includes('banquet')))
         ) {
@@ -1885,7 +1843,6 @@
             };
         }
 
-        // 4. "Find a laptop within my budget."
         if (
             (q.includes('laptop') || q.includes('computer') || q.includes('macbook') || q.includes('pc')) &&
             (q.includes('budget') || q.includes('find') || q.includes('workstation'))
@@ -1902,7 +1859,6 @@
             };
         }
 
-        // 5. "I need camping equipment for three days."
         if (
             (q.includes('camping') || q.includes('camp') || q.includes('outdoor')) &&
             (q.includes('three') || q.includes('3') || q.includes('days') || q.includes('weekend'))
@@ -1920,7 +1876,6 @@
             };
         }
 
-        // 6. "Recommend products for a birthday party."
         if (
             q.includes('birthday') || (q.includes('party') && !q.includes('wedding'))
         ) {
@@ -1937,7 +1892,6 @@
             };
         }
 
-        // 7. General Keyword Matching
         if (q.includes('camera') || q.includes('sony') || q.includes('video') || q.includes('shoot') || q.includes('fx3')) {
             return {
                 text: `I recommend our top-rated cinematography package: the **Sony FX3 Cinema Rig**! It features dual native ISO, 15+ stops of dynamic range, and active internal fan cooling for uninterrupted recording.`,
@@ -1994,7 +1948,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             };
         }
 
-        // Match extended Python-generated Knowledge FAQs & Sector Guides
         if (Array.isArray(COPILOT_KNOWLEDGE_FAQS) && COPILOT_KNOWLEDGE_FAQS.length > 0) {
             for (const faq of COPILOT_KNOWLEDGE_FAQS) {
                 const hit = Array.isArray(faq.keywords) && faq.keywords.some(kw => q.includes(kw));
@@ -2011,7 +1964,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             }
         }
 
-        // Dynamic Heuristic Response based on User Query & Catalog Matching
         const words = q.split(/\s+/).filter(w => w.length > 2);
         const matched = catalog.filter(p => {
             const nameL = (p.name || '').toLowerCase();
@@ -2036,13 +1988,9 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
         };
     }
 
-    // =========================================================================
-    // 5. DOM INJECTION & INTERFACE CONTROLLER
-    // =========================================================================
     function mountCopilotInterface() {
         const context = detectPageContext();
 
-        // 1. Create Launcher FAB
         const launcher = document.createElement('div');
         launcher.id = 'copilot-launcher';
         launcher.className = 'copilot-launcher-fab';
@@ -2054,14 +2002,12 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
         `;
         document.body.appendChild(launcher);
 
-        // 2. Create Panel
         const panel = document.createElement('div');
         panel.id = 'copilot-panel';
         panel.className = 'copilot-panel';
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-labelledby', 'copilot-title');
         panel.innerHTML = `
-            <!-- Copilot Header -->
             <div class="copilot-header">
                 <div>
                     <div class="copilot-brand-title" id="copilot-title">
@@ -2075,9 +2021,7 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 </div>
             </div>
 
-            <!-- Copilot Conversation Body -->
             <div class="copilot-body" id="copilot-body">
-                <!-- Welcome Message -->
                 <div class="copilot-msg-row ai">
                     <div class="copilot-msg copilot-msg-ai">
                         ${formatMarkdownText(context.defaultGreeting)}
@@ -2085,7 +2029,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                     <span class="copilot-meta-stamp">✦ Neural Assistant • Demo Mode</span>
                 </div>
 
-                <!-- Animated Typing Indicator -->
                 <div class="copilot-typing" id="copilot-typing">
                     <div class="copilot-typing-dot"></div>
                     <div class="copilot-typing-dot"></div>
@@ -2093,7 +2036,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 </div>
             </div>
 
-            <!-- Suggested Prompt Chips Shelf -->
             <div class="copilot-prompts-shelf" id="copilot-prompts-shelf">
                 ${context.chips.map(chip => `
                     <button type="button" class="copilot-prompt-chip" data-prompt="${chip}">
@@ -2102,7 +2044,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 `).join('')}
             </div>
 
-            <!-- Input Bar -->
             <div class="copilot-input-area">
                 <input type="text" id="copilot-input" class="copilot-input" placeholder="Ask about cameras, fests, projectors, pricing..." autocomplete="off">
                 <button type="button" id="copilot-send-btn" class="copilot-send-btn" disabled title="Send message (Enter)">
@@ -2110,20 +2051,15 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 </button>
             </div>
 
-            <!-- Sub-footer Disclaimer -->
             <div class="copilot-disclaimer">
                 ✦ Demonstration Engine • Local Deterministic Intelligence Active
             </div>
         `;
         document.body.appendChild(panel);
 
-        // Bind UI Events
         setupEventListeners(launcher, panel, context);
     }
 
-    // =========================================================================
-    // 6. EVENT HANDLERS & MESSAGE ORCHESTRATION
-    // =========================================================================
     function setupEventListeners(launcher, panel, context) {
         const input = document.getElementById('copilot-input');
         const sendBtn = document.getElementById('copilot-send-btn');
@@ -2132,7 +2068,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
         const closeBtn = document.getElementById('copilot-btn-close');
         const chipsShelf = document.getElementById('copilot-prompts-shelf');
 
-        // Toggle Open / Close
         launcher.addEventListener('click', () => {
             const isActive = panel.classList.contains('active');
             if (isActive) {
@@ -2147,14 +2082,12 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             panel.classList.remove('active');
         });
 
-        // Close on Esc key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && panel.classList.contains('active')) {
                 panel.classList.remove('active');
             }
         });
 
-        // Clear History
         clearBtn.addEventListener('click', () => {
             if (confirm("Reset Copilot conversation history?")) {
                 copilotChatHistory.length = 0;
@@ -2174,13 +2107,11 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             }
         });
 
-        // Input validation & send button state
         input.addEventListener('input', () => {
             const hasText = input.value.trim().length > 0;
             sendBtn.disabled = !hasText;
         });
 
-        // Enter to send
         input.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey && !sendBtn.disabled) {
                 e.preventDefault();
@@ -2192,7 +2123,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             if (!sendBtn.disabled) submitUserMessage();
         });
 
-        // Prompt Chips Click Handlers
         chipsShelf.addEventListener('click', (e) => {
             const chip = e.target.closest('.copilot-prompt-chip');
             if (chip) {
@@ -2203,26 +2133,22 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             }
         });
 
-        // Active Conversation History for multi-turn conversational grounding
         const copilotChatHistory = [];
 
         async function submitUserMessage() {
             const text = input.value.trim();
             if (!text) return;
 
-            // 1. Append User Message Bubble
             appendUserMessage(text);
             copilotChatHistory.push({ role: 'user', content: text });
             input.value = '';
             sendBtn.disabled = true;
 
-            // 2. Trigger Typing Animation
             const typingIndicator = document.getElementById('copilot-typing');
             typingIndicator.classList.add('active');
             body.scrollTop = body.scrollHeight;
 
             try {
-                // Call real AI assistant backend endpoint
                 const res = await fetch('/api/ai/assistant', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2238,7 +2164,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 if (res.ok && data.success && data.reply) {
                     copilotChatHistory.push({ role: 'assistant', content: data.reply });
 
-                    // Find if any specific products match the conversation to display interactive cards
                     const catalog = getActiveCatalog();
                     const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 3);
                     const matchedProds = catalog.filter(p => {
@@ -2388,7 +2313,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                 });
             }
 
-            // If a comparison table is provided
             if (resp.comparison && resp.comparison.length >= 2) {
                 html += `
                     <table class="copilot-compare-table">
@@ -2506,7 +2430,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             }
         }
 
-        // Update Direct Booking calculations & availability when dates/payment mode change
         body.addEventListener('change', (e) => {
             const target = e.target;
             if (target.matches('.copilot-book-start, .copilot-book-end, .copilot-book-paymode')) {
@@ -2822,9 +2745,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
         });
     }
 
-    // =========================================================================
-    // 7. FORMATTING & STRING HELPERS
-    // =========================================================================
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -2839,22 +2759,16 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
         if (!text) return '';
         let out = escapeHtml(text);
 
-        // Bold **text**
         out = out.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
-        // Italic *text*
         out = out.replace(/\*(.*?)\*/g, '<em>$1</em>');
 
-        // Newlines to <br> or paragraphs
         out = out.replace(/\n\n/g, '<div style="margin-bottom: 8px;"></div>');
         out = out.replace(/\n/g, '<br>');
 
         return out;
     }
 
-    // =========================================================================
-    // 8. INITIALIZE ON DOM READY
-    // =========================================================================
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', mountCopilotInterface);
     } else {
