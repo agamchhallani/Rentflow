@@ -1,6 +1,5 @@
 let selectedRole = 'renter';
 
-        // Toggle password show/hide visibility
         function togglePasswordVisibility(inputId, btn) {
             const input = document.getElementById(inputId);
             if (!input) return;
@@ -117,14 +116,12 @@ let selectedRole = 'renter';
 
                 showSuccess(`6-digit verification code sent to ${email}! Please check your Gmail inbox and spam folder.`);
                 
-                // Focus the OTP input
                 const otpInput = document.getElementById('signup-otp-input');
                 if (otpInput) {
                     otpInput.value = '';
                     otpInput.focus();
                 }
 
-                // Start 60-second cooldown
                 startOtpCooldown(60);
                 return true;
             } catch (err) {
@@ -199,11 +196,9 @@ let selectedRole = 'renter';
                     return false;
                 }
 
-                // Verified successfully!
                 isEmailVerified = true;
                 verifiedEmailAddress = email;
 
-                // Lock email input to prevent changing verified address
                 emailInput.readOnly = true;
                 emailInput.style.borderColor = "#10b981";
                 emailInput.style.backgroundColor = "rgba(16, 185, 129, 0.05)";
@@ -224,7 +219,6 @@ let selectedRole = 'renter';
 
                 showSuccess(`Email verified! Complete your password to finish creating your account.`);
 
-                // Move focus to password if empty
                 const pwdInput = document.getElementById('signup-password');
                 if (pwdInput && !pwdInput.value) pwdInput.focus();
 
@@ -239,7 +233,6 @@ let selectedRole = 'renter';
             }
         }
 
-        // Automatic 6-digit detection on OTP input
         document.addEventListener('DOMContentLoaded', () => {
             const otpInput = document.getElementById('signup-otp-input');
             if (otpInput) {
@@ -254,7 +247,6 @@ let selectedRole = 'renter';
 
             const emailInput = document.getElementById('signup-email');
             if (emailInput) {
-                // If user changes email, reset verification status
                 emailInput.addEventListener('input', () => {
                     if (isEmailVerified && emailInput.value.trim().toLowerCase() !== verifiedEmailAddress) {
                         isEmailVerified = false;
@@ -301,7 +293,6 @@ let selectedRole = 'renter';
                 return showError("Password must be at least 6 characters long.");
             }
 
-            // If email is not verified yet:
             if (!isEmailVerified || email !== verifiedEmailAddress) {
                 if (enteredOtp && enteredOtp.length === 6) {
                     submitBtn.disabled = true;
@@ -351,7 +342,6 @@ let selectedRole = 'renter';
 
                 showSuccess("Account created successfully! Preparing your workspace...");
 
-                // Save authentication session
                 if (data.token) {
                     localStorage.setItem('rentique_token', data.token);
                     localStorage.setItem('rentflow_token', data.token);
@@ -382,7 +372,6 @@ let selectedRole = 'renter';
             }
         }
 
-        // Terms & Conditions Modal Handlers
         function openTermsModal(e) {
             if (e && e.preventDefault) e.preventDefault();
             const overlay = document.getElementById('terms-modal-overlay');
@@ -423,7 +412,6 @@ let selectedRole = 'renter';
             }
         });
 
-// Google Identity & One-Click Authentication Handlers for Signup
         let googleClientId = '';
 
         async function initGoogleIdentity() {
@@ -459,12 +447,10 @@ let selectedRole = 'renter';
                         }
                     }
 
-                    // Prompt Google One-Tap
                     google.accounts.id.prompt();
                 }
             }
 
-            // Attempt immediate render with configured Client ID
             if (window.google && google.accounts && google.accounts.id) {
                 renderGoogleButton(googleClientId);
             } else {
@@ -473,7 +459,6 @@ let selectedRole = 'renter';
                 });
             }
 
-            // Sync with backend /api/auth/google/config
             try {
                 const res = await fetch('/api/auth/google/config');
                 if (res.ok) {
@@ -493,10 +478,6 @@ let selectedRole = 'renter';
             await executeGoogleLogin({ credential: response.credential });
         }
 
-        // =========================================================================
-        // REAL GOOGLE AUTHENTICATION SYSTEM
-        // Uses official Google Identity Services in browser - Zero simulated OTP
-        // =========================================================================
 
         async function triggerDirectGoogleLogin() {
             hideAlerts();
@@ -676,7 +657,6 @@ let selectedRole = 'renter';
 
                 showGoogleModalSuccess(`✓ OTP Verified! Welcome, ${data.user?.name || 'User'}.`);
 
-                // Store authentication session
                 if (data.token) {
                     localStorage.setItem('rentique_token', data.token);
                     localStorage.setItem('rentflow_token', data.token);
@@ -833,7 +813,6 @@ let selectedRole = 'renter';
             }
         }
 
-        // Initialize Google API and browser credential detection when window loads
         window.addEventListener('DOMContentLoaded', () => {
             initGoogleIdentity();
 

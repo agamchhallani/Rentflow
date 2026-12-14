@@ -10,13 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Google Identity Services (GIS) API -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/signup.css">
 </head>
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
     <nav class="navbar" id="main-navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -51,7 +49,6 @@
         </div>
     </nav>
 
-    <!-- Main Signup Content -->
     <main class="auth-page-wrapper">
         <div class="auth-container-card">
             <div class="auth-header-brand">
@@ -70,7 +67,6 @@
             <div id="auth-error-banner" class="auth-error-banner"></div>
             <div id="auth-success-banner" class="auth-success-banner"></div>
 
-            <!-- Direct Google Sign-In Action -->
             <div class="google-auth-section" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
                 <div id="g_id_signin_direct" style="display: flex; justify-content: center; width: 100%; min-height: 44px;"></div>
                 <button type="button" id="btn-google-signup" class="btn-google-direct" onclick="triggerDirectGoogleLogin()" title="Sign up instantly with your Google Account">
@@ -115,7 +111,6 @@
                         ✦ Enter your Gmail/email and click <strong>Send OTP</strong> to receive your 6-digit verification code.
                     </div>
 
-                    <!-- OTP Verification Drawer -->
                     <div id="otp-verification-drawer" class="otp-verification-drawer" style="display: none;">
                         <div class="otp-drawer-header">
                             <span class="otp-pulse-dot"></span>
@@ -190,7 +185,6 @@
         </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-grid">
             <div class="footer-col brand-col">
@@ -247,10 +241,8 @@
         </div>
     </footer>
 
-    <!-- Terms and Conditions Modal Overlay -->
     <div id="terms-modal-overlay" class="terms-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="terms-modal-heading" onclick="handleTermsOverlayClick(event)">
         <div class="terms-modal-card" onclick="event.stopPropagation()">
-            <!-- Modal Header -->
             <div class="terms-modal-header">
                 <div class="terms-modal-title-wrap">
                     <span class="terms-modal-badge">✦ Legal Governance &amp; Compliance</span>
@@ -262,7 +254,6 @@
                 <button type="button" class="terms-modal-close" onclick="closeTermsModal()" aria-label="Close Terms modal">&times;</button>
             </div>
 
-            <!-- Modal Scrollable Body -->
             <div class="terms-modal-body" id="terms-modal-body">
                 <div class="terms-intro-box">
                     <p><strong>Operator: TechMinds.</strong> These Terms and Conditions govern access to and use of the TechMinds Rental Management Platform (“Platform”), including its website, mobile application, rental catalogue, booking services, payment facilities, digital rental agreements, AI-assisted recommendations, pickup and return processes, and customer support.</p>
@@ -275,7 +266,6 @@
                     <p style="margin: 0;">Important legal note: This document is a draft for review, not government-approved legal advice. Before accepting real bookings, TechMinds should confirm its legal business identity and address, support and grievance contact details, actual cancellation and refund rules, fee schedules, privacy notice, and any applicable licences or tax obligations.</p>
                 </div>
 
-                <!-- Quick Navigation Jump Chips -->
                 <div class="terms-quick-nav">
                     <span style="font-size: 0.75rem; font-weight: 700; color: var(--gold-600); text-transform: uppercase; letter-spacing: 0.05em;">Quick Jump:</span>
                     <a href="#terms-sec-1" class="terms-nav-chip">1. Definitions</a>
@@ -296,13 +286,11 @@
                     <a href="#terms-sec-21" class="terms-nav-chip">21. Contact &amp; Legal</a>
                 </div>
 
-                <!-- 1. Definitions -->
                 <div class="terms-section-block" id="terms-sec-1">
                     <h3 class="terms-section-title"><span class="terms-sec-num">1</span> Definitions</h3>
                     <p>“Platform” means the TechMinds website, application and associated rental services. “Operator” means TechMinds, acting through the legal entity that operates the service. “Customer” or “Renter” means a person or entity booking a Rental Item. “Administrator” means authorised staff managing inventory, prices, bookings, payments, handovers, inspections and reports. “Rental Item” means equipment, a product or an asset listed for rent. “Rental Period” means the agreed period during which the Customer may possess or use a Rental Item. “Security Deposit” means a refundable amount collected, where applicable, to secure the Customer’s contractual obligations. “Rental Agreement” means the transaction-specific agreement stating the item, dates, charges, deposit, return deadline and other accepted terms.</p>
                 </div>
 
-                <!-- 2. Eligibility and Account Responsibilities -->
                 <div class="terms-section-block" id="terms-sec-2">
                     <h3 class="terms-section-title"><span class="terms-sec-num">2</span> Eligibility and Account Responsibilities</h3>
                     <p>Customers must have legal capacity to enter into a binding contract under applicable Indian law. Where required, a minor must act through a lawful guardian or legally authorised representative.</p>
@@ -312,7 +300,6 @@
                     <p>An account may be suspended or restricted for fraud, unlawful activity, material misrepresentation, payment abuse or a material breach of these Terms, subject to applicable law and appropriate notice where practicable.</p>
                 </div>
 
-                <!-- 3. Rental Catalogue and Availability -->
                 <div class="terms-section-block" id="terms-sec-3">
                     <h3 class="terms-section-title"><span class="terms-sec-num">3</span> Rental Catalogue and Availability</h3>
                     <p>Rental Items may be listed with descriptions, photographs, specifications, stock quantities, rental rates, security deposits and applicable conditions.</p>
@@ -324,7 +311,6 @@
                     <p>No replacement, additional charge or material change to an accepted booking will be imposed without the Customer’s consent, except as permitted by applicable law.</p>
                 </div>
 
-                <!-- 4. Booking, Quotations and Rental Agreement -->
                 <div class="terms-section-block" id="terms-sec-4">
                     <h3 class="terms-section-title"><span class="terms-sec-num">4</span> Booking, Quotations and Rental Agreement</h3>
                     <p>Customers may select an item, choose the Rental Period, check availability and review the quotation before confirming the booking.</p>
@@ -337,7 +323,6 @@
                     <p>If these general Terms conflict with a specific Rental Agreement, the transaction-specific terms govern to the extent of the inconsistency, provided they were clearly disclosed and lawfully accepted.</p>
                 </div>
 
-                <!-- 5. Pricing, Payments and Invoicing -->
                 <div class="terms-section-block" id="terms-sec-5">
                     <h3 class="terms-section-title"><span class="terms-sec-num">5</span> Pricing, Payments and Invoicing</h3>
                     <p>Prices are displayed in Indian Rupees (INR), unless expressly stated otherwise.</p>
@@ -362,7 +347,6 @@
                     <p>If the deposit is insufficient to cover a valid and documented amount due, TechMinds may request the remaining amount through lawful means. A disputed amount is not conclusively established merely because it has been entered into the Platform.</p>
                 </div>
 
-                <!-- 7. Pickup, Handover and Delivery -->
                 <div class="terms-section-block" id="terms-sec-7">
                     <h3 class="terms-section-title"><span class="terms-sec-num">7</span> Pickup, Handover and Delivery</h3>
                     <p>The Customer must follow pickup or delivery instructions in the booking confirmation.</p>
@@ -374,7 +358,6 @@
                     <p>Delivery, collection and transport fees must be disclosed before the booking is confirmed.</p>
                 </div>
 
-                <!-- 8. Customer Obligations During the Rental Period -->
                 <div class="terms-section-block" id="terms-sec-8">
                     <h3 class="terms-section-title"><span class="terms-sec-num">8</span> Customer Obligations During the Rental Period</h3>
                     <p>• Use the Rental Item lawfully, carefully and in accordance with the manufacturer’s instructions and disclosed safety guidance.</p>
@@ -388,7 +371,6 @@
                     <p>The Customer is responsible only for loss, damage or other liability attributable to the Customer under the Rental Agreement and applicable law. Ordinary wear from permitted use is not automatically compensable damage.</p>
                 </div>
 
-                <!-- 9. Rental Extensions and Late Returns -->
                 <div class="terms-section-block" id="terms-sec-9">
                     <h3 class="terms-section-title"><span class="terms-sec-num">9</span> Rental Extensions and Late Returns</h3>
                     <p>The item must be returned by the date, time and location stated in the Rental Agreement.</p>
@@ -400,7 +382,6 @@
                     <p>Late-return charges do not authorise TechMinds to debit an unrelated payment method or make an unauthorised payment. Additional payments must be collected through a lawful and properly authorised process.</p>
                 </div>
 
-                <!-- 10. Returns, Inspection and Damage Assessment -->
                 <div class="terms-section-block" id="terms-sec-10">
                     <h3 class="terms-section-title"><span class="terms-sec-num">10</span> Returns, Inspection and Damage Assessment</h3>
                     <p>The Customer must return the item at the designated location or through the agreed collection procedure.</p>
@@ -415,7 +396,6 @@
                     <p>Completion of inspection and restoration of inventory availability do not waive the Customer’s statutory rights or prevent correction of an administrative error.</p>
                 </div>
 
-                <!-- 11. Cancellation, Rescheduling and Operator-Initiated Cancellation -->
                 <div class="terms-section-block" id="terms-sec-11">
                     <h3 class="terms-section-title"><span class="terms-sec-num">11</span> Cancellation, Rescheduling and Operator-Initiated Cancellation</h3>
                     <p>The cancellation and rescheduling policy applicable to a booking must be displayed before payment and included in the booking confirmation.</p>
@@ -425,7 +405,6 @@
                     <p>Refunds will be processed within applicable legal or prescribed periods, subject to payment-provider and banking procedures.</p>
                 </div>
 
-                <!-- 12. AI-Assisted Recommendations -->
                 <div class="terms-section-block" id="terms-sec-12">
                     <h3 class="terms-section-title"><span class="terms-sec-num">12</span> AI-Assisted Recommendations</h3>
                     <p>The Platform may provide an AI assistant to help Customers discover Rental Items, understand pricing and navigate the booking process.</p>
@@ -436,7 +415,6 @@
                     <p>Customers should avoid entering unnecessary sensitive personal information into the AI assistant.</p>
                 </div>
 
-                <!-- 13. Personal Data and Privacy -->
                 <div class="terms-section-block" id="terms-sec-13">
                     <h3 class="terms-section-title"><span class="terms-sec-num">13</span> Personal Data and Privacy</h3>
                     <p>TechMinds may process information reasonably necessary to operate the Platform, including contact details, booking history, transaction references, rental agreements, identity-verification records where required, inspection records and customer-support communications.</p>
@@ -449,7 +427,6 @@
                     <p>Customers may contact TechMinds’ designated privacy or grievance contact with questions or complaints concerning personal data.</p>
                 </div>
 
-                <!-- 14. Customer Support and Grievance Redressal -->
                 <div class="terms-section-block" id="terms-sec-14">
                     <h3 class="terms-section-title"><span class="terms-sec-num">14</span> Customer Support and Grievance Redressal</h3>
                     <p>Customers may raise issues concerning bookings, payment failures, refunds, item condition, deductions, AI recommendations or personal data through the support channels published on the Platform.</p>
@@ -469,7 +446,6 @@
                     <p>TechMinds will take reasonable steps to correct material errors in listings, quotations, invoices and booking records. Changes to confirmed bookings will be handled under the agreement and applicable law.</p>
                 </div>
 
-                <!-- 16. Liability and Consumer Rights -->
                 <div class="terms-section-block" id="terms-sec-16">
                     <h3 class="terms-section-title"><span class="terms-sec-num">16</span> Liability and Consumer Rights</h3>
                     <p>Each party is responsible for its obligations under the Rental Agreement and applicable law.</p>
@@ -480,7 +456,6 @@
                     <p>Any exclusion of liability applies only to the extent permitted by law and does not remove mandatory consumer protections or other statutory liability.</p>
                 </div>
 
-                <!-- 17. Suspension and Termination -->
                 <div class="terms-section-block" id="terms-sec-17">
                     <h3 class="terms-section-title"><span class="terms-sec-num">17</span> Suspension and Termination</h3>
                     <p>TechMinds may suspend or terminate an account for material breach, fraud, unlawful use or a legal requirement, subject to applicable law and appropriate notice or opportunity to respond where required.</p>
@@ -488,7 +463,6 @@
                     <p>Customers may stop using the Platform and request account closure through the published support process. Certain transaction records may be retained where legally required or otherwise lawfully necessary.</p>
                 </div>
 
-                <!-- 18. Changes to These Terms -->
                 <div class="terms-section-block" id="terms-sec-18">
                     <h3 class="terms-section-title"><span class="terms-sec-num">18</span> Changes to These Terms</h3>
                     <p>TechMinds may update these Terms to reflect changes in the Platform, operations or applicable law.</p>
@@ -497,7 +471,6 @@
                     <p>Continued use after a new version takes effect may constitute acceptance of revised general Terms where legally appropriate. Separate affirmative acceptance will be obtained wherever required.</p>
                 </div>
 
-                <!-- 19. Governing Law and Disputes -->
                 <div class="terms-section-block" id="terms-sec-19">
                     <h3 class="terms-section-title"><span class="terms-sec-num">19</span> Governing Law and Disputes</h3>
                     <p>These Terms are governed by the laws of India.</p>
@@ -506,7 +479,6 @@
                     <p>Nothing in these Terms prevents a Customer from exercising a statutory right to approach a competent consumer forum or other authority. Any jurisdiction provision is subject to applicable law and the rules governing territorial and subject-matter jurisdiction.</p>
                 </div>
 
-                <!-- 20. General Provisions -->
                 <div class="terms-section-block" id="terms-sec-20">
                     <h3 class="terms-section-title"><span class="terms-sec-num">20</span> General Provisions</h3>
                     <p>If any provision is held invalid or unenforceable, the remaining provisions continue to apply to the extent permitted by law.</p>
@@ -516,7 +488,6 @@
                     <p>These Terms, the applicable Rental Agreement, the Privacy Policy and policies expressly incorporated into the transaction govern the relevant use or booking.</p>
                 </div>
 
-                <!-- 21. Contact and Legal Notices -->
                 <div class="terms-section-block" id="terms-sec-21" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
                     <h3 class="terms-section-title"><span class="terms-sec-num">21</span> Contact and Legal Notices</h3>
                     <p><strong>Platform:</strong> TechMinds Rental Management Platform</p>
@@ -530,7 +501,6 @@
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="terms-modal-footer">
                 <span style="font-size: 0.82rem; color: var(--text-muted);">
                     📜 Read all 21 sections to understand your rights &amp; escrow obligations.
@@ -543,7 +513,6 @@
         </div>
     </div>
 
-    <!-- Scripts -->
 <!-- Official Google Authentication Modal with Compulsory OTP Verification -->
     <div id="google-direct-modal" class="google-chooser-overlay" onclick="closeGoogleDirectModal(event)">
         <div class="google-chooser-card" onclick="event.stopPropagation()">
@@ -560,11 +529,9 @@
                 <p id="google-modal-subtitle" style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Use your browser's Google account to create your Rentique account</p>
             </div>
 
-            <!-- In-Modal Alerts -->
             <div id="google-modal-error" style="display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #dc2626; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; margin-bottom: 1rem; line-height: 1.4;"></div>
             <div id="google-modal-success" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #059669; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; margin-bottom: 1rem; line-height: 1.4;"></div>
 
-            <!-- STEP 1: Google Email Entry Form -->
             <div id="google-step-email">
                 <form id="google-direct-form" onsubmit="event.preventDefault(); submitCustomGoogleAccount();" style="margin-top: 1rem;">
                     <div style="margin-bottom: 1.25rem;">

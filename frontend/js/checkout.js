@@ -1,7 +1,4 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    // -----------------------------------------------------------------
-    // 1. Resolve Quote ID from Route or Query
-    // -----------------------------------------------------------------
     const pathname = window.location.pathname;
     const pathParts = pathname.split('/').filter(Boolean);
     let quoteId = null;
@@ -25,11 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const checkoutViewEl = document.getElementById('checkout-view');
     const confirmationViewEl = document.getElementById('confirmation-view');
 
-    // -----------------------------------------------------------------
-    // 2. Fetch Quotation Details
-    // -----------------------------------------------------------------
     try {
-        // Check sessionStorage first for matching active configuration
         const sessionRaw = sessionStorage.getItem('rentflow_active_quotation');
         if (sessionRaw) {
             const sessionData = JSON.parse(sessionRaw);
@@ -62,7 +55,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // Call backend API
         const res = await fetch(`/api/quotations/${quoteId}`);
         if (res.ok) {
             const data = await res.json();
@@ -115,7 +107,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 totalPayable: (sub - discount) + dep
             };
         } else {
-            // Default Quotation anchored to device date
             quotation = {
                 quotationId: quoteId || `QTE-DEMO-${Date.now()}`,
                 startDate: defaultStartStr,
@@ -138,9 +129,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadingEl.style.display = 'none';
     checkoutViewEl.style.display = 'block';
 
-    // -----------------------------------------------------------------
-    // 2b. Authentication Guard (Login Required Before Buying)
-    // -----------------------------------------------------------------
     const getAuthToken = () => localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token') || '';
     const getAuthUser = () => localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user') || '';
     const getAuthName = () => localStorage.getItem('rentique_user_name') || '';
@@ -170,9 +158,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // -----------------------------------------------------------------
-    // 3. Populate Quotation Summary & Breakdown
-    // -----------------------------------------------------------------
     const mainItem = (quotation.items && quotation.items[0]) || { name: 'Pro Cinema Camera Rig (Sony FX3)', category: 'Cinema & Video', quantity: 1, productId: '1' };
 
     document.getElementById('quote-product-name').innerText = mainItem.name;
@@ -205,7 +190,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const zeroPayToggle = document.getElementById('zero-pay-toggle');
     let isZeroPayMode = zeroPayToggle ? zeroPayToggle.checked : true;
 
-    // Update Payable Display according to option and ₹0 toggle
     const updatePaymentDisplay = () => {
         const payableNowEl = document.getElementById('bk-payable-now');
         const balanceSubEl = document.getElementById('bk-balance-sub');
@@ -259,7 +243,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     updatePaymentDisplay();
 
-    // Payment Option Selection Listeners
     const optCardFull = document.getElementById('opt-card-full');
     const optCardDeposit = document.getElementById('opt-card-deposit');
     const radioFull = document.getElementById('opt-full');
@@ -281,15 +264,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         updatePaymentDisplay();
     });
 
-    // -----------------------------------------------------------------
-    // 4. HTML5 Canvas E-Signature Pad
-    // -----------------------------------------------------------------
     const canvas = document.getElementById('contract-signature-canvas');
     const ctx = canvas.getContext('2d');
     const sigPlaceholder = document.getElementById('sig-placeholder');
     const btnClearSig = document.getElementById('btn-clear-sig');
 
-    // Set canvas resolution
     const resizeCanvas = () => {
         const rect = canvas.getBoundingClientRect();
         canvas.width = rect.width;
@@ -348,9 +327,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         sigPlaceholder.style.display = 'block';
     });
 
-    // -----------------------------------------------------------------
-    // 5. YouPI-PG Direct UPI Checkout Flow
-    // -----------------------------------------------------------------
     const btnPay = document.getElementById('btn-pay-upi');
     const consentChk = document.getElementById('contract-consent-chk');
     const youpiModal = document.getElementById('youpi-upi-modal');
@@ -554,7 +530,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             youpiModal.classList.add('active');
 
-            // Poll YouPI session status in case webhook marks OBSERVED_SUCCESS
             youpiPollTimer = setInterval(async () => {
                 if (!activeYoupiSession) return;
                 try {
@@ -580,9 +555,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // -----------------------------------------------------------------
-    // 6. Display Order Confirmation Screen (Section 7)
-    // -----------------------------------------------------------------
     const showConfirmation = (order) => {
         checkoutViewEl.style.display = 'none';
         confirmationViewEl.style.display = 'block';

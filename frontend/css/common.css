@@ -1,32 +1,17 @@
-/* ==========================================================================
-   Rentique • THE CURATED SHARING NETWORK
-   Official Luxury Marketplace Design System
-   ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap');
 
 :root {
-    /* -------------------------------------------------------------
-       Official Rentique Color Palette
-       - Warm ivory: #F6F3EA
-       - Champagne gold: #C5A15A
-       - Deep charcoal: #1D1C1A
-       - Pure white: #FFFFFF
-       - Muted taupe: #A69B88
-       - Soft beige borders: #E6E0D4
-       ------------------------------------------------------------- */
     --bg-color: #F6F3EA; /* Warm ivory */
     --bg-surface: #FFFFFF; /* Pure white */
     --bg-surface-elevated: #FFFFFF;
     --bg-muted: #EDE8DE; /* Soft warm muted */
     --bg-glass: rgba(246, 243, 234, 0.92);
     
-    /* Typography Colors */
     --text-main: #1D1C1A; /* Deep charcoal */
     --text-muted: #5F594E; /* Readable muted charcoal */
     --text-dim: #A69B88; /* Muted taupe */
     
-    /* Champagne Gold Palette */
     --gold-50: #FAF7F0;
     --gold-100: #F4EDE0;
     --gold-200: #E6D8BE;
@@ -39,42 +24,33 @@
     --gold-glow: rgba(197, 161, 90, 0.35);
     --gold-glow-soft: rgba(197, 161, 90, 0.12);
     
-    /* Gradients */
     --gold-gradient: linear-gradient(135deg, #C5A15A 0%, #DFCA92 50%, #B89246 100%);
     --gold-gradient-hover: linear-gradient(135deg, #D4B26C 0%, #E8D6A4 50%, #C5A15A 100%);
     --gold-gradient-soft: linear-gradient(135deg, rgba(197, 161, 90, 0.15) 0%, rgba(223, 202, 146, 0.05) 100%);
     --gold-text-gradient: linear-gradient(135deg, #87682C 0%, #C5A15A 50%, #A88640 100%);
     --gold-border-gradient: linear-gradient(135deg, rgba(197, 161, 90, 0.6), rgba(223, 202, 146, 0.2), rgba(184, 146, 70, 0.5));
     
-    /* Borders & Outlines */
     --border-color: #E6E0D4; /* Soft beige borders */
     --border-subtle: rgba(29, 28, 26, 0.08);
     --border-gold-glow: rgba(197, 161, 90, 0.5);
     
-    /* Shadows */
     --shadow-sm: 0 2px 8px rgba(29, 28, 26, 0.04);
     --shadow-md: 0 10px 25px -4px rgba(197, 161, 90, 0.12), 0 4px 10px -2px rgba(29, 28, 26, 0.04);
     --shadow-lg: 0 24px 48px -12px rgba(29, 28, 26, 0.08), 0 0 1px 1px rgba(197, 161, 90, 0.25);
     --shadow-gold: 0 8px 25px rgba(197, 161, 90, 0.32);
     
-    /* Navbar */
     --navbar-bg: rgba(246, 243, 234, 0.90);
     --navbar-bg-scrolled: rgba(255, 255, 255, 0.96);
     
-    /* Radii */
     --radius-sm: 8px;
     --radius: 16px;
     --radius-lg: 24px;
     --radius-full: 9999px;
     
-    /* Fonts */
     --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-serif: 'Playfair Display', Georgia, serif;
 }
 
-/* -------------------------------------------------------------
-   Dark Mode: Refined Charcoal & Champagne Gold
-   ------------------------------------------------------------- */
 body.dark-theme {
     --bg-color: #121110;
     --bg-surface: #1D1C1A; /* Deep charcoal */
@@ -101,7 +77,6 @@ body.dark-theme {
     --navbar-bg-scrolled: rgba(29, 28, 26, 0.96);
 }
 
-/* Base Reset */
 * {
     margin: 0;
     padding: 0;
@@ -127,9 +102,6 @@ body {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ==========================================================================
-   Navbar • 21st.dev Glass Pill Style
-   ========================================================================== */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -260,7 +232,6 @@ body.dark-theme .brand-tagline {
     font-weight: 700;
 }
 
-/* Owner Portal Navigation • Exclusively visible when authenticated as Owner/Seller */
 .nav-owner-only {
     display: none !important;
 }
@@ -365,9 +336,6 @@ body.dark-theme #navbar-login-btn:hover {
     font-size: 0.83rem !important;
 }
 
-/* ==========================================================================
-   Buttons • 21st.dev Golden Glow & Shimmer
-   ========================================================================== */
 .btn {
     padding: 0.65rem 1.35rem;
     border-radius: var(--radius-full);
@@ -442,9 +410,6 @@ body.dark-theme .btn-secondary:hover {
 }
 
 
-/* ==========================================================================
-   21st.dev Featured Collections & Product Cards
-   ========================================================================== */
 .products-preview-section {
     padding: 5rem 6%;
     max-width: 1200px;
@@ -602,9 +567,6 @@ body.dark-theme .price-val {
 }
 
 
-/* ==========================================================================
-   Date Picker & Catalog Helpers
-   ========================================================================== */
 .date-picker-bar {
     display: flex;
     gap: 20px;
@@ -641,9 +603,6 @@ body.dark-theme .price-val {
     border-color: var(--gold-500);
 }
 
-/* ==========================================================================
-   Chat Assistant • White & Gold Floating Window
-   ========================================================================== */
 .chat-fab {
     position: fixed;
     bottom: 30px;
@@ -754,9 +713,6 @@ body.dark-theme .ai-msg {
     border-color: var(--gold-500);
 }
 
-/* ==========================================================================
-   21st.dev Auth Modal • White & Gold Luxury
-   ========================================================================== */
 .modal-overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -804,7 +760,6 @@ body.dark-theme .ai-msg {
     background: var(--gold-gradient);
 }
 
-/* 21st.dev Role Toggle Slider (User / Seller) */
 .role-toggle-container {
     position: relative;
     display: flex;
@@ -865,7 +820,6 @@ body.dark-theme .ai-msg {
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
-/* Test OTP Helper Banner */
 .otp-helper-card {
     background: var(--gold-50);
     border: 1px solid var(--border-color);
@@ -903,7 +857,6 @@ body.dark-theme .otp-helper-code {
     cursor: pointer;
 }
 
-/* User Profile Navbar Badge */
 .user-profile {
     display: flex;
     align-items: center;
@@ -951,9 +904,6 @@ body.dark-theme .user-badge-role {
     color: var(--gold-400);
 }
 
-/* ==========================================================================
-   Footer • 21st.dev Clean Luxury Footer
-   ========================================================================== */
 .footer {
     border-top: 1px solid var(--border-color);
     background: var(--bg-surface);
@@ -1022,9 +972,6 @@ body.dark-theme .footer-col h4 {
 }
 
 
-/* ==========================================================================
-   Responsive Adaptations • Two-Tier Luxury Header & Common Layout
-   ========================================================================== */
 @media (max-width: 1550px) {
     .navbar {
         flex-wrap: wrap;
@@ -1080,9 +1027,6 @@ body.dark-theme .footer-col h4 {
     .nav-actions .btn { padding: 0.4rem 0.7rem !important; font-size: 0.78rem !important; }
 }
 
-/* ==========================================================================
-   Dashboard Mockup & Panels
-   ========================================================================== */
 .dashboard-mockup {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -1137,11 +1081,7 @@ body.dark-theme .mockup-stat {
 }
 
 
-/* ==========================================================================
-   Rentique Component Suite: Occasions, Checklists, Reminders, Group Planner
-   ========================================================================== */
 
-/* Badges & Pills */
 .nav-badge-pill {
     display: inline-flex;
     align-items: center;
@@ -1179,7 +1119,6 @@ body.dark-theme .mockup-stat {
     transform: translateY(-1px);
 }
 
-/* Occasion Cards Grid */
 .occasions-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -1260,7 +1199,6 @@ body.dark-theme .mockup-stat {
     font-weight: 600;
 }
 
-/* Universal Filter Controls */
 .filter-bar-container {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -1310,7 +1248,6 @@ body.dark-theme .mockup-stat {
     box-shadow: 0 0 0 2px var(--gold-glow-soft);
 }
 
-/* Wishlist heart toggle */
 .wishlist-toggle-btn {
     position: absolute;
     top: 12px;
@@ -1340,9 +1277,6 @@ body.dark-theme .mockup-stat {
 }
 
 
-/* ==========================================================================
-   Owner-Only Navigation Items (Demand Radar & Owner Portal)
-   ========================================================================== */
 .nav-owner-only,
 .nav-links li.nav-owner-only {
     display: none !important;
@@ -1355,9 +1289,6 @@ body.is-owner .nav-links li.nav-owner-only {
     display: inline-block !important;
 }
 
-/* ==========================================================================
-   Luxury User Profile & Interactive Dropdown Menu
-   ========================================================================== */
 .user-profile-menu-container {
     position: relative;
     display: inline-block;

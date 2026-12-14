@@ -15,7 +15,6 @@
 </head>
 <body>
 
-    <!-- Admin Navigation (Reusable Master Component) -->
     <nav class="navbar">
         <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
             <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
@@ -44,10 +43,8 @@
         </div>
     </nav>
 
-    <!-- Main Container -->
     <main class="admin-page-container">
 
-        <!-- Top Header & Primary Actions -->
         <section id="operations-kpi-overview" aria-labelledby="operations-page-heading">
         <div class="admin-header-flex">
             <div>
@@ -68,7 +65,6 @@
             </div>
         </div>
 
-        <!-- 5 Summary Overview Cards (Live Calculated) -->
         <div class="summary-grid">
             <div class="summary-card">
                 <div class="summary-card-label">
@@ -117,10 +113,8 @@
         </div>
         </section>
 
-        <!-- Toolbar & View Switcher -->
         <div class="toolbar-panel">
             <div class="toolbar-row">
-                <!-- Search & Filters -->
                 <div class="filter-inputs-row">
                     <div class="search-box">
                         <span>🔍</span>
@@ -152,7 +146,6 @@
                     </div>
                 </div>
 
-                <!-- Dual View Switcher -->
                 <div class="view-toggle-pill">
                     <button class="view-toggle-btn active" id="btn-view-kanban" onclick="switchView('KANBAN')">
                         <span>📊</span> Kanban Board
@@ -164,13 +157,9 @@
             </div>
         </div>
 
-        <!-- ============================================================== -->
-        <!-- VIEW 1: KANBAN OPERATIONS BOARD (6 STAGES) -->
-        <!-- ============================================================== -->
         <section id="view-container-kanban" aria-labelledby="operations-kanban-heading">
             <h2 id="operations-kanban-heading" class="sr-only">Fulfillment Stage Kanban Board</h2>
             <div class="kanban-board">
-                <!-- 1. Reserved -->
                 <div class="kanban-column" id="col-reserved">
                     <div class="kanban-col-header">
                         <span style="display: flex; align-items: center; gap: 6px;">
@@ -181,7 +170,6 @@
                     <div class="kanban-cards-list" id="list-stage-reserved"></div>
                 </div>
 
-                <!-- 2. Pickup Scheduled -->
                 <div class="kanban-column" id="col-pickup-scheduled">
                     <div class="kanban-col-header">
                         <span style="display: flex; align-items: center; gap: 6px;">
@@ -192,7 +180,6 @@
                     <div class="kanban-cards-list" id="list-stage-pickup-scheduled"></div>
                 </div>
 
-                <!-- 3. With Customer -->
                 <div class="kanban-column" id="col-with-customer">
                     <div class="kanban-col-header">
                         <span style="display: flex; align-items: center; gap: 6px;">
@@ -203,7 +190,6 @@
                     <div class="kanban-cards-list" id="list-stage-with-customer"></div>
                 </div>
 
-                <!-- 4. Return Due -->
                 <div class="kanban-column" id="col-return-due">
                     <div class="kanban-col-header">
                         <span style="display: flex; align-items: center; gap: 6px;">
@@ -214,7 +200,6 @@
                     <div class="kanban-cards-list" id="list-stage-return-due"></div>
                 </div>
 
-                <!-- 5. Returned -->
                 <div class="kanban-column" id="col-returned">
                     <div class="kanban-col-header">
                         <span style="display: flex; align-items: center; gap: 6px;">
@@ -225,7 +210,6 @@
                     <div class="kanban-cards-list" id="list-stage-returned"></div>
                 </div>
 
-                <!-- 6. Overdue -->
                 <div class="kanban-column" id="col-overdue" style="border-color: rgba(239, 68, 68, 0.4);">
                     <div class="kanban-col-header" style="background: rgba(239, 68, 68, 0.08); color: #ef4444;">
                         <span style="display: flex; align-items: center; gap: 6px;">
@@ -238,9 +222,6 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- VIEW 2: OPERATIONS TABLE -->
-        <!-- ============================================================== -->
         <section id="view-container-table" aria-labelledby="operations-table-heading" style="display: none;">
             <h2 id="operations-table-heading" class="sr-only">Operations Ledger Table</h2>
             <div class="table-responsive">
@@ -268,9 +249,6 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 7: OVERDUE RENTALS ALERT BANNER & LIST -->
-        <!-- ============================================================== -->
         <div class="overdue-alert-container" id="overdue-section">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
@@ -286,13 +264,9 @@
             </div>
 
             <div class="overdue-cards-grid" id="overdue-cards-container">
-                <!-- Injected via JavaScript -->
             </div>
         </div>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 6: UPCOMING RETURN REMINDERS -->
-        <!-- ============================================================== -->
         <section class="admin-panel" style="margin-bottom: 2.5rem;">
             <div class="panel-header">
                 <div>
@@ -314,13 +288,9 @@
             </div>
 
             <div id="reminders-list-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem;">
-                <!-- Populated dynamically -->
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 8: AI PHOTO CONDITION COMPARISON STUDIO -->
-        <!-- ============================================================== -->
         <section class="admin-panel" style="margin-bottom: 2.5rem; background: var(--bg-surface-elevated); border: 2px solid var(--border-color);">
             <div class="panel-header">
                 <div>
@@ -344,7 +314,6 @@
             </div>
 
             <div class="photo-studio-layout">
-                <!-- Pre-Rental Photo -->
                 <div class="photo-card-box">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <strong style="font-size: 0.88rem; color: var(--gold-700);">Pre-Rental Baseline Photo</strong>
@@ -362,7 +331,6 @@
                     </div>
                 </div>
 
-                <!-- Post-Return Photo -->
                 <div class="photo-card-box">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <strong style="font-size: 0.88rem; color: var(--text-main);">Post-Return Intake Photo</strong>
@@ -381,7 +349,6 @@
                 </div>
             </div>
 
-            <!-- Verdict & Notes -->
             <div style="margin-top: 1.5rem; background: var(--bg-muted); border-radius: var(--radius); padding: 1.25rem;">
                 <div style="display: grid; grid-template-columns: 240px 1fr auto; gap: 1.25rem; align-items: center;">
                     <div>
@@ -407,9 +374,6 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- SECTION 9: MAINTENANCE & TURNAROUND BUFFER STATUS -->
-        <!-- ============================================================== -->
         <section class="admin-panel" style="margin-bottom: 2.5rem;">
             <div class="panel-header">
                 <div>
@@ -424,15 +388,11 @@
             </div>
 
             <div id="maintenance-units-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem;">
-                <!-- Populated dynamically -->
             </div>
         </section>
 
     </main>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 1: PICKUP / HANDOVER WORKFLOW -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-pickup-workflow">
         <div class="auth-modal" style="max-width: 580px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -444,7 +404,6 @@
             </div>
 
             <div class="modal-body-scroll">
-                <!-- Customer Details Card -->
                 <div style="background: var(--bg-muted); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.5;">
                     <div style="display: grid; grid-template-columns: 120px 1fr; gap: 6px;">
                         <strong>Customer Name:</strong> <span id="pk-customer-name">...</span>
@@ -455,7 +414,6 @@
                     </div>
                 </div>
 
-                <!-- Digital Handover QR Code Simulator -->
                 <div style="text-align: center; background: var(--bg-surface); border: 1px dashed var(--gold-500); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px;">
                     <div style="font-size: 0.78rem; font-weight: 700; color: var(--gold-700); text-transform: uppercase; margin-bottom: 6px;">
                         Contactless Handover QR Pass
@@ -470,7 +428,6 @@
                     </div>
                 </div>
 
-                <!-- Interactive Handover Checklist -->
                 <div style="margin-bottom: 16px;">
                     <label class="form-label">Pre-Handover Verification Checklist</label>
                     <div class="checklist-item">
@@ -501,9 +458,6 @@
         </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 2: RETURN & CHECK-IN WORKFLOW -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-return-workflow">
         <div class="auth-modal" style="max-width: 580px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -515,7 +469,6 @@
             </div>
 
             <div class="modal-body-scroll">
-                <!-- Return Summary Box -->
                 <div style="background: var(--bg-muted); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.5;">
                     <div style="display: grid; grid-template-columns: 120px 1fr; gap: 6px;">
                         <strong>Customer Name:</strong> <span id="rt-customer-name">...</span>
@@ -526,7 +479,6 @@
                     </div>
                 </div>
 
-                <!-- Return Checklist -->
                 <div style="margin-bottom: 14px;">
                     <label class="form-label">Return Verification Checklist</label>
                     <div class="checklist-item">
@@ -573,9 +525,6 @@
         </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 3: QUICK DISPATCH -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-quick-dispatch">
         <div class="auth-modal" style="max-width: 540px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -603,7 +552,6 @@
                 <div class="form-group">
                     <label class="form-label">Select Rental Equipment *</label>
                     <select id="qd-product-select" required class="auth-input">
-                        <!-- Populated dynamically -->
                     </select>
                 </div>
 
@@ -620,7 +568,6 @@
         </div>
     </div>
 
-    <!-- Luxury Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -657,7 +604,6 @@
         </div>
     </footer>
 
-    <!-- Logic Script -->
 
     <script src="/js/common.js" defer></script>
     <script src="/js/owner/owner-sync.js" defer></script>

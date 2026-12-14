@@ -38,7 +38,6 @@ async function getCategories(req, res, next) {
     }
 
     if (!categories || categories.length === 0) {
-      // Derive categories from SEED_PRODUCTS
       const catMap = new Map();
       (SEED_PRODUCTS || []).forEach(p => {
         const cat = p.category || 'General';
@@ -133,7 +132,6 @@ async function getProducts(req, res, next) {
         .limit(limitNum)
         .lean();
 
-      // Attach available physical units count from InventoryUnit
       for (const prod of products) {
         const availableUnits = await InventoryUnit.countDocuments({
           productId: prod._id,
@@ -197,7 +195,6 @@ async function getProducts(req, res, next) {
       });
     }
 
-    // Default storefront response: array of products with metadata attached
     res.json(products);
   } catch (error) {
     next(error);
@@ -222,7 +219,6 @@ async function getProductById(req, res, next) {
     }
 
     if (!product) {
-      // Check SEED_PRODUCTS + owner-added/updated catalog
       const foundSeed = orderStore.getAllCatalogProducts().find(p =>
         String(p.id) === String(id) ||
         p.sku?.toUpperCase() === id.toUpperCase() ||
@@ -257,7 +253,6 @@ async function getProductById(req, res, next) {
     }
 
     if (!product.units && Product.db && Product.db.readyState === 1) {
-      // Attach inventory units status
       const units = await InventoryUnit.find({ productId: product._id }).lean();
       product.units = units;
       product.availableUnits = units.filter(u => u.status === 'AVAILABLE').length;
@@ -413,7 +408,6 @@ async function getAdminCalendar(req, res, next) {
         const blocks = [];
 
         matchingOrders.forEach(o => {
-          // Primary rental block
           blocks.push({
             startDate: o.startDate,
             endDate: o.endDate,
@@ -424,7 +418,6 @@ async function getAdminCalendar(req, res, next) {
             title: `${o.orderNumber} (${o.customerDetails?.name || 'Customer'})`
           });
 
-          // Turnaround buffer block
           if (o.bufferEndDate && new Date(o.bufferEndDate) > new Date(o.endDate)) {
             blocks.push({
               startDate: o.endDate,
@@ -436,7 +429,6 @@ async function getAdminCalendar(req, res, next) {
           }
         });
 
-        // If unit is in MAINTENANCE
         if (unit.status === 'MAINTENANCE') {
           blocks.push({
             startDate: unit.updatedAt || new Date(),

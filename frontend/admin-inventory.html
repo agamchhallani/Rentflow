@@ -15,7 +15,6 @@
 </head>
 <body>
 
-    <!-- Admin Navigation (Reusable Master Component) -->
     <nav class="navbar">
         <a href="/admin/inventory" class="logo" style="display: flex; align-items: center; gap: 8px;">
             <img src="/images/rentique-logo.jpg" alt="Rentique" style="height: 38px; width: auto; object-fit: contain; border-radius: 4px;">
@@ -44,10 +43,8 @@
         </div>
     </nav>
 
-    <!-- Main Container -->
     <main class="admin-page-container">
 
-        <!-- Top Header & Primary Actions -->
         <section id="inventory-overview" aria-labelledby="inventory-page-heading">
         <div class="admin-header-flex">
             <div>
@@ -68,7 +65,6 @@
             </div>
         </div>
 
-        <!-- 6 Summary Overview Cards (Live Calculated) -->
         <div class="summary-grid" id="summary-cards-container">
             <div class="summary-card">
                 <div class="summary-card-label">
@@ -126,12 +122,10 @@
         </div>
         </section>
 
-        <!-- Toolbar & View Switcher -->
         <section id="inventory-catalog-table" aria-labelledby="inventory-table-heading">
         <h2 id="inventory-table-heading" class="sr-only">Serialized Fleet Inventory Controls &amp; Table</h2>
         <div class="toolbar-panel">
             <div class="toolbar-row">
-                <!-- Search & Filters -->
                 <div class="filter-inputs-row">
                     <div class="search-box">
                         <span>🔍</span>
@@ -169,7 +163,6 @@
                     </select>
                 </div>
 
-                <!-- View Switcher -->
                 <div class="view-toggle-pill">
                     <button class="view-toggle-btn active" id="btn-view-list" onclick="switchView('LIST')">
                         <span>📋</span> List View
@@ -181,9 +174,6 @@
             </div>
         </div>
 
-        <!-- ============================================================== -->
-        <!-- VIEW A: INVENTORY PRODUCT TABLE -->
-        <!-- ============================================================== -->
         <div id="view-container-list">
             <div class="table-responsive">
                 <table class="inventory-table">
@@ -202,7 +192,6 @@
                         </tr>
                     </thead>
                     <tbody id="inventory-table-body">
-                        <!-- Loaded dynamically -->
                         <tr>
                             <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-muted);">
                                 Loading fleet assets...
@@ -214,9 +203,6 @@
         </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- VIEW B: CALENDAR & GANTT VIEW -->
-        <!-- ============================================================== -->
         <section id="view-container-calendar" aria-labelledby="inventory-gantt-heading" style="display: none;">
             <h2 id="inventory-gantt-heading" class="sr-only">Serialized Fleet Availability &amp; Turnaround Gantt Timeline</h2>
             <div class="calendar-container">
@@ -239,7 +225,6 @@
                     </div>
                 </div>
 
-                <!-- Turnaround Buffer Explanation Banner -->
                 <div style="background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 1.25rem; font-size: 0.82rem; display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 1.1rem;">⏱️</span>
                     <span>
@@ -247,18 +232,13 @@
                     </span>
                 </div>
 
-                <!-- Gantt Grid -->
                 <div class="gantt-grid" id="gantt-grid-root">
-                    <!-- Injected via JavaScript -->
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 1: ADD PRODUCT -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-add-product">
         <div class="auth-modal" style="max-width: 620px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
@@ -306,7 +286,6 @@
                         <textarea id="add-p-desc" class="auth-input" style="height: 70px; resize: vertical;" placeholder="Certified cinema camera with active cooling and full-frame sensor..."></textarea>
                     </div>
 
-                    <!-- Pricing Tiers & Buffer -->
                     <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;">
                         <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--gold-700); display: block; margin-bottom: 8px;">
                             Pricing Architecture & Post-Return Buffer
@@ -356,9 +335,6 @@
         </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 2: EDIT PRODUCT & BUFFER CONFIG -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-edit-product">
         <div class="auth-modal" style="max-width: 580px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -420,9 +396,6 @@
         </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 3: INDIVIDUAL SERIALIZED UNITS MANAGEMENT -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-manage-units">
         <div class="auth-modal" style="max-width: 680px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -434,7 +407,6 @@
             </div>
 
             <div class="modal-body-scroll" id="units-modal-list" style="max-height: 60vh;">
-                <!-- Populated dynamically with units -->
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 14px;">
@@ -443,9 +415,6 @@
         </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- MODAL 4: RESERVATION / BUFFER INSPECTOR -->
-    <!-- ============================================================== -->
     <div class="modal-overlay" id="modal-reservation-inspector">
         <div class="auth-modal" style="max-width: 500px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -454,7 +423,6 @@
             </div>
 
             <div id="res-modal-content" style="font-size: 0.88rem; line-height: 1.6;">
-                <!-- Dynamically populated -->
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px;">
@@ -463,7 +431,6 @@
         </div>
     </div>
 
-    <!-- Luxury Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -500,7 +467,6 @@
         </div>
     </footer>
 
-    <!-- Logic Script -->
 
     <script src="/js/common.js" defer></script>
     <script src="/js/owner/owner-sync.js" defer></script>

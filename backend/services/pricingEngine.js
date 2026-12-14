@@ -7,7 +7,6 @@ const logger = require('../utils/logger');
  * RentFlow Core Pricing Engine
  */
 
-// Default duration tier curves if no specific pricelist overrides
 const DEFAULT_DURATION_TIERS = [
   { minDays: 1, maxDays: 2, discountPercent: 0, label: 'Standard Daily Rate' },
   { minDays: 3, maxDays: 6, discountPercent: 10, label: '3-6 Days Tier (10% Off)' },
@@ -15,7 +14,6 @@ const DEFAULT_DURATION_TIERS = [
   { minDays: 14, maxDays: 9999, discountPercent: 25, label: 'Extended Expedition Tier (25% Off)' }
 ];
 
-// Customer segment base discounts
 const SEGMENT_DISCOUNTS = {
   Standard: 0,
   VIP: 10,       // 10% VIP Member markdown
@@ -32,13 +30,11 @@ function calculateBaseRental(product, durationDays, durationHours) {
   const weeklyRate = Math.max(0, Number(product.weeklyRate) || dailyRate * 5.5);
   const monthlyRate = Math.max(0, Number(product.monthlyRate) || dailyRate * 20);
 
-  // 1. Less than 24 hours: hourly or daily, whichever is cheaper
   if (durationHours && durationHours < 24) {
     const hourlyTotal = durationHours * hourlyRate;
     return Math.min(hourlyTotal, dailyRate);
   }
 
-  // 2. Monthly lease: 30+ days
   if (durationDays >= 30) {
     const fullMonths = Math.floor(durationDays / 30);
     const remainingDays = durationDays % 30;
@@ -46,7 +42,6 @@ function calculateBaseRental(product, durationDays, durationHours) {
     return Math.round(fullMonths * monthlyRate + remainingDays * proratedDaily);
   }
 
-  // 3. Weekly saver: 7-29 days
   if (durationDays >= 7) {
     const fullWeeks = Math.floor(durationDays / 7);
     const remainingDays = durationDays % 7;
@@ -55,7 +50,6 @@ function calculateBaseRental(product, durationDays, durationHours) {
     return Math.min(weeklyCombo, dailyTotal);
   }
 
-  // 4. Standard daily
   return durationDays * dailyRate;
 }
 
@@ -102,11 +96,9 @@ async function calculatePrice({
   const durationHours = calculateDurationInHours(startDate, endDate);
   const qty = Math.max(1, Number(quantity) || 1);
 
-  // 1. Base Rental
   const singleBaseRental = calculateBaseRental(product, durationDays, durationHours);
   const grossRental = singleBaseRental * qty;
 
-  // 2. Accessories Total
   let accessoriesTotal = 0;
   const accessoryItems = [];
   if (selectedAccessories && Array.isArray(selectedAccessories)) {
@@ -125,15 +117,12 @@ async function calculatePrice({
 
   const subtotalBeforeDiscounts = grossRental + accessoriesTotal;
 
-  // 3. Duration Tier Discount
   const durationTier = getDurationTierDiscount(durationDays);
   const durationDiscountAmount = Math.round((grossRental * durationTier.percent) / 100);
   const rentalAfterDuration = Math.max(0, grossRental - durationDiscountAmount);
 
-  // 4. Customer Segment Discount
   let segmentPercent = SEGMENT_DISCOUNTS[customerSegment] || 0;
 
-  // Check if active Pricelist overrides segment
   try {
     if (Pricelist.db && Pricelist.db.readyState === 1) {
       const activePricelist = await Pricelist.findOne({
@@ -154,7 +143,6 @@ async function calculatePrice({
   const segmentDiscountAmount = Math.round((rentalAfterDuration * segmentPercent) / 100);
   const rentalAfterSegment = Math.max(0, rentalAfterDuration - segmentDiscountAmount);
 
-  // 5. Promotional Discount Rules
   let ruleDiscountAmount = 0;
   let matchedRuleName = null;
 
@@ -190,7 +178,6 @@ async function calculatePrice({
     logger.warn('Could not query discount rules:', err.message);
   }
 
-  // 6. Non-stacking Safeguard & 40% Maximum Markdown Cap
   const totalDiscounts = durationDiscountAmount + segmentDiscountAmount + ruleDiscountAmount;
   const maxAllowedDiscount = Math.round(subtotalBeforeDiscounts * 0.40); // 40% cap
   const cappedDiscounts = Math.min(totalDiscounts, maxAllowedDiscount);

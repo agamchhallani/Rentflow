@@ -24,7 +24,6 @@
     <link rel="stylesheet" href="/css/product.css">
 </head>
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
     <nav class="navbar">
         <a href="/index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -57,10 +56,8 @@
         </div>
     </nav>
 
-    <!-- Main Configurator Section -->
     <main class="content-section" style="padding: 2.5rem 6% 6rem; min-height: 85vh; max-width: 1300px; margin: 0 auto;">
         
-        <!-- Breadcrumb & Top Bar -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 1.5rem;">
             <a href="/products.html" class="btn btn-secondary" style="padding: 0.5rem 1.1rem; font-size: 0.85rem;">
                 ← Back to Explore
@@ -74,14 +71,12 @@
             </div>
         </div>
 
-        <!-- Loading State -->
         <div id="loading-state" style="text-align: center; padding: 100px 20px;">
             <div style="font-size: 2.5rem; margin-bottom: 16px; animation: pulseGlow 1.5s infinite alternate;">✨</div>
             <h2 style="font-size: 1.6rem; font-weight: 800;">Retrieving Asset Configuration...</h2>
             <p style="color: var(--text-muted); margin-top: 6px;">Loading verified inventory, pricing tiers, and maintenance turnaround buffers.</p>
         </div>
 
-        <!-- Error / Empty State -->
         <div id="error-state" style="display: none; text-align: center; padding: 80px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
             <div style="font-size: 3rem; margin-bottom: 12px;">🔍</div>
             <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Rental Asset Not Found</h2>
@@ -89,26 +84,21 @@
             <a href="/products.html" class="btn btn-primary">Browse All Equipment</a>
         </div>
 
-        <!-- Loaded Content: 2-Column Configurator -->
         <div id="configurator-content" style="display: none;">
             
             <div class="configurator-layout">
                 
-                <!-- LEFT COLUMN: Image Gallery, Specs, Multi-Unit Pricing, Calendar, Accessories -->
                 <div class="left-col" style="display: flex; flex-direction: column; gap: 2rem;">
                     
-                    <!-- 1. Product Image Gallery -->
                     <section id="product-gallery-specs" aria-labelledby="product-title">
                         <div>
                             <div class="gallery-main">
                                 <img id="main-product-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Product Preview">
                             </div>
                             <div class="gallery-thumbs" id="gallery-thumbs-container">
-                                <!-- Populated via JS -->
                             </div>
                         </div>
 
-                    <!-- 2. Product Information & Description -->
                     <div class="dashboard-mockup" style="text-align: left;">
                         <div class="mockup-header">
                             <div>
@@ -127,7 +117,6 @@
                             Product description goes here.
                         </p>
 
-                        <!-- Multi-Unit Pricing Matrix (Phase 1 Support) -->
                         <div style="margin-top: 1.5rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                                 <span class="section-tag" style="margin-bottom: 0;">Multi-Unit Pricing Schedule</span>
@@ -149,17 +138,14 @@
                             </div>
                         </div>
 
-                        <!-- Technical Specifications Grid -->
                         <div style="margin-top: 2rem;">
                             <span class="section-tag" style="margin-bottom: 8px;">Technical Specifications</span>
                             <div class="specs-grid" id="specs-grid-container">
-                                <!-- Populated dynamically -->
                             </div>
                         </div>
                     </div>
                     </section>
 
-                    <!-- 3. Live Availability Calendar & Buffer View -->
                     <section id="product-availability-section" aria-labelledby="product-calendar-heading" class="dashboard-mockup" style="text-align: left;">
                         <div class="mockup-header">
                             <div>
@@ -171,7 +157,6 @@
                             <span class="stock-status" id="cal-sync-badge">✓ Real-Time Sync</span>
                         </div>
 
-                        <!-- Duration Selector Bar (Option to select how many days you want) -->
                         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 14px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
@@ -198,7 +183,6 @@
                             </div>
                         </div>
 
-                        <!-- Month Controls -->
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
                             <strong id="cal-month-title" style="font-size: 1.05rem;">Current Month</strong>
                             <div style="display: flex; gap: 6px;">
@@ -207,12 +191,9 @@
                             </div>
                         </div>
 
-                        <!-- Calendar Grid -->
                         <div class="cal-grid" id="calendar-days-container">
-                            <!-- Populated dynamically -->
                         </div>
 
-                        <!-- Calendar Legend -->
                         <div style="display: flex; gap: 18px; margin-top: 14px; flex-wrap: wrap; font-size: 0.78rem;">
                             <div style="display: flex; align-items: center; gap: 6px;">
                                 <div style="width: 12px; height: 12px; border-radius: 3px; background: var(--bg-surface); border: 1px solid rgba(16,185,129,0.5);"></div>
@@ -233,7 +214,6 @@
                         </div>
                     </section>
 
-                    <!-- 7. Compatible Accessory Bundle Recommendations -->
                     <div class="dashboard-mockup" style="text-align: left;">
                         <div class="mockup-header">
                             <div>
@@ -246,13 +226,11 @@
                         </div>
 
                         <div id="accessories-list-container" style="margin-top: 14px;">
-                            <!-- Populated dynamically -->
                         </div>
                     </div>
 
                 </div>
 
-                <!-- RIGHT COLUMN: Sticky Booking & Dynamic Pricing Calculator -->
                 <aside id="product-booking-configurator" aria-labelledby="booking-configurator-heading" class="right-col" style="position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.5rem;">
                     
                     <div class="dashboard-mockup" style="text-align: left; box-shadow: var(--shadow-lg);">
@@ -268,7 +246,6 @@
                             </div>
                         </div>
 
-                        <!-- Form: Date & Time Picker -->
                         <div style="margin-top: 1.2rem;">
                             <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
                                 1. Rental Schedule
@@ -296,10 +273,8 @@
                                 </div>
                             </div>
 
-                            <!-- Validation Feedback Area -->
                             <div id="date-validation-msg" style="display: none; margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600;"></div>
 
-                            <!-- Duration Result Banner -->
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--bg-muted); padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 8px;">
                                 <div>
                                     <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; display: block;">Calculated Duration:</span>
@@ -316,7 +291,6 @@
                             </div>
                         </div>
 
-                        <!-- Billing Period Selection -->
                         <div style="margin-top: 1.4rem;">
                             <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
                                 2. Billing Period
@@ -327,7 +301,6 @@
                             </div>
                         </div>
 
-                        <!-- 4. Rental Quantity Selection -->
                         <div style="margin-top: 1.4rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
@@ -348,7 +321,6 @@
                             </div>
                         </div>
 
-                        <!-- 6. AI Pricing Recommendations (Smart Deterministic Tier Optimizer) -->
                         <div id="ai-smart-recommendation-box" style="margin-top: 1.4rem; background: var(--gold-gradient-soft); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 12px; display: flex; gap: 10px; align-items: flex-start;">
                             <span style="font-size: 1.3rem;">✨</span>
                             <div style="font-size: 0.82rem; line-height: 1.45;">
@@ -361,7 +333,6 @@
                             </div>
                         </div>
 
-                        <!-- 5. Dynamic Pricing Calculator (Itemized Breakdown) -->
                         <div style="margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--border-color);">
                             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
                                 Itemized Rental Quotation
@@ -406,7 +377,6 @@
                             </div>
                         </div>
 
-                        <!-- 9. Page Actions -->
                         <div style="margin-top: 1.6rem; display: flex; flex-direction: column; gap: 10px;">
                             <button type="button" id="btn-continue-quotation" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1rem;">
                                 Continue to Quotation →
@@ -424,7 +394,6 @@
 
         </div>
 
-        <!-- 9. Quotation Draft Confirmation Modal (Phase 3 Integration Readiness) -->
         <div id="quotation-summary-overlay" class="modal-overlay">
             <div class="auth-modal" style="max-width: 520px; text-align: left;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -468,7 +437,6 @@
 
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -521,8 +489,6 @@
         </div>
     </footer>
 
-    <!-- Shared Core Engine & Catalog -->
-<!-- Product Configurator Client Logic -->
 
 
 
