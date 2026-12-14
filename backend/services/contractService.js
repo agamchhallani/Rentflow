@@ -104,9 +104,13 @@ function generateRentalContract(order) {
       doc.rect(40, y, 240, 75).stroke('#cbd5e1');
       doc.fillColor('#334155').fontSize(8).font('Helvetica-Bold').text('LESSEE DIGITAL SIGNATURE', 48, y + 8);
 
-      if (order.contractSignatureDataUrl && order.contractSignatureDataUrl.startsWith('data:image')) {
+      if (
+        typeof order.contractSignatureDataUrl === 'string' &&
+        order.contractSignatureDataUrl.length <= 250000 &&
+        /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(order.contractSignatureDataUrl)
+      ) {
         try {
-          const base64Data = order.contractSignatureDataUrl.replace(/^data:image\/\w+;base64,/, '');
+          const base64Data = order.contractSignatureDataUrl.replace(/^data:image\/(png|jpeg|jpg|webp);base64,/, '');
           const imageBuffer = Buffer.from(base64Data, 'base64');
           doc.image(imageBuffer, 48, y + 20, { fit: [220, 45] });
         } catch (e) {

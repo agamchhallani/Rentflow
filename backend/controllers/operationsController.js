@@ -181,6 +181,10 @@ async function processReturn(req, res, next) {
       damageFee = 0,
       technicianName = 'Depot Tech'
     } = req.body;
+    const parsedDamageFee = Number(damageFee);
+    if (!Number.isFinite(parsedDamageFee) || parsedDamageFee < 0 || parsedDamageFee > 1000000) {
+      return res.status(400).json({ error: 'INVALID_DAMAGE_FEE', message: 'damageFee must be a finite non-negative number.' });
+    }
 
     const memOrder = orderStore.findOrderByIdOrNumber(id);
     if (memOrder && (!Order.db || Order.db.readyState !== 1)) {
@@ -313,7 +317,8 @@ function quickDispatchSeedProduct(id) {
 async function quickDispatch(req, res, next) {
   try {
     const { customerName, customerPhone, customerEmail, productId, durationDays } = req.body || {};
-    const days = Math.max(1, parseInt(durationDays, 10) || 2);
+    const parsedDays = parseInt(durationDays, 10);
+    const days = Math.min(365, Math.max(1, Number.isFinite(parsedDays) ? parsedDays : 2));
     const prod = quickDispatchSeedProduct(productId);
     const dailyRate = Number(prod?.dailyRate || 2500);
     const subtotal = dailyRate * days;

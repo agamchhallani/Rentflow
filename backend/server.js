@@ -77,8 +77,8 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use('/api', generalLimiter);
 
 // REST API Routes
@@ -101,9 +101,20 @@ if (!fs.existsSync(frontendPath)) {
 }
 logger.info(`🔗 Connected Frontend Path: ${frontendPath}`);
 
+function resolveSafeSitemapOrigin(req) {
+  if (process.env.PUBLIC_SITE_URL) return String(process.env.PUBLIC_SITE_URL).replace(/\/+$/, '');
+  const rawHost = String(req.get('host') || '').trim().toLowerCase();
+  const allowedHosts = new Set(['localhost:5000', '127.0.0.1:5000', 'localhost:3000', '127.0.0.1:3000', 'rentique.in', 'www.rentique.in']);
+  if (process.env.FRONTEND_URL) {
+    try { allowedHosts.add(new URL(process.env.FRONTEND_URL).host.toLowerCase()); } catch (_) {}
+  }
+  if (allowedHosts.has(rawHost)) return `${req.protocol}://${rawHost}`;
+  return `http://127.0.0.1:${process.env.PORT || 5000}`;
+}
+
 app.get('/sitemap.xml', async (req, res) => {
   try {
-    const origin = process.env.PUBLIC_SITE_URL || `${req.protocol}://${req.get('host')}`;
+    const origin = resolveSafeSitemapOrigin(req);
     const xml = await buildSitemapXml(origin);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -122,17 +133,28 @@ const noStoreHeaders = (res) => {
   res.setHeader('Expires', '0');
 };
 
-app.use('/css', express.static(minAssets.distCssDir, { maxAge: 0, setHeaders: noStoreHeaders }));
-app.use('/js', express.static(minAssets.distJsDir, { maxAge: 0, setHeaders: noStoreHeaders }));
-app.use(express.static(frontendPath, { setHeaders: noStoreHeaders }));
+app.use('/css', express.static(minAssets.distCssDir, { maxAge: 0, dotfiles: 'deny', setHeaders: noStoreHeaders }));
+app.use('/js', express.static(minAssets.distJsDir, { maxAge: 0, dotfiles: 'deny', setHeaders: noStoreHeaders }));
+app.use((req, res, next) => {
+  const reqPath = (req.path || '').toLowerCase();
+  if (
+    reqPath.startsWith('/rentique_ai') ||
+    reqPath.includes('/.') ||
+    /\.(py|pyc|pyo|pt|pth|joblib|pkl|env|log|sqlite|db)$/i.test(reqPath)
+  ) {
+    return res.status(404).send('Not found');
+  }
+  return next();
+});
+app.use(express.static(frontendPath, { dotfiles: 'deny', setHeaders: noStoreHeaders }));
 app.get(['/admin', '/admin/'], (req, res) => {
   noStoreHeaders(res);
   res.sendFile(path.join(frontendPath, 'admin.html'));
 });
-app.use('/admin', express.static(frontendPath, { setHeaders: noStoreHeaders }));
-app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0, setHeaders: noStoreHeaders }));
-app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: 0, setHeaders: noStoreHeaders }));
-app.use('/images', express.static(path.join(frontendPath, 'images'), { maxAge: '7d' }));
+app.use('/admin', express.static(frontendPath, { dotfiles: 'deny', setHeaders: noStoreHeaders }));
+app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0, dotfiles: 'deny', setHeaders: noStoreHeaders }));
+app.use('/js', express.static(path.join(frontendPath, 'js'), { maxAge: 0, dotfiles: 'deny', setHeaders: noStoreHeaders }));
+app.use('/images', express.static(path.join(frontendPath, 'images'), { maxAge: '7d', dotfiles: 'deny' }));
 app.use('/', createPageRoutes(frontendPath));
 
 app.all('/api/*', notFoundHandler);

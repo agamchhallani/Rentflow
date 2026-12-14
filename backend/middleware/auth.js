@@ -17,7 +17,7 @@ async function auth(req, res, next) {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
 
     // Attach decoded token metadata
     req.user = decoded;
@@ -50,7 +50,7 @@ function optionalAuth(req, res, next) {
 
   try {
     const token = authHeader.split(' ')[1];
-    req.user = jwt.verify(token, JWT_SECRET);
+    req.user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
   } catch (e) {
     // Ignore invalid token on optional auth
   }

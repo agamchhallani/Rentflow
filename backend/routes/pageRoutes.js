@@ -20,9 +20,20 @@ function createPageRoutes(frontendPath) {
     res.type('text/plain').send('User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n');
   });
 
+function resolveSafeOrigin(req) {
+  if (process.env.PUBLIC_SITE_URL) return String(process.env.PUBLIC_SITE_URL).replace(/\/+$/, '');
+  const rawHost = String(req.get('host') || '').trim().toLowerCase();
+  const allowedHosts = new Set(['localhost:5000', '127.0.0.1:5000', 'localhost:3000', '127.0.0.1:3000', 'rentique.in', 'www.rentique.in']);
+  if (process.env.FRONTEND_URL) {
+    try { allowedHosts.add(new URL(process.env.FRONTEND_URL).host.toLowerCase()); } catch (_) {}
+  }
+  if (allowedHosts.has(rawHost)) return `${req.protocol}://${rawHost}`;
+  return `http://127.0.0.1:${process.env.PORT || 5000}`;
+}
+
   router.get('/sitemap.xml', async (req, res) => {
     try {
-      const origin = process.env.PUBLIC_SITE_URL || `${req.protocol}://${req.get('host')}`;
+      const origin = resolveSafeOrigin(req);
       const xml = await buildSitemapXml(origin);
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=3600');

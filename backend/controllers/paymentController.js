@@ -128,12 +128,19 @@ async function finalizeConfirmedOrder({
     } catch (e) { }
   }
 
+  const safeSignatureUrl =
+    typeof contractSignatureDataUrl === 'string' &&
+    contractSignatureDataUrl.length <= 250000 &&
+    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(contractSignatureDataUrl)
+      ? contractSignatureDataUrl
+      : '';
+
   let reservedUnits = [];
   try {
     if (primaryItem.productId?._id || (typeof primaryItem.productId === 'string' && primaryItem.productId.length === 24)) {
       reservedUnits = await reserveUnitsWithConcurrency({
         productId: primaryItem.productId?._id || primaryItem.productId,
-        quantity: primaryItem.quantity || 1,
+        quantity: Math.min(50, Math.max(1, parseInt(primaryItem.quantity, 10) || 1)),
         startDate: quotation.startDate,
         endDate: quotation.endDate,
         bufferHours,
@@ -201,7 +208,7 @@ async function finalizeConfirmedOrder({
           depositRefunded: 0
         },
         paymentOption,
-        contractSignatureDataUrl,
+        contractSignatureDataUrl: safeSignatureUrl,
         contractSignedAt: new Date()
       });
 
@@ -251,7 +258,7 @@ async function finalizeConfirmedOrder({
       amountPaid,
       balanceDue
     },
-    contractSignatureDataUrl
+    contractSignatureDataUrl: safeSignatureUrl
   });
 
   logger.info(`🎉 Order Confirmed: ${orderNumber} | Customer: ${custEmail} | GatewayRef: ${gatewayPaymentId} | Units: ${orderItems.map(i => i.unitId).join(', ')}`);

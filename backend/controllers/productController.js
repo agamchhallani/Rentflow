@@ -280,6 +280,17 @@ async function checkProductAvailability(req, res, next) {
   try {
     const { id } = req.params;
     const { startDate, endDate, quantity = 1 } = req.query;
+    const qtyNum = Number(quantity);
+    if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > 1000) {
+      return res.status(400).json({ error: 'INVALID_QUANTITY', message: 'quantity must be an integer between 1 and 1000.' });
+    }
+    if (startDate && endDate) {
+      const s = new Date(startDate);
+      const e = new Date(endDate);
+      if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e < s) {
+        return res.status(400).json({ error: 'INVALID_DATES', message: 'Valid startDate <= endDate required.' });
+      }
+    }
 
     if (!startDate || !endDate) {
       return res.status(400).json({

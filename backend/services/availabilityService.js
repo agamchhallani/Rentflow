@@ -8,6 +8,8 @@ const logger = require('../utils/logger');
 const orderStore = require('./orderStore');
 
 function computeFallbackAvailability(productId, startDate, endDate, requestedQty = 1) {
+  const parsedReqQty = parseInt(requestedQty, 10);
+  requestedQty = Math.min(1000, Math.max(1, Number.isFinite(parsedReqQty) ? parsedReqQty : 1));
   const catalog = orderStore.getAllCatalogProducts();
   const key = String(productId || '').trim();
   const prod = catalog.find(
@@ -60,6 +62,8 @@ function computeFallbackAvailability(productId, startDate, endDate, requestedQty
  * Check equipment availability for a target date range including turnaround buffer
  */
 async function checkAvailability(productId, startDate, endDate, requestedQty = 1) {
+  const parsedReqQty = parseInt(requestedQty, 10);
+  requestedQty = Math.min(1000, Math.max(1, Number.isFinite(parsedReqQty) ? parsedReqQty : 1));
   try {
     if (mongoose.connection.readyState !== 1) {
       return computeFallbackAvailability(productId, startDate, endDate, requestedQty);

@@ -364,7 +364,7 @@ async function verifyOtp(req, res, next) {
       customerSegment: user.customerSegment
     };
 
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
 
     logger.info(`🎉 Successful authentication for ${cleanIdentifier} (Role: ${user.role})`);
 
@@ -554,7 +554,7 @@ async function register(req, res, next) {
       customerSegment: user.customerSegment
     };
 
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
 
     logger.info(`✅ New user registered: ${cleanEmail} (${cleanRole})`);
 
@@ -634,7 +634,7 @@ async function login(req, res, next) {
       customerSegment: user.customerSegment || 'Standard'
     };
 
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
 
     logger.info(`🔑 User logged in via password: ${cleanEmail}`);
 
@@ -843,7 +843,7 @@ async function googleAuth(req, res, next) {
       customerSegment: existingUser.customerSegment || 'Standard'
     };
 
-    const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
 
     logger.info(`🔑 Compulsory OTP verified! Google login complete for ${userEmail} (Token issued)`);
 
@@ -958,7 +958,7 @@ async function verifyGoogleOtp(req, res, next) {
       customerSegment: user.customerSegment || 'Standard'
     };
 
-    const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
 
     logger.info(`🔑 Compulsory OTP verification complete for ${targetEmail}. Token issued.`);
 
@@ -1249,7 +1249,7 @@ async function appwriteVerifyOtp(req, res, next) {
     const token = jwt.sign(
       { userId: user._id, email: user.email, name: user.name, role: user.role, customerSegment: user.customerSegment || 'Standard' },
       JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '7d', algorithm: 'HS256' }
     );
 
     res.json({

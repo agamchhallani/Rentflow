@@ -209,6 +209,7 @@ function getYoupiSession(sessionId) {
 function markYoupiObserved(sessionId, { utr, event = 'OBSERVED_SUCCESS' }) {
   const session = youpiSessions.get(sessionId);
   if (!session) return null;
+  if (session.status === 'CAPTURED') return session;
   session.status = event;
   if (utr) session.utr = String(utr).trim();
   session.observedAt = new Date().toISOString();
