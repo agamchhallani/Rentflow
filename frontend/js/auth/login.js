@@ -1,4 +1,5 @@
 let selectedRole = 'renter';
+        let selectedOwnerMode = 'owner';
         let googleClientId = '';
 
         function togglePasswordVisibility(inputId, btn) {
@@ -28,6 +29,40 @@ let selectedRole = 'renter';
             }
         }
 
+        function applyOwnerModeUi() {
+            const title = document.getElementById('page-auth-title');
+            const subtitle = document.getElementById('page-auth-subtitle');
+            const googleBtnLabel = document.getElementById('google-btn-label');
+
+            if (selectedOwnerMode === 'staff') {
+                if (title) title.innerText = 'Staff & Depot Console';
+                if (subtitle) subtitle.innerText = 'Log in to manage pickups, inspect returns, and oversee fleet dispatch.';
+                if (googleBtnLabel) googleBtnLabel.innerText = 'Continue as Staff with Google';
+            } else if (selectedOwnerMode === 'storefront') {
+                if (title) title.innerText = 'Owner Storefront Access';
+                if (subtitle) subtitle.innerText = 'Log in with your partner account and open the live rental storefront.';
+                if (googleBtnLabel) googleBtnLabel.innerText = 'Continue to Storefront with Google';
+            } else {
+                if (title) title.innerText = 'Partner & Owner Portal';
+                if (subtitle) subtitle.innerText = 'Log in to manage listed fleet, verify returns, and inspect payout ledger.';
+                if (googleBtnLabel) googleBtnLabel.innerText = 'Continue as Owner with Google';
+            }
+        }
+
+        function selectOwnerMode(mode) {
+            selectedOwnerMode = (mode === 'staff' || mode === 'storefront') ? mode : 'owner';
+            try { localStorage.setItem('rentique_owner_mode', selectedOwnerMode); } catch (_) {}
+
+            ['owner', 'staff', 'storefront'].forEach(key => {
+                const btn = document.getElementById(`owner-mode-${key}`);
+                if (btn) btn.classList.toggle('active', key === selectedOwnerMode);
+            });
+
+            if (selectedRole === 'owner') {
+                applyOwnerModeUi();
+            }
+        }
+
         function resolveClientUserRole(userObj) {
             const backendRole = String(userObj?.role || '').toUpperCase();
             if (backendRole === 'ADMIN') return 'admin';
@@ -38,8 +73,11 @@ let selectedRole = 'renter';
 
         function resolvePostLoginTarget(redirectTarget, userRole) {
             if (redirectTarget) return redirectTarget;
-            if (userRole === 'admin' || userRole === 'staff') return 'admin.html';
-            if (selectedRole === 'owner' || userRole === 'owner') return 'dashboard.html';
+            if (selectedRole === 'owner' || userRole === 'owner' || userRole === 'staff' || userRole === 'admin') {
+                if (selectedOwnerMode === 'staff') return 'admin.html';
+                if (selectedOwnerMode === 'storefront') return 'products.html';
+                return (userRole === 'admin' || userRole === 'staff') ? 'admin.html' : 'dashboard.html';
+            }
             return 'products.html';
         }
 
@@ -47,6 +85,7 @@ let selectedRole = 'renter';
             selectedRole = role;
             const btnRenter = document.getElementById('pill-renter');
             const btnOwner = document.getElementById('pill-owner');
+            const ownerSwitch = document.getElementById('owner-access-switch');
             const title = document.getElementById('page-auth-title');
             const subtitle = document.getElementById('page-auth-subtitle');
             const googleBtnLabel = document.getElementById('google-btn-label');
@@ -54,12 +93,12 @@ let selectedRole = 'renter';
             if (role === 'owner') {
                 btnOwner.classList.add('active');
                 btnRenter.classList.remove('active');
-                title.innerText = 'Partner & Owner Portal';
-                subtitle.innerText = 'Log in to manage listed fleet, verify returns, and inspect payout ledger.';
-                if (googleBtnLabel) googleBtnLabel.innerText = 'Continue as Owner with Google';
+                if (ownerSwitch) ownerSwitch.style.display = 'block';
+                applyOwnerModeUi();
             } else {
                 btnRenter.classList.add('active');
                 btnOwner.classList.remove('active');
+                if (ownerSwitch) ownerSwitch.style.display = 'none';
                 title.innerText = 'Log in to Rentique';
                 subtitle.innerText = 'Enter your email and password to manage bookings and equipment.';
                 if (googleBtnLabel) googleBtnLabel.innerText = 'Continue with Google';
@@ -568,6 +607,16 @@ let selectedRole = 'renter';
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roleParam = (urlParams.get('role') || '').toLowerCase();
+            const modeParam = (urlParams.get('mode') || urlParams.get('portal') || '').toLowerCase();
+            if (modeParam === 'staff' || modeParam === 'storefront' || modeParam === 'owner') {
+                selectOwnerMode(modeParam);
+            }
+            if (roleParam === 'owner' || roleParam === 'seller' || roleParam === 'staff' || modeParam === 'staff' || modeParam === 'storefront') {
+                selectRole('owner');
+            }
+
             initGoogleIdentity();
 
             const customInp = document.getElementById('custom-google-email');
