@@ -2,8 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../../frontend/index.html'), 'utf8');
-const commonCss = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/common.css'), 'utf8');
-const indexCss = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/index.css'), 'utf8');
+const commonCss = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/core/common.css'), 'utf8');
+const indexCss = fs.readFileSync(path.resolve(__dirname, '../../frontend/css/catalog/index.css'), 'utf8');
 const css = commonCss + '\n' + indexCss;
 
 console.log('=== VERIFY LOG IN BUTTON ===');

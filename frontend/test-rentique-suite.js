@@ -84,8 +84,8 @@ async function runAllTests() {
     console.log('\n--- 2. Testing Brand Identity Assets ---');
     const assets = [
         '/images/rentique-logo.jpg',
-        '/css/common.css',
-        '/css/index.css',
+        '/css/core/common.css',
+        '/css/catalog/index.css',
         '/js/common.js',
         '/js/index.js',
         '/js/home/home-search-and-nav.js',
