@@ -25,7 +25,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = ROOT_DIR / "frontend"
 BACKEND_DIR = ROOT_DIR / "backend"
 MORE_DATA_JSON = BACKEND_DIR / "data" / "more_data.json"
-CATALOG_DATA_JS = FRONTEND_DIR / "js" / "catalog-data.js"
+CATALOG_DATA_JS = FRONTEND_DIR / "js" / "catalog" / "catalog-data.js"
 SEED_DATA_JS = BACKEND_DIR / "seed" / "seedData.js"
 SITEMAP_XML = FRONTEND_DIR / "sitemap.xml"
 
@@ -156,7 +156,7 @@ def audit_catalog_parity() -> tuple[bool, list[str]]:
         issues.append(f"Invalid backend/data/more_data.json: {exc}")
         return (False, issues)
     if not CATALOG_DATA_JS.exists():
-        issues.append("Missing frontend/js/catalog-data.js")
+        issues.append("Missing frontend/js/catalog/catalog-data.js")
         return (False, issues)
     js_loader = (
         "const d = require(process.argv[1]);"

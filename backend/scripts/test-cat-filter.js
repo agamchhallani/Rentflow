@@ -1,5 +1,5 @@
 const path = require('path');
-const catalog = require(path.resolve(__dirname, '../../frontend/js/rentflow-catalog.js'));
+const catalog = require(path.resolve(__dirname, '../../frontend/js/catalog/rentflow-catalog.js'));
 
 console.log('Testing category filtering on master PRODUCTS:');
 const categories = ['all', ...catalog.categories.map(c => c.id)];

@@ -3,7 +3,7 @@ const path = require('path');
 
 const loginPath = path.resolve(__dirname, '../../frontend/html/auth/login.html');
 const loginCssPath = path.resolve(__dirname, '../../frontend/css/auth/login.css');
-const loginJsPath = path.resolve(__dirname, '../../frontend/js/login.js');
+const loginJsPath = path.resolve(__dirname, '../../frontend/js/auth/login.js');
 const loginHtml = fs.readFileSync(loginPath, 'utf8');
 const loginCss = fs.existsSync(loginCssPath) ? fs.readFileSync(loginCssPath, 'utf8') : loginHtml;
 const loginJs = fs.existsSync(loginJsPath) ? fs.readFileSync(loginJsPath, 'utf8') : loginHtml;

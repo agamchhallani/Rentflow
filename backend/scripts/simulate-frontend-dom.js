@@ -1,5 +1,5 @@
 const path = require('path');
-const catalog = require(path.resolve(__dirname, '../../frontend/js/rentflow-catalog.js'));
+const catalog = require(path.resolve(__dirname, '../../frontend/js/catalog/rentflow-catalog.js'));
 
 async function runEndToEndVerification() {
     console.log('--- 1. Testing getAllProducts ---');

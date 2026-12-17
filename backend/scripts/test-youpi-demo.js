@@ -176,10 +176,10 @@ async function runTests() {
 
   // 4. Verify frontend HTML/JS syntax & auth/sync wiring
   const html = fs.readFileSync(path.resolve(__dirname, '../../frontend/html/booking/checkout.html'), 'utf8');
-  const js = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/checkout.js'), 'utf8');
-  const dashJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/dashboard.js'), 'utf8');
-  const aiJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/ai-copilot.js'), 'utf8');
-  const prodJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/product.js'), 'utf8');
+  const js = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/booking/checkout.js'), 'utf8');
+  const dashJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/owner/dashboard.js'), 'utf8');
+  const aiJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/core/ai-copilot.js'), 'utf8');
+  const prodJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/product/product.js'), 'utf8');
   for (const id of ['zero-pay-toggle', 'bk-zero-waiver-row', 'bk-zero-waiver-val', 'youpi-modal-badge', 'btn-youpi-confirm-paid', 'youpi-qr-container', 'youpi-intent-link']) {
     assert.ok(html.includes(`id="${id}"`), `Missing #${id} in checkout.html`);
     assert.ok(js.includes(id), `Missing ${id} reference in checkout.js`);

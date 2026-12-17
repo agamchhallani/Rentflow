@@ -86,15 +86,15 @@ async function runAllTests() {
         '/images/rentique-logo.jpg',
         '/css/core/common.css',
         '/css/catalog/index.css',
-        '/js/common.js',
-        '/js/index.js',
+        '/js/core/common.js',
+        '/js/home/index.js',
         '/js/home/home-search-and-nav.js',
-        '/js/rentflow-catalog.js'
+        '/js/catalog/rentflow-catalog.js'
     ];
     for (const asset of assets) {
         try {
             const res = await testEndpoint(asset);
-            const minBytes = asset === '/js/index.js' ? 100 : 1000;
+            const minBytes = asset === '/js/home/index.js' ? 100 : 1000;
             const passed = res.statusCode === 200 && res.length > minBytes;
             results.push({ test: `Asset ${asset}`, passed, detail: `Status ${res.statusCode}, ${res.length} bytes` });
             console.log(`[${passed ? 'PASS' : 'FAIL'}] GET ${asset.padEnd(28)} -> ${res.statusCode} (${res.length} bytes)`);

@@ -5,7 +5,7 @@
     if (typeof define === 'function' && define.amd) {
         define(['./rentflow-catalog'], factory);
     } else if (typeof module === 'object' && module.exports) {
-        module.exports = factory(require('./rentflow-catalog'));
+        module.exports = factory(require('../catalog/rentflow-catalog'));
     } else {
         root.RentFlowBasketBuilder = factory(root.RentFlowCatalog);
     }

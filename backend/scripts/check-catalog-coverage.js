@@ -1,6 +1,6 @@
 const path = require('path');
 
-const dataFilePath = path.resolve(__dirname, '../../frontend/js/catalog-data.js');
+const dataFilePath = path.resolve(__dirname, '../../frontend/js/catalog/catalog-data.js');
 const catalogData = require(dataFilePath);
 
 const categories = catalogData.CATEGORIES || catalogData.categories || [];

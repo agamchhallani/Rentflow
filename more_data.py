@@ -17,8 +17,8 @@ import subprocess
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent
-CATALOG_DATA_JS = ROOT_DIR / "frontend" / "js" / "catalog-data.js"
-COPILOT_JS = ROOT_DIR / "frontend" / "js" / "ai-copilot.js"
+CATALOG_DATA_JS = ROOT_DIR / "frontend" / "js" / "catalog" / "catalog-data.js"
+COPILOT_JS = ROOT_DIR / "frontend" / "js" / "core" / "ai-copilot.js"
 BACKEND_JSON = ROOT_DIR / "backend" / "data" / "more_data.json"
 
 PLATFORM_POLICIES = {
