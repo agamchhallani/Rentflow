@@ -19,6 +19,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="role-btn active" id="btn-user">Renter</button>
                     <button type="button" class="role-btn" id="btn-seller">Owner / Partner</button>
                 </div>
+
+                <div id="modal-owner-access-switch" style="display: none; margin: -6px 0 14px; padding: 8px; border-radius: 12px; border: 1px solid rgba(197, 161, 90, 0.28); background: rgba(212, 175, 55, 0.06);">
+                    <div style="font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-600); margin-bottom: 6px; text-transform: uppercase;">Owner Destination</div>
+                    <div style="display: flex; gap: 6px; justify-content: center;">
+                        <button type="button" class="modal-owner-mode-btn active" id="modal-owner-mode-owner" data-owner-mode="owner" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(197, 161, 90, 0.35); background: var(--gold-gradient, linear-gradient(135deg, #d4af37, #aa820a)); color: #1a1612; font-size: 0.74rem; font-weight: 700; cursor: pointer;">👑 Owner</button>
+                        <button type="button" class="modal-owner-mode-btn" id="modal-owner-mode-staff" data-owner-mode="staff" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(197, 161, 90, 0.28); background: transparent; color: var(--text-muted); font-size: 0.74rem; font-weight: 700; cursor: pointer;">🛠️ Staff</button>
+                        <button type="button" class="modal-owner-mode-btn" id="modal-owner-mode-storefront" data-owner-mode="storefront" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(197, 161, 90, 0.28); background: transparent; color: var(--text-muted); font-size: 0.74rem; font-weight: 700; cursor: pointer;">🛍️ Storefront</button>
+                    </div>
+                </div>
                 
                 <h2 id="auth-title" style="margin-bottom: 8px; font-size: 1.65rem; font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em;">Log in to Rentique</h2>
                 <p id="auth-subtitle" style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.92rem;">Enter your email address to receive an instant OTP.</p>
@@ -79,7 +88,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnUser = document.getElementById('btn-user');
     const btnSeller = document.getElementById('btn-seller');
     const roleSlider = document.getElementById('role-slider');
+    const modalOwnerSwitch = document.getElementById('modal-owner-access-switch');
     let currentRole = localStorage.getItem('rentflow_role') || 'user';
+    let currentOwnerMode = localStorage.getItem('rentique_owner_mode') || 'owner';
+
+    const setModalOwnerMode = (mode) => {
+        currentOwnerMode = (mode === 'staff' || mode === 'storefront') ? mode : 'owner';
+        try { localStorage.setItem('rentique_owner_mode', currentOwnerMode); } catch (_) {}
+        document.querySelectorAll('.modal-owner-mode-btn').forEach(btn => {
+            const isActive = btn.dataset.ownerMode === currentOwnerMode;
+            btn.classList.toggle('active', isActive);
+            btn.style.background = isActive ? 'var(--gold-gradient, linear-gradient(135deg, #d4af37, #aa820a))' : 'transparent';
+            btn.style.color = isActive ? '#1a1612' : 'var(--text-muted)';
+        });
+        if (currentRole === 'seller') {
+            if (currentOwnerMode === 'staff') {
+                authTitle.innerText = 'Staff Console Access';
+                authSubtitle.innerText = 'Sign in to manage pickups, dispatch gear, and inspect returns.';
+            } else if (currentOwnerMode === 'storefront') {
+                authTitle.innerText = 'Owner Storefront Access';
+                authSubtitle.innerText = 'Sign in with your partner account and open the storefront.';
+            } else {
+                authTitle.innerText = 'Partner Portal Access';
+                authSubtitle.innerText = 'Manage inventory, verify returns, and review payout invoices.';
+            }
+        }
+    };
+
+    document.querySelectorAll('.modal-owner-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setModalOwnerMode(btn.dataset.ownerMode));
+    });
 
     const setRole = (role) => {
         currentRole = role;
@@ -87,12 +125,13 @@ document.addEventListener('DOMContentLoaded', () => {
             roleSlider.style.transform = 'translateX(100%)';
             btnSeller.classList.add('active');
             btnUser.classList.remove('active');
-            authTitle.innerText = 'Partner Portal Access';
-            authSubtitle.innerText = 'Manage inventory, verify returns, and review payout invoices.';
+            if (modalOwnerSwitch) modalOwnerSwitch.style.display = 'block';
+            setModalOwnerMode(currentOwnerMode);
         } else {
             roleSlider.style.transform = 'translateX(0)';
             btnUser.classList.add('active');
             btnSeller.classList.remove('active');
+            if (modalOwnerSwitch) modalOwnerSwitch.style.display = 'none';
             authTitle.innerText = 'Log in to Rentique';
             authSubtitle.innerText = 'Enter your email address to receive an instant OTP.';
         }
@@ -105,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
         const userName = localStorage.getItem('rentique_user_name') || (user ? user.split('@')[0] : 'Member');
         const role = (localStorage.getItem('rentique_role') || localStorage.getItem('rentflow_role') || 'user').toLowerCase();
-        const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin'));
+        const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin' || role === 'staff'));
 
         if (user) {
             document.documentElement.classList.add('is-authenticated', 'user-logged-in');
@@ -173,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 const safeFirstLetter = esc((userName.charAt(0) || user.charAt(0) || 'U').toUpperCase());
                 const shortName = userName.length > 14 ? userName.substring(0, 12) + '...' : userName;
-                const roleLabel = (role === 'seller' || role === 'owner') ? 'Owner' : (role === 'admin' ? 'Admin' : 'Renter');
+                const roleLabel = (role === 'seller' || role === 'owner') ? 'Owner' : (role === 'staff' ? 'Staff' : (role === 'admin' ? 'Admin' : 'Renter'));
                 const isDark = document.body.classList.contains('dark-theme');
 
                 const profileMenuHTML = `
@@ -555,6 +594,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById('auth-identifier').value = '';
 
                     setTimeout(() => {
+                        const pagePath = window.location.pathname.toLowerCase();
+                        const stayOnFlow = pagePath.includes('checkout') || pagePath.includes('product.html') || pagePath.includes('basket');
+                        if (!stayOnFlow && currentRole === 'seller') {
+                            if (currentOwnerMode === 'staff' && !pagePath.includes('admin')) {
+                                window.location.href = '/admin.html';
+                                return;
+                            }
+                            if (currentOwnerMode === 'storefront' && !pagePath.includes('products.html')) {
+                                window.location.href = '/products.html';
+                                return;
+                            }
+                        }
                         alert(`Welcome to Rentique, ${identifier}! You are logged in as a ${currentRole.toUpperCase()}.`);
                     }, 100);
                 } else {
