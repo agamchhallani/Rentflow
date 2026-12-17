@@ -1,0 +1,14 @@
+# Core (text, demand, recommender, price, service, image prep)
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+joblib>=1.3
+Flask>=3.0
+Pillow>=10.0
+python-dotenv>=1.0
+
+# Optional for image model training & HEIC photos (uncomment when installing GPU/CPU torch):
+# python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# torch>=2.2
+# torchvision>=0.17
+# pillow-heif

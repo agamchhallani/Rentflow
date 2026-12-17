@@ -5,14 +5,15 @@ format/dimension/corruption checks, exact + near-duplicate groups, stable image 
 a browser labelling app with resume, and a duplicate-aware train/val/test split.
 
 ```powershell
-cd C:\Rentique_AI\tools_image_pipeline
+cd C:\Rentique_AI
 python -m pip install -r requirements.txt
+cd tools_image_pipeline
 python 01_scan_images.py --images-dir "C:\Path\To\Your\Images"
 python 02_make_contact_sheets.py
 python 03_label_app.py            # label in the browser; Ctrl+C to stop; resumes
 python 04_validate_and_split.py   # writes workspace\dataset\train.csv val.csv test.csv
 cd ..
-python -m pip install -r requirements-image.txt   # CPU torch: add --index-url https://download.pytorch.org/whl/cpu
+# CPU torch: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu (see root requirements.txt)
 python scripts\train_image.py --dataset-dir C:\Rentique_AI\tools_image_pipeline\workspace\dataset
 ```
 Notes

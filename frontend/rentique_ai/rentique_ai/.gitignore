@@ -1,9 +1,0 @@
-.env
-.venv/
-__pycache__/
-models/*.joblib
-models/*.pt
-data/
-reports/*.png
-*.csv
-!config/*.csv

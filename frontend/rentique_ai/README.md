@@ -27,7 +27,7 @@ docs/  reports/  models/ (generated, git-ignored)  data/ (git-ignored)
 cd C:\Rentique_AI                                   # wherever you unzip this
 py -m venv .venv ; .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip ; python -m pip install -r requirements.txt
-Copy-Item .env.example .env                         # then edit RENTIQUE_AI_API_KEY
+Copy-Item ..\..\.env.example .env                     # or configure RENTIQUE_AI_* in root .env
 # put your CSVs in .\data\
 python scripts\train_text.py --csv data\productsclassified.csv --title name --desc fulldescription --label Classification --group itemid
 python scripts\train_price.py --kind furniture --csv data\Furniture_Price_Prediction.csv
@@ -35,4 +35,4 @@ python scripts\train_price.py --kind electronics --csv data\electronics_product.
 python -m unittest discover -s tests -v
 python scripts\run_service.py                       # http://127.0.0.1:8001/health
 ```
-Image steps are in `image_preparation.md`. Do not commit `data/`, `models/`, `.env`, or images.
+Image preparation & training steps are in `docs\image_preparation.md` (`01_scan_images.py` -> `02_make_contact_sheets.py` -> `03_label_app.py` -> `04_validate_and_split.py`; pass `"C:\Images"` without trailing backslash). Do not commit `data/`, `models/`, `.env`, or images.

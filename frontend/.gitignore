@@ -1,6 +1,0 @@
-node_modules/
-rentflow-app/node_modules/
-rentflow-app/.next/
-.env
-.env.*
-!.env.example

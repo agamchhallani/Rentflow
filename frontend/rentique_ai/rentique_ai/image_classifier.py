@@ -1,5 +1,5 @@
 """Image category classifier: transfer learning (MobileNetV3-Large pretrained on ImageNet).
-Requires torch + torchvision (requirements-image.txt). UNTESTED in the authoring environment (torch not installable there).
+Requires torch + torchvision (see optional entries in requirements.txt). UNTESTED in the authoring environment (torch not installable there).
 Scores are raw softmax outputs, NOT calibrated probabilities.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ def _torch():
         import torch, torchvision  # noqa
         return torch, torchvision
     except ImportError as e:
-        raise RuntimeError("torch/torchvision not installed. See requirements-image.txt") from e
+        raise RuntimeError("torch/torchvision not installed. See requirements.txt") from e
 
 
 def build_model(n_classes: int, pretrained: bool):

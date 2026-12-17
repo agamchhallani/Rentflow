@@ -58,3 +58,13 @@ uploads/
 __pycache__/
 */__pycache__/
 *.py[cod]
+
+# 8. Python AI & ML Service (rentique_ai)
+.venv/
+*/.venv/
+frontend/rentique_ai/models/*.joblib
+frontend/rentique_ai/models/*.pt
+frontend/rentique_ai/data/
+frontend/rentique_ai/reports/*.png
+frontend/rentique_ai/**/*.csv
+!frontend/rentique_ai/config/*.csv

@@ -4,7 +4,7 @@ Rentique / TechMinds Python Listing Category & Rate Predictor (`listing_predicto
 Pure-stdlib TF-IDF & multi-signal similarity classifier + daily rate estimator
 grounded on:
   - backend/data/more_data.json (all 16 official categories + 31 catalog items)
-  - frontend/rentique_ai/rentique_ai/config/category_map.json (when present)
+  - frontend/rentique_ai/config/category_map.json (when present)
 
 If trained sklearn/joblib models from rentique_ai/ are present AND packages are
 available, optionally boosts scores; otherwise runs fast zero-dependency TF-IDF
@@ -38,7 +38,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[2]
 MORE_DATA_JSON = ROOT_DIR / "backend" / "data" / "more_data.json"
 CATEGORY_MAP_JSON = (
-    ROOT_DIR / "frontend" / "rentique_ai" / "rentique_ai" / "config" / "category_map.json"
+    ROOT_DIR / "frontend" / "rentique_ai" / "config" / "category_map.json"
 )
 
 STOPWORDS = {

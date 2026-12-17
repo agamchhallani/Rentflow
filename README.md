@@ -21,20 +21,24 @@ RENTFLOW_FOR_GITPUSH/
 │   ├── signup.html       # Verified KYC Registration with Instant OTP
 │   ├── checkout.html     # Multi-step Checkout with YouPI-PG UPI & Security Deposit
 │   ├── dashboard.html    # User Dashboard, Booking History & Activity
+│   ├── my-rentals.html   # Customer Handover Passes, Extensions & Return Actions
 │   ├── admin.html        # Operations, Pricing, Fleet & Inspection Manager
+│   ├── basket-builder.html & demand-radar.html # AI Rental Bundle Builder & Unmet Demand Analytics
 │   ├── css/              # Luxury Glassmorphism & Gold/Dark Theme Stylesheets
-│   └── js/               # Catalog, State Management, API & Auth Handlers
+│   ├── js/               # Catalog, State Management, API & Auth Handlers
+│   └── rentique_ai/      # Standalone Python ML & Image Pipeline Service
 │
 ├── backend/              # Node.js + Express REST API Server
 │   ├── config/           # MongoDB Atlas, Nodemailer, YouPI-PG UPI, Cloudinary, Gemini
 │   ├── controllers/      # Auth, Products, Orders, KYC, Analytics, Webhooks
 │   ├── middleware/       # JWT Auth, Role Verification, Rate Limiting, Error Handler
 │   ├── models/           # Mongoose Schemas (User, Product, Order, Rental, Review)
+│   ├── python/           # Category/Rate Predictor, Demand Engine, Terms Sync & QA Audit
 │   ├── services/         # Email (Nodemailer), PDF, Export, AI (Gemini)
 │   └── server.js         # Central Express application entry point
 │
-├── .gitignore            # Strict rules preventing secret and dependency leaks
-├── .env.example          # Clean configuration template with placeholder keys
+├── .gitignore            # Unified rules preventing secret, cache, and model leaks
+├── .env.example          # Single unified configuration template with placeholder keys
 └── HOW_TO_PUSH_LATER.md  # Terminal instructions whenever you decide to push to GitHub
 ```
 
