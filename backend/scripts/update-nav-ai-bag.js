@@ -1,8 +1,17 @@
 const fs = require('fs');
 const path = require('path');
 
-const dir = path.resolve(__dirname, '../../frontend');
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
+const dir = path.resolve(__dirname, '../../frontend/html');
+const files = [];
+for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  if (entry.isDirectory()) {
+    for (const f of fs.readdirSync(path.join(dir, entry.name)).filter(n => n.endsWith('.html'))) {
+      files.push(path.join(entry.name, f));
+    }
+  } else if (entry.name.endsWith('.html')) {
+    files.push(entry.name);
+  }
+}
 
 console.log('Processing HTML files in:', dir);
 

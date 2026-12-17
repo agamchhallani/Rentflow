@@ -22,8 +22,8 @@ import zipfile
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-CHECKOUT_HTML = ROOT_DIR / "frontend" / "checkout.html"
-TERMS_HTML = ROOT_DIR / "frontend" / "terms.html"
+CHECKOUT_HTML = ROOT_DIR / "frontend" / "html" / "booking" / "checkout.html"
+TERMS_HTML = ROOT_DIR / "frontend" / "html" / "booking" / "terms.html"
 
 DEFAULT_DOCX_CANDIDATES = [
     ROOT_DIR / "TechMinds_Rental_Platform_Terms_and_Conditions.docx",

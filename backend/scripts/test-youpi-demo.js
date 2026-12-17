@@ -175,7 +175,7 @@ async function runTests() {
   console.log('✓ Owner Portal APIs (operations, stats, inventory, reports) updated immediately!');
 
   // 4. Verify frontend HTML/JS syntax & auth/sync wiring
-  const html = fs.readFileSync(path.resolve(__dirname, '../../frontend/checkout.html'), 'utf8');
+  const html = fs.readFileSync(path.resolve(__dirname, '../../frontend/html/booking/checkout.html'), 'utf8');
   const js = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/checkout.js'), 'utf8');
   const dashJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/dashboard.js'), 'utf8');
   const aiJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/ai-copilot.js'), 'utf8');

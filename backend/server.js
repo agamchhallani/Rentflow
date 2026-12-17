@@ -149,7 +149,7 @@ app.use((req, res, next) => {
 app.use(express.static(frontendPath, { dotfiles: 'deny', setHeaders: noStoreHeaders }));
 app.get(['/admin', '/admin/'], (req, res) => {
   noStoreHeaders(res);
-  res.sendFile(path.join(frontendPath, 'admin.html'));
+  res.sendFile(path.join(frontendPath, 'html', 'owner', 'admin.html'));
 });
 app.use('/admin', express.static(frontendPath, { dotfiles: 'deny', setHeaders: noStoreHeaders }));
 app.use('/css', express.static(path.join(frontendPath, 'css'), { maxAge: 0, dotfiles: 'deny', setHeaders: noStoreHeaders }));

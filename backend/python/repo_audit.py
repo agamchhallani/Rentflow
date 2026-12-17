@@ -73,7 +73,7 @@ def audit_terms_parity() -> tuple[bool, list[str]]:
         "10. Returns, Inspection and Damage Assessment",
         "21. Contact and Legal Notices",
     ]
-    for rel_path in ("frontend/checkout.html", "frontend/terms.html"):
+    for rel_path in ("frontend/html/booking/checkout.html", "frontend/html/booking/terms.html"):
         p = ROOT_DIR / rel_path
         if not p.exists():
             issues.append(f"Missing {rel_path}")
@@ -111,8 +111,9 @@ def audit_sitemap_and_scripts() -> tuple[bool, list[str]]:
         except ET.ParseError as exc:
             issues.append(f"Invalid XML in frontend/sitemap.xml: {exc}")
 
+    html_root = FRONTEND_DIR / "html"
     script_src_re = re.compile(r"<script\b[^>]*\bsrc=[^>]*>", re.IGNORECASE)
-    for html_file in FRONTEND_DIR.glob("*.html"):
+    for html_file in html_root.rglob("*.html"):
         txt = html_file.read_text(encoding="utf-8", errors="ignore")
         for tag in script_src_re.findall(txt):
             if "defer" not in tag.lower() and "async" not in tag.lower():
@@ -122,13 +123,12 @@ def audit_sitemap_and_scripts() -> tuple[bool, list[str]]:
         r'\b(?:href|src)=["\'](?!(/|https?://|#|data:|mailto:|tel:|upi:|javascript:))([^"\']+)["\']',
         re.IGNORECASE,
     )
-    for nested_name in ("admin.html", "product.html", "checkout.html", "admin-inventory.html", "admin-operations.html", "admin-pricelists.html", "admin-reports.html"):
-        nf = FRONTEND_DIR / nested_name
-        if not nf.exists():
-            continue
-        for idx, line in enumerate(nf.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
-            for match in rel_nested_re.finditer(line):
-                issues.append(f"{nested_name}:{idx} uses relative URL '{match.group(2)}' on nested route")
+    nested_names = ("admin.html", "product.html", "checkout.html", "admin-inventory.html", "admin-operations.html", "admin-pricelists.html", "admin-reports.html")
+    for nested_name in nested_names:
+        for nf in html_root.rglob(nested_name):
+            for idx, line in enumerate(nf.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                for match in rel_nested_re.finditer(line):
+                    issues.append(f"{nested_name}:{idx} uses relative URL '{match.group(2)}' on nested route")
     return (len(issues) == 0, issues)
 
 
