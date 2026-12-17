@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const { auth, optionalAuth } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/rbac');
+const { requireAdmin, requireOwnerOrAdmin } = require('../middleware/rbac');
 const { otpLimiter, authAttemptLimiter } = require('../middleware/rateLimiter');
 
 router.post('/register', authAttemptLimiter, authController.register);
@@ -31,5 +31,10 @@ router.post('/appwrite/send-otp', otpLimiter, authController.appwriteSendOtp);
 router.post('/appwrite/verify-otp', authController.appwriteVerifyOtp);
 
 router.get('/me', auth, authController.getMe);
+
+// Owner-Only Staff & Storefront Access Management (strictly after Owner login)
+router.get('/owner/team', auth, requireOwnerOrAdmin, authController.listOwnerTeam);
+router.post('/owner/team', auth, requireOwnerOrAdmin, authController.createOwnerTeamMember);
+router.delete('/owner/team/:email', auth, requireOwnerOrAdmin, authController.revokeOwnerTeamMember);
 
 module.exports = router;

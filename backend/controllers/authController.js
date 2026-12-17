@@ -316,6 +316,9 @@ async function verifyOtp(req, res, next) {
     }
 
     let user = check.user;
+    if (!user && memoryUsers.has(cleanIdentifier)) {
+      user = memoryUsers.get(cleanIdentifier);
+    }
 
     verifiedOtpEmails.set(cleanIdentifier, Date.now() + 15 * 60 * 1000);
 
@@ -411,7 +414,7 @@ const memoryUsers = new Map([
     passwordHash: _demoCustomerHash,
     name: 'Vikram Malhotra',
     phone: '+91 98765 11223',
-    role: 'CUSTOMER',
+    role: 'OWNER',
     customerSegment: 'Standard'
   }],
   ['admin@rentique.com', {
@@ -1270,6 +1273,200 @@ async function appwriteVerifyOtp(req, res, next) {
   }
 }
 
+const MAX_TEAM_MEMBERS = 200;
+
+function sanitizeTeamMember(u) {
+  return {
+    id: u._id || u.id || '',
+    name: u.name || 'Team Member',
+    email: u.email,
+    role: u.role,
+    accessType: u.role === 'STAFF' ? 'STAFF' : 'STOREFRONT',
+    storefrontName: u.storefrontName || '',
+    createdByOwner: u.createdByOwner || '',
+    createdAt: u.createdAt || new Date().toISOString()
+  };
+}
+
+/**
+ * GET /api/auth/owner/team — List Staff & Storefront Partner accounts (Owner/Admin only)
+ */
+async function listOwnerTeam(req, res, next) {
+  try {
+    const membersMap = new Map();
+
+    if (User.db && User.db.readyState === 1) {
+      const dbUsers = await User.find({
+        role: { $in: ['STAFF', 'OWNER', 'SELLER'] }
+      }).select('-passwordHash -otpHash').limit(MAX_TEAM_MEMBERS);
+      for (const u of dbUsers) {
+        membersMap.set(String(u.email).toLowerCase(), sanitizeTeamMember(u));
+      }
+    }
+
+    for (const [emailKey, memUser] of memoryUsers.entries()) {
+      if (memUser && ['STAFF', 'OWNER', 'SELLER'].includes(memUser.role)) {
+        if (!membersMap.has(emailKey)) {
+          membersMap.set(emailKey, sanitizeTeamMember(memUser));
+        }
+      }
+    }
+
+    return res.json({
+      success: true,
+      members: Array.from(membersMap.values())
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/auth/owner/team — Create Staff or Storefront Partner access (strictly after Owner/Admin login)
+ */
+async function createOwnerTeamMember(req, res, next) {
+  try {
+    const { name, email, password, accessType, storefrontName = '' } = req.body || {};
+
+    if (!name || typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 80) {
+      return res.status(400).json({ success: false, error: 'INVALID_NAME', message: 'Valid full name (2-80 characters) is required.' });
+    }
+    if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ success: false, error: 'INVALID_EMAIL', message: 'A valid email address is required.' });
+    }
+    if (!password || typeof password !== 'string' || password.length < 6 || password.length > 128) {
+      return res.status(400).json({ success: false, error: 'INVALID_PASSWORD', message: 'Password must be between 6 and 128 characters.' });
+    }
+
+    const normalizedType = String(accessType || '').trim().toUpperCase();
+    if (normalizedType !== 'STAFF' && normalizedType !== 'STOREFRONT') {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_ACCESS_TYPE',
+        message: 'accessType must be either STAFF or STOREFRONT.'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+    const cleanStorefront = String(storefrontName || '').trim().slice(0, 80);
+    const assignedRole = normalizedType === 'STAFF' ? 'STAFF' : 'OWNER';
+    const creatorEmail = String(req.user?.email || '').toLowerCase();
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    let savedUser = null;
+    if (User.db && User.db.readyState === 1) {
+      let existing = await User.findOne({ email: cleanEmail });
+      if (existing) {
+        if (existing.role === 'ADMIN') {
+          return res.status(403).json({ success: false, error: 'FORBIDDEN_TARGET', message: 'Cannot modify an Admin account from team access.' });
+        }
+        existing.name = cleanName;
+        existing.role = assignedRole;
+        existing.passwordHash = passwordHash;
+        existing.storefrontName = cleanStorefront;
+        existing.createdByOwner = creatorEmail;
+        existing.isEmailVerified = true;
+        await existing.save();
+        savedUser = existing;
+      } else {
+        savedUser = await User.create({
+          name: cleanName,
+          email: cleanEmail,
+          phone: '+91 98765 00000',
+          role: assignedRole,
+          passwordHash,
+          storefrontName: cleanStorefront,
+          createdByOwner: creatorEmail,
+          isEmailVerified: true,
+          customerSegment: 'Corporate'
+        });
+      }
+    }
+
+    const existingMem = memoryUsers.get(cleanEmail);
+    if (existingMem && existingMem.role === 'ADMIN') {
+      return res.status(403).json({ success: false, error: 'FORBIDDEN_TARGET', message: 'Cannot modify an Admin account from team access.' });
+    }
+    if (!existingMem && memoryUsers.size >= MAX_TEAM_MEMBERS) {
+      return res.status(429).json({ success: false, error: 'TEAM_LIMIT_REACHED', message: 'Maximum team access limit reached.' });
+    }
+
+    const memRecord = {
+      _id: savedUser?._id || existingMem?._id || `team_${crypto.randomBytes(4).toString('hex')}`,
+      email: cleanEmail,
+      name: cleanName,
+      phone: existingMem?.phone || '+91 98765 00000',
+      passwordHash,
+      role: assignedRole,
+      storefrontName: cleanStorefront,
+      createdByOwner: creatorEmail,
+      customerSegment: 'Corporate',
+      isEmailVerified: true,
+      createdAt: existingMem?.createdAt || new Date().toISOString()
+    };
+    memoryUsers.set(cleanEmail, memRecord);
+
+    logger.info(`👑 Owner (${creatorEmail}) granted ${assignedRole} access to ${cleanEmail}`);
+    return res.status(201).json({
+      success: true,
+      message: `${normalizedType === 'STAFF' ? 'Staff' : 'Storefront Partner'} access granted to ${cleanEmail}.`,
+      member: sanitizeTeamMember(memRecord)
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * DELETE /api/auth/owner/team/:email — Revoke Staff or Storefront Partner access (Owner/Admin only)
+ */
+async function revokeOwnerTeamMember(req, res, next) {
+  try {
+    const cleanEmail = String(req.params.email || '').trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return res.status(400).json({ success: false, error: 'INVALID_EMAIL', message: 'Valid target email required.' });
+    }
+    if (cleanEmail === String(req.user?.email || '').trim().toLowerCase()) {
+      return res.status(400).json({ success: false, error: 'SELF_REVOKE_BLOCKED', message: 'You cannot revoke your own active owner session.' });
+    }
+
+    let found = false;
+    if (User.db && User.db.readyState === 1) {
+      const dbUser = await User.findOne({ email: cleanEmail });
+      if (dbUser) {
+        if (dbUser.role === 'ADMIN') {
+          return res.status(403).json({ success: false, error: 'FORBIDDEN_TARGET', message: 'Cannot revoke an Admin account.' });
+        }
+        dbUser.role = 'CUSTOMER';
+        dbUser.storefrontName = '';
+        await dbUser.save();
+        found = true;
+      }
+    }
+
+    const memUser = memoryUsers.get(cleanEmail);
+    if (memUser) {
+      if (memUser.role === 'ADMIN') {
+        return res.status(403).json({ success: false, error: 'FORBIDDEN_TARGET', message: 'Cannot revoke an Admin account.' });
+      }
+      memUser.role = 'CUSTOMER';
+      memUser.storefrontName = '';
+      memoryUsers.set(cleanEmail, memUser);
+      found = true;
+    }
+
+    if (!found) {
+      return res.status(404).json({ success: false, error: 'NOT_FOUND', message: 'Team member not found.' });
+    }
+
+    logger.info(`🔒 Owner (${req.user?.email}) revoked Staff/Storefront access for ${cleanEmail}`);
+    return res.json({ success: true, message: `Access revoked for ${cleanEmail}.` });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   sendOtp,
   verifyOtp,
@@ -1286,5 +1483,8 @@ module.exports = {
   resetPassword,
   getAppwriteStatus,
   appwriteSendOtp,
-  appwriteVerifyOtp
+  appwriteVerifyOtp,
+  listOwnerTeam,
+  createOwnerTeamMember,
+  revokeOwnerTeamMember
 };

@@ -29,5 +29,6 @@ function authorize(...allowedRoles) {
 module.exports = {
   authorize,
   requireAdmin: authorize('ADMIN'),
-  requireStaffOrAdmin: authorize('ADMIN', 'STAFF')
+  requireOwnerOrAdmin: authorize('ADMIN', 'OWNER', 'SELLER'),
+  requireStaffOrAdmin: authorize('ADMIN', 'STAFF', 'OWNER', 'SELLER')
 };

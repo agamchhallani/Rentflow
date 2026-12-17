@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
     const role = (localStorage.getItem('rentique_role') || localStorage.getItem('rentflow_role') || '').toLowerCase();
     const token = localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token');
-    const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin'));
+    const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin' || role === 'staff'));
 
     if (user) {
         const label = document.getElementById('user-display-label');

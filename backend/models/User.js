@@ -21,9 +21,20 @@ const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['CUSTOMER', 'ADMIN', 'STAFF'],
+    enum: ['CUSTOMER', 'ADMIN', 'STAFF', 'OWNER', 'SELLER'],
     default: 'CUSTOMER',
     index: true
+  },
+  storefrontName: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  createdByOwner: {
+    type: String,
+    lowercase: true,
+    trim: true,
+    default: ''
   },
   customerSegment: {
     type: String,

@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Role Guard: Fleet & Seller management is for verified owners and admins only
             const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
             const role = (localStorage.getItem('rentique_role') || localStorage.getItem('rentflow_role') || '').toLowerCase();
-            const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin'));
+            const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin' || role === 'staff'));
 
             if (!isOwner) {
                 // Rental portal customers are automatically guided back to the rental catalog
